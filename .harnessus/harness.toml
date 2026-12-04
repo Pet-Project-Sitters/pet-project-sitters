@@ -1,0 +1,65 @@
+version = 1
+language = "en"
+
+[executors]
+available = ["codex"]
+author = "codex"
+
+[paths]
+rules = ["AGENTS.md"]
+state = ".harnessus/STATE.md"
+decisions = ".harnessus/DECISIONS.md"
+log = ".harnessus/LOG.md"
+plans = [".harnessus/work/**"]
+code = ["src/**", "drizzle/**", "scripts/**"]
+tests = ["tests/**", "**/*.test.js"]
+
+[budget]
+rules_lines = 300
+
+[dials.plan]
+trivial = 0
+ordinary = 1
+risky = 2
+risk_areas = ["user interface", "Telegram identity and group access", "database schema and existing data", "draw and delivery", "hosting"]
+why = "A web cabinet was drafted before the user clarified that Telegram was the intended interface."
+where = "AGENTS.md#Planning"
+
+[dials.review]
+decisions = 0
+plan = 0
+code = 0
+harness = 0
+why = "No review miss in the project supports requiring an independent reviewer by default."
+where = ""
+
+[dials.verify]
+level = 2
+commands = ["npm test"]
+why = "The test command currently exits successfully without running any tests. Acceptance evidence is needed for draw, delivery, and persistence guarantees."
+where = "AGENTS.md#Verification"
+
+[dials.state]
+level = 1
+why = "The current source reflects an earlier deployment and interface proposal. A handoff keeps the next session aligned with the user's current direction."
+where = "AGENTS.md#State"
+
+[dials.stops]
+level = 1
+why = "Deployments, charges, irreversible data loss, and messages to real Telegram recipients have consequences outside local development."
+where = "AGENTS.md#Stops"
+
+[dials.knowledge]
+level = 1
+why = "The Telegram-only decision was made in chat and could be lost across sessions."
+where = "AGENTS.md#Decisions"
+
+[dials.track]
+level = 2
+why = "The interface correction and resulting rework are only visible in chat. Git metrics are currently unavailable."
+where = "AGENTS.md#Tracking"
+
+[dials.reflect]
+level = 1
+why = "Future rule changes need a check for missing or inconsistent settings."
+where = "AGENTS.md#Harness upkeep"

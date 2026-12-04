@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Еженедельные знакомства в твоей Telegram-группе.">
+  <title>Random Coffee</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/client.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="cup" aria-hidden="true">☕</span>
+      <h1>Random Coffee</h1>
+      <p>Одна встреча за чашкой кофе, чтобы узнать кого-то из группы поближе.</p>
+    </header>
+    <section class="card" id="guest">
+      <h2>Запись на раунд</h2>
+      <p>Каждый понедельник в 10:00 по Лиссабону бот вытягивает пары из тех, кто записался, и присылает контакты в личку.</p>
+      <a class="button" href="__BOT_LINK__" id="setup">Открыть бота в Telegram</a>
+      <p class="hint">Для входа в кабинет отправь боту <code>/site</code>.</p>
+    </section>
+    <section class="card" id="account" hidden>
+      <h2 id="greeting"></h2>
+      <p id="round"></p>
+      <button class="button" id="toggle" type="button"></button>
+    </section>
+    <section id="history" hidden>
+      <h2>Прошлые раунды</h2>
+      <ul id="results"></ul>
+    </section>
+    <p id="feedback" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
