@@ -175,3 +175,19 @@ Decided by: Project owner
 Words (translated from Russian): "Yes, let's do it."
 
 Decision (executor wording): Implement the proposed host and sitter starting roles, a low-pressure 30-minute example and review the Telegram avatar, descriptions, menu and link preview. Keep the exchange voluntary and let the two developers switch roles themselves.
+
+## 2026-12-22 — Let each pair decide what comes next
+
+Decided by: Project owner
+
+Words (translated from Russian): "Maybe less moderation? Just put people in touch, and it goes from there. What difference does it make who goes first?" "Exactly."
+
+Decision (executor wording): Supersede the starting role decision. Make the introduction, keep project suggestions optional and let either person start. Weekly refers to new introductions. There is no assigned order, deadline or handoff.
+
+## 2026-12-22 — Keep in-person priority during the pilot
+
+Decided by: Project owner
+
+Words (translated from Russian): "Keep the priority for in-person meetings, revisit the question after the pilot."
+
+Decision (executor wording): Preserve priority for an in-person-only attendee with a compatible local partner. A participant who only wants to meet online may sit out repeatedly when the same three people sign up.

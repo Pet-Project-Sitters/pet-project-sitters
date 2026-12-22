@@ -62,7 +62,7 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
       if (message?.chat.id === groupId && command === 'coffee') {
         db.enqueue(groupId, {
           text: 'Your next cofounder might be one commit away.\n\n' +
-            'Swap side projects for a week. Try one small change on each other’s project and see if you click. ' +
+            'Meet another developer in this group over a side project or a coffee. ' +
             'We draw pairs on ' + DRAW_TIME + '.',
           reply_markup: { inline_keyboard: [[{
             text: 'Open Pet Project Sitters',
@@ -111,7 +111,7 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
       } else {
         const status = db.status(userId, open);
         text = 'Pet Project Sitters\n' +
-          (command === 'start' ? 'Bring a side project and one thing you’d like help with. A demo works too.\n\n' : '') +
+          (command === 'start' ? 'Meet another developer, online or over coffee. A side project makes a great conversation starter.\n\n' : '') +
           'The next draw is ' + date + '. Draws run on ' + DRAW_TIME + '.\n' +
           (status.enrolled ? 'You are on the list.' :
             miniAppUrl ? 'Open the app to choose how to meet and join.' : 'Tap “Join next round” to sign up.');

@@ -41,10 +41,10 @@ export function meetingDetails(a, b) {
 }
 
 export function meetingNote(result) {
-  if (result.meeting === 'required') return 'Meet in person in ' + result.city + '.';
-  if (result.meeting === 'possible') return 'You can meet in person in ' + result.city + '.';
+  if (result.meeting === 'required') return 'In person · ' + result.city;
+  if (result.meeting === 'possible') return 'Online or in person · ' + result.city;
   if (result.meeting === 'unavailable') return 'No compatible in-person match was available in your city.';
-  return null;
+  return result.partner_id ? 'Online' : null;
 }
 
 export function pairMembers(ids, history, random = Math.random, preferences = new Map()) {
@@ -111,36 +111,10 @@ export function pairMembers(ids, history, random = Math.random, preferences = ne
   return results;
 }
 
-// Assign roles after pairing so location and match history never decide who hosts.
-export function startingRoles(pairs, random) {
-  const roles = new Map();
-  for (const [member, partner] of pairs) {
-    if (partner === null || roles.has(member)) continue;
-    const hostFirst = random() < 0.5;
-    roles.set(member, hostFirst ? 'host' : 'sitter');
-    roles.set(partner, hostFirst ? 'sitter' : 'host');
-  }
-  return roles;
-}
+export const OPENER = 'Hey! We matched on Pet Project Sitters. What’s caught your interest lately?';
 
-export function introduction(role) {
-  if (role === 'host') return {
-    instruction: 'You’re the host. Write first. Share a demo or repo and one thing to try. Switch roles midweek.',
-    opener: 'Hey! We matched on Pet Project Sitters. Can I show you my project? I’ve got one thing I’d love your take on.',
-  };
-  if (role === 'sitter') return {
-    instruction: 'You’re the sitter. Your host writes first. Try their project and share feedback. Switch roles midweek.',
-    opener: 'Hey! I’m your project sitter. What’s one thing you’d like me to try? A demo or repo works.',
-  };
-  // Past matches have no assigned roles.
-  return {
-    instruction: 'Swap a repo or a demo. Pick one thing to try, share what you learned, then switch roles.',
-    opener: 'Hey! We matched on Pet Project Sitters. Want to swap demos? What’s one thing you’d like me to try?',
-  };
-}
-
-export function draftLink(profile, opener) {
-  return profile + '?text=' + encodeURIComponent(opener);
+export function draftLink(profile) {
+  return profile + '?text=' + encodeURIComponent(OPENER);
 }
 
 export function publicProfile(result) {
@@ -162,18 +136,16 @@ export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
     };
   }
   const profile = publicProfile(result);
-  const { instruction, opener } = introduction(result.role);
-  const buttons = profile
-    ? [{ text: 'Draft a hello', url: draftLink(profile, opener) }, { text: 'Open chat', url: profile }]
-    : [{ text: 'View profile', url: 'tg://user?id=' + result.partner_id }];
+  const contact = profile
+    ? { text: 'Say hello', url: draftLink(profile) }
+    : { text: 'View profile', url: 'tg://user?id=' + result.partner_id };
   return {
     text: [
       title,
-      'Meet ' + result.name + '!',
-      note ?? 'Meet online.',
-      instruction,
-      profile ? null : 'Try saying “' + opener + '”',
+      'Meet ' + result.name + '!\n' + note,
+      'Talk projects, grab coffee or see where the conversation goes.',
+      profile ? null : 'Try saying “' + OPENER + '”',
     ].filter(Boolean).join('\n\n'),
-    reply_markup: { inline_keyboard: [buttons] },
+    reply_markup: { inline_keyboard: [[contact]] },
   };
 }

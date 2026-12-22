@@ -1,6 +1,6 @@
 # Pet Project Sitters
 
-A Telegram Mini App that pairs developers for a week of working on each other’s side projects. A small contribution gives both people a chance to see whether they want to team up, perhaps even as cofounders. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
+A Telegram Mini App that introduces developers through their side projects. Each Monday brings a chance to meet someone, share an idea or find a cofounder. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
 
 ## Use the bot
 
@@ -11,15 +11,13 @@ A Telegram Mini App that pairs developers for a week of working on each other’
 
 With a Mini App configured, `/join` and older join buttons open the signup flow. Only confirmation in the app enrolls you. No format is preselected for a fresh signup. If the draw closes while you submit a new signup, review the new date and confirm again. Without a Mini App, `/join` signs you up online.
 
-Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Select **Online**, **In person**, or both. Selecting **In person** requires a city. With both formats selected, a participant can also match online. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
+Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot prioritizes in-person-only attendees with a compatible local partner. It favors people who have not met recently and rotates sit-outs within the remaining online pool. With one local-only, one flexible and one online-only participant, the online-only participant can sit out repeatedly. Enrollment is per round. Select **Online**, **In person**, or both. Selecting **In person** requires a city. With both formats selected, a participant can also match online. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
 
-## Working on each other’s projects
+## After the introduction
 
-Each new pair gets a random starting order. The **host** writes first with a repo or demo and one question. The **sitter** tries it and shares feedback. Switch roles midweek by agreement. Even 30 minutes can help. A useful observation counts as much as a commit.
+Either person can say hello. **Say hello** opens an editable [Telegram draft](https://core.telegram.org/api/links#public-username-links). You decide what to send. The draft includes no name, city or project information. Without a public username, try the profile button or look for the participant in the group.
 
-Use **Draft a hello** to open an editable [Telegram draft](https://core.telegram.org/api/links#public-username-links) or **Open chat** in the notification to open the conversation without adding text. You decide what to send. The draft includes no name, city or project information. Without a public username, try the profile button or look for the participant in the group. The message includes a suggested opener.
-
-Share repo links privately with your match. In **How it works**, tap **Fork**, **Experiment** or **Give feedback** to see a suggestion. Try a small change, share a diff or screenshot, then switch roles. For private repos, agree on access with the owner first, or share a demo and work through it on a call. The bot does not access repositories or grant permissions.
+What happens next is up to you. You might grab coffee, talk through a demo or try a change in a fork. The **How it works** guide offers ideas for getting started. There is no deadline. The bot does not access repositories or grant permissions.
 
 ## Run locally
 
@@ -47,7 +45,7 @@ The app sends Telegram’s signed launch data to the Node.js service. The servic
 
 ## First visit
 
-SQLite records completed introductions by signed Telegram ID. Existing enrollments and results count as prior participation. Schema v5 adds a confirmation time to each enrollment. Earlier rows migrate with a timestamp of zero. Schema v6 stores the starting role alongside each result. Earlier matches and unmatched participants keep a null role. Older builds reject the new schema version, so take a backup before upgrading if you need to restore the previous version.
+SQLite records completed introductions by signed Telegram ID. Existing enrollments and results count as prior participation. Schema v5 adds a confirmation time to each enrollment. Earlier rows migrate with a timestamp of zero. Databases from the unreleased v6 draft remain readable. Its extra nullable column is ignored. Older builds reject the new schema version, so take a backup before upgrading if you need to restore the previous version.
 
 ## Restart behavior
 

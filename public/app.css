@@ -182,8 +182,7 @@ h2 { font-size: 1.305rem; line-height: 1.22; font-weight: 690; letter-spacing: -
 #match-date, #match-note, #summary-city { font-size: .9rem; color: var(--muted); }
 .match-details { margin-top: .35rem; flex-wrap: wrap; }
 #match-name { font-size: 1.45rem; line-height: 1.2; font-weight: 705; letter-spacing: -.04em; overflow-wrap: anywhere; }
-#match-instruction { margin-top: .55rem; line-height: 1.45; text-wrap: pretty; }
-#match-note { margin-top: .3rem; overflow-wrap: anywhere; }
+#match-note { white-space: pre-line; margin-top: .3rem; overflow-wrap: anywhere; }
 #edit, #contact { color: var(--accent); padding-inline: .5rem; margin: -.5rem -.5rem -.5rem 0; min-width: 2.75rem; }
 #contact { display: flex; align-items: center; gap: .25rem; min-height: 2.75rem; font-weight: 630; text-decoration: none; }
 fieldset { padding: 0; border: 0; min-inline-size: 0; margin-top: .65rem; }
@@ -304,7 +303,7 @@ input[type="checkbox"]:checked::before {
 #city-help a { text-underline-offset: .15em; }
 #help-title { font-size: clamp(1.7rem, 8.25vw, 2.25rem); letter-spacing: -.045em; }
 .lead { margin-top: .6rem; line-height: 1.45; text-wrap: pretty; }
-.workflow { position: relative; margin-block: clamp(1.25rem, 3.6vh, 2rem) 1.1rem; }
+.workflow { margin-block: clamp(1.25rem, 3.6vh, 2rem) 1.1rem; }
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -338,45 +337,12 @@ input[type="checkbox"]:checked::before {
 }
 .steps button:focus-visible { outline: none; }
 .steps button:focus-visible svg { outline: 2px solid var(--accent); outline-offset: .15rem; }
-.steps button + button::before {
-  content: "";
-  position: absolute;
-  top: min(8vw, 2.25rem);
-  left: 0;
-  transform: translate(-50%, -50%);
-  width: 25%;
-  height: .8rem;
-  background: var(--ink);
-  clip-path: polygon(0 42%, 75% 42%, 75% 25%, 62% 25%, 62% 0, 75% 0, 75% 20%, 88% 20%, 88% 40%, 100% 40%, 100% 60%, 88% 60%, 88% 80%, 75% 80%, 75% 100%, 62% 100%, 62% 75%, 75% 75%, 75% 58%, 0 58%);
-}
 .workflow figcaption {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  margin: 1.35rem calc(100% / 6) 0;
-  font-size: .8rem;
-  color: var(--muted);
+  text-align: center;
+  font-size: .9rem;
   font-weight: 550;
-}
-.workflow figcaption::before, .workflow figcaption::after {
-  content: "";
-  flex: 1;
-  height: 1rem;
-  margin-top: -1rem;
-  border-bottom: 1.5px dashed currentColor;
-}
-.workflow figcaption::before { border-left: 1.5px dashed currentColor; }
-.workflow figcaption::after { border-right: 1.5px dashed currentColor; }
-.workflow::after {
-  content: "";
-  position: absolute;
-  bottom: 1.15rem;
-  left: calc(100% / 6);
-  width: .42rem;
-  height: .42rem;
-  border-top: 2px solid var(--muted);
-  border-left: 2px solid var(--muted);
-  transform: translateX(-45%) rotate(45deg);
+  color: var(--muted);
+  margin-bottom: 1.5rem;
 }
 .tips { min-height: 4.5em; font-size: .97rem; line-height: 1.5; text-align: center; text-wrap: balance; }
 .rules p:first-child { color: var(--ink); margin-bottom: .55rem; }

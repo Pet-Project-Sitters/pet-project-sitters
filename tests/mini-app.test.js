@@ -72,9 +72,10 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /telegram-web-app\.js/);
   assert.match(html, /<title>Pet Project Sitters<\/title>/);
   assert.match(html, /<h1>Pet Project Sitters<\/h1>/);
-  assert.match(html, /Even 30 minutes can help/);
-  assert.match(html, /The host writes first/);
-  assert.match(html, /id="match-instruction"/);
+  assert.match(html, /No project needed/);
+  assert.match(html, /Feel like building together/);
+  assert.match(html, /id="contact">Say hello/);
+  assert.doesNotMatch(html, /midweek|switch roles|writes first|for a week|match-instruction/i);
   const steps = [...html.matchAll(/role="tab" id="([^"]+)" aria-controls="([^"]+)"/g)];
   assert.equal(steps.length, 3);
   for (const [, step, tip] of steps) {
@@ -143,10 +144,12 @@ test('the Mini App serves enrollment and results for the signed participant only
   db.drawDueRounds(date, now, { random: () => 0.99 });
   const latest = (await (await request('/api/me', 'GET', first)).json()).lastMatch;
   assert.equal(latest.name, 'June');
-  const host = (await profile(second)).lastMatch;
-  assert.equal(host.role, 'host');
-  assert.match(host.instruction, /Write first/);
-  assert.match(new URL(host.url).searchParams.get('text'), /show you my project/);
+  const other = (await profile(second)).lastMatch;
+  for (const match of [latest, other]) {
+    assert.equal('role' in match, false);
+    assert.equal('instruction' in match, false);
+  }
+  assert.equal(new URL(other.url).searchParams.get('text'), new URL(latest.url).searchParams.get('text'));
   const staleSignup = await request(endpoint, 'PUT', first, local);
   assert.equal(staleSignup.status, 409);
   const { account: fresh } = await staleSignup.json();
@@ -155,6 +158,12 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.equal(fresh.preferences, null);
   const nextEndpoint = '/api/enrollment?round=' + fresh.round;
   assert.equal((await request(nextEndpoint, 'PUT', first, local)).status, 200);
+  const lateLeave = await request(endpoint, 'DELETE', first);
+  assert.equal(lateLeave.status, 409);
+  const conflict = await lateLeave.json();
+  assert.match(conflict.error, /closed before you could leave/);
+  assert.equal(conflict.account.enrolled, true);
+  assert.equal(conflict.account.lastMatch.name, 'June');
   const handle = createBot({ db, telegram, groupId, username: 'CoffeeBot', now: () => now,
     miniAppUrl: 'https://coffee.example.com/' });
   // An older request from this same round arrives after confirmation.
@@ -167,20 +176,18 @@ test('the Mini App serves enrollment and results for the signed participant only
   });
   assert.equal((await profile(first)).preferences.mode, 'in_person');
   assert.equal((await profile(second)).enrolled, false);
-  const hostWithoutLink = (await profile(second)).lastMatch;
-  assert.equal(hostWithoutLink.url, null);
-  assert.match(hostWithoutLink.note, /show you my project/);
+  const otherWithoutLink = (await profile(second)).lastMatch;
+  assert.equal(otherWithoutLink.url, null);
+  assert.match(otherWithoutLink.note, /What’s caught your interest/);
   const draft = new URL(latest.url);
   assert.equal(draft.origin + draft.pathname, 'https://t.me/coffee_77');
-  assert.equal(latest.role, 'sitter');
-  assert.match(latest.instruction, /Your host writes first/);
-  assert.match(draft.searchParams.get('text'), /your project sitter/);
+  assert.match(draft.searchParams.get('text'), /What’s caught your interest/);
   assert.doesNotMatch(draft.searchParams.get('text'), /Lisbon|June|coffee_77/);
-  assert.match(latest.note, /^Meet in person in Lisbon, Portugal\.$/);
+  assert.match(latest.note, /^In person · Lisbon, Portugal$/);
   db.saveMember({ id: 77, first_name: 'June' });
   const privateMatch = (await (await request('/api/me', 'GET', first)).json()).lastMatch;
   assert.equal(privateMatch.url, null);
-  assert.match(privateMatch.note, /Lisbon, Portugal.*group member list/);
+  assert.match(privateMatch.note, /Lisbon, Portugal\nFind your match in the group member list/);
   assert.equal((await (await request('/api/me', 'GET', signedData(99))).json()).lastMatch, null);
   assert.ok(calls.every(call => call.method === 'getChatMember' && call.params.chat_id === groupId));
 });

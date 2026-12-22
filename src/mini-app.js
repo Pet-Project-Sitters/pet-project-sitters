@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { draftLink, introduction, publicProfile, meetingNote, roundDate, weeks } from './coffee.js';
+import { draftLink, OPENER, publicProfile, meetingNote, roundDate, weeks } from './coffee.js';
 import { placeById, searchPlaces } from './places.js';
 import { getGroupMember } from './telegram.js';
 
@@ -53,8 +53,7 @@ export function createTelegramAuth(token) {
 function account(db, user, open) {
   const { enrolled, preferences, latest } = db.status(String(user.id), open);
   const url = latest?.partner_id ? publicProfile(latest) : null;
-  const intro = latest?.partner_id ? introduction(latest.role) : null;
-  const hint = latest?.partner_id && !url ? 'Find your match in the group member list. Try saying “' + intro.opener + '”' : null;
+  const hint = latest?.partner_id && !url ? 'Find your match in the group member list. Try saying “' + OPENER + '”' : null;
   return {
     name: user.first_name,
     showIntro: !enrolled && !latest && !db.hasSeenIntro(String(user.id)),
@@ -65,10 +64,8 @@ function account(db, user, open) {
     lastMatch: latest ? {
       date: roundDate(latest.round),
       name: latest.partner_id ? latest.name : null,
-      role: latest.role,
-      instruction: intro?.instruction ?? null,
-      url: url ? draftLink(url, intro.opener) : null,
-      note: [meetingNote(latest), hint].filter(Boolean).join(' ') || null,
+      url: url ? draftLink(url) : null,
+      note: [meetingNote(latest), hint].filter(Boolean).join('\n') || null,
     } : null,
   };
 }
@@ -161,7 +158,10 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
       const { open } = weeks(new Date(now()));
       if (!reading) {
         if (url.searchParams.get('round') !== open) {
-          return json(response, 409, { error: 'A new round has opened.', account: account(db, user, open) });
+          const error = cancelling
+            ? 'The previous draw closed before you could leave. You may still get a match.'
+            : 'A new round has opened.';
+          return json(response, 409, { error, account: account(db, user, open) });
         }
         if (joining && !db.isCurrentSignup(attempt)) {
           return json(response, 409, { error: 'Your signup changed. Check your current choices.', account: account(db, user, open) });
