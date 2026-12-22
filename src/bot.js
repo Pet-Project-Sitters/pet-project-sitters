@@ -124,7 +124,7 @@ export async function drawWhenCaughtUp({ db, telegram, groupId, now = Date.now, 
     if (!await checkMembership(telegram, groupId, id, signal)) departed.push(id);
   }
   signal?.throwIfAborted();
-  for (const id of departed) db.removeOpenEnrollments(id);
+  for (const id of departed) db.removeOpenEnrollments(id, due);
   db.drawDueRounds(due, time);
 }
 

@@ -125,3 +125,29 @@ test('the private bot message opens the signed Mini App through an inline web_ap
   const button = db.nextMessage(time).payload.reply_markup.inline_keyboard[0][0];
   assert.deepEqual(button, { text: 'Open Pet Project Sitters', web_app: { url: 'https://coffee.example.com/' } });
 });
+
+test('startup waits for the Telegram backlog before serving account data or accepting writes', async t => {
+  const db = new CoffeeDatabase(':memory:');
+  let ready = false;
+  const telegram = { async call() { return { status: 'member' }; } };
+  const server = createMiniApp({ db, telegram, token, groupId, now: () => time, isReady: () => ready });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(async () => {
+    await new Promise(resolve => server.close(resolve));
+    db.close();
+  });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const headers = { authorization: 'tma ' + signedData(42) };
+  const endpoint = base + '/api/enrollment?round=' + date;
+  const join = () => fetch(endpoint, { method: 'PUT', headers, body: '{"mode":"online"}' });
+  assert.equal((await fetch(base + '/readyz')).status, 503);
+  assert.equal((await fetch(base + '/api/me', { headers })).status, 503);
+  assert.equal((await join()).status, 503);
+  assert.equal((await fetch(endpoint, { method: 'DELETE', headers })).status, 503);
+  assert.equal(db.status('42', date).enrolled, false);
+  ready = true;
+  assert.equal((await fetch(base + '/readyz')).status, 200);
+  assert.equal((await join()).status, 200);
+  assert.equal(db.status('42', date).enrolled, true);
+});

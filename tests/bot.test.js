@@ -472,3 +472,21 @@ test('same-city required attendees can rotate partners without stranding another
   assert.equal(online.get('a'), 'b');
   assert.equal(online.get('c'), 'd');
 });
+
+test('a stale eligibility check cannot delete a newer enrollment for next week', async t => {
+  const f = fixture(t);
+  for (const id of [11, 22, 33]) await f.handle(message(id, user(id), '/join'));
+  f.setTime(DUE);
+  const next = weeks(new Date(DUE)).open;
+  const telegram = {
+    async call(method, params) {
+      if (params.user_id === 11) throw new TelegramError(method, 400, 0, 'Bad Request: PARTICIPANT_ID_INVALID');
+      if (params.user_id === 22) f.db.enroll('11', next);
+      return { status: 'member' };
+    },
+  };
+  await drawWhenCaughtUp({ db: f.db, telegram, groupId: GROUP, now: f.now });
+  assert.equal(f.db.status('11', DATE).latest, undefined);
+  assert.equal(f.db.status('11', next).enrolled, true);
+  assert.equal(f.db.status('22', DATE).latest.partner_id, '33');
+});

@@ -87,7 +87,7 @@ async function readPreferences(request) {
   return city ? { mode, city: city.label, placeId: city.id } : null;
 }
 
-export function createMiniApp({ db, telegram, token, groupId, now = Date.now, signal }) {
+export function createMiniApp({ db, telegram, token, groupId, now = Date.now, signal, isReady = () => true }) {
   const verify = createTelegramAuth(token);
 
   return createServer(async (request, response) => {
@@ -97,6 +97,10 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
 
     try {
       const url = new URL(request.url, 'http://localhost');
+      if (request.method === 'GET' && url.pathname === '/readyz') {
+        const ready = isReady() && !signal?.aborted;
+        return json(response, ready ? 200 : 503, { ready });
+      }
       const asset = assets.get(url.pathname);
       if (asset && request.method === 'GET') {
         response.writeHead(200, { 'content-type': asset.type, 'cache-control': 'no-cache' });
@@ -115,6 +119,8 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
       if (!user) return json(response, 401, { error: 'Open Pet Project Sitters from the Telegram chat to continue.' });
 
       if (searching) return json(response, 200, { places: await searchPlaces(url.searchParams.get('q') ?? '') });
+
+      if (!isReady()) return json(response, 503, { error: 'Syncing recent Telegram updates. Try again shortly.' });
 
       let preferences;
       if (joining) {

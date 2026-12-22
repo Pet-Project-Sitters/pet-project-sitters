@@ -137,11 +137,11 @@ export class CoffeeDatabase {
     `).run(round, id, round).changes);
   }
 
-  removeOpenEnrollments(id) {
+  removeOpenEnrollments(id, through = null) {
     this.db.prepare(`
-      DELETE FROM enrollments WHERE member_id = ?
+      DELETE FROM enrollments WHERE member_id = ? AND (? IS NULL OR round <= ?)
         AND NOT EXISTS (SELECT 1 FROM rounds WHERE rounds.id = enrollments.round)
-    `).run(id);
+    `).run(id, through, through);
   }
 
   status(id, round) {

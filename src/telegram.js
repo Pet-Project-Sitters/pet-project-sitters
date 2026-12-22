@@ -3,7 +3,8 @@ export class TelegramError extends Error {
     super('Telegram ' + method + ' failed' + (code ? ' (code ' + code + ')' : ''));
     this.code = code;
     this.retryAfter = retryAfter;
-    this.memberMissing = code === 400 && /\b(?:user|member)(?:_| )not(?:_| )found\b/i.test(description);
+    this.memberMissing = code === 400 &&
+      /\b(?:(?:user|member)[_ ]not[_ ]found|(?:participant|user)_id_invalid)\b/i.test(description);
   }
 }
 

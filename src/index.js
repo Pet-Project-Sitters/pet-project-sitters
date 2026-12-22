@@ -28,7 +28,8 @@ async function start() {
   signal.throwIfAborted();
 
   const db = new CoffeeDatabase(databasePath);
-  const server = createMiniApp({ db, telegram, token, groupId, signal });
+  let ready = false;
+  const server = createMiniApp({ db, telegram, token, groupId, signal, isReady: () => ready });
   const workers = [];
   try {
     const listening = once(server, 'listening', { signal });
@@ -38,7 +39,10 @@ async function start() {
     workers.push(
       pollTelegram({
         telegram, handleUpdate, signal,
-        onCaughtUp: () => drawWhenCaughtUp({ db, telegram, groupId, signal }),
+        onCaughtUp: () => {
+          ready = true;
+          return drawWhenCaughtUp({ db, telegram, groupId, signal });
+        },
       }),
       runDelivery({ db, telegram, signal }),
     );
