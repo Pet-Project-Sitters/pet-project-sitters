@@ -19,3 +19,4 @@ Append a line with `harnessus.py log <kind> --unit <unit> "<note>"`.
 - 2026-12-22 | review | mini-app-design | Final local checks passed all 25 Node 24 tests, signed browser scenarios, twelve month widths and three automated accessibility checks. The simulated 503 displayed retry and recovered.
 - 2026-12-22 | replan | meeting-formats | The owner requested two independent format choices. Verified the proposed mapping against the accepted city, in-person and Telegram decisions.
 - 2026-12-22 | correction | meeting-formats | The owner requested descriptive text in place of the question mark. Keep the existing rules dialog. The first format pass passed 27 tests.
+- 2026-12-22 | review | meeting-formats | Verified all three combinations, city privacy and dialog use with keyboard and touch. All 27 Node 24 tests passed after the second pass.

@@ -1,6 +1,6 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `e049743`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
+- **Revision** — `codex/pilot-readiness`, implementation through `6884b16`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — the earlier personal Railway deployment remains live. Read-only checks confirmed a successful deployment, one awake replica, a ready volume at /data, the intended supergroup, HTTP 200 on the Mini App and 401 for unsigned account requests. The reviewed changes are not live.
@@ -14,3 +14,9 @@
 - Implemented and checked the [Mini App design](work/mini-app-design.md) on the same draft branch. The two front-facing pixel cats overlap like a shadow. The date, location and primary action use full-width color and locally served typography. The selected format collapses into an editable summary after enrollment.
 - 25 Node 24 tests passed locally after the redesign. Local Chrome with simulated Telegram data passed the interaction tests and visual checks. Three automated accessibility checks reported zero violations. Real Telegram webviews remain unverified.
 - Next step is to review the updated draft and its CI checks. The personal Railway version is unchanged. No deployment, merge or live notifications.
+
+## Meeting formats
+
+- The [two-checkbox form](work/meeting-formats.md) preserves existing preferences and omits the city from online-only requests. The header now links to How it works.
+- All 27 Node 24 tests passed locally. Simulated signed enrollment, editing, discard, reload, city selection, cancellation and keyboard and touch dialog access passed in Chrome. Native Telegram remains unverified.
+- Next step is to review draft PR #1. No merge, hosting changes or live messages.
