@@ -137,6 +137,22 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
   main:has(#guide:not([hidden])) [data-scene]:not([hidden]) .routes {
     animation: trace 1.76s steps(5);
   }
+  /* The second folder reaches the laptop at 1.31s. */
+  main:has(#guide:not([hidden])) [data-scene]:not([hidden]) .reaction use {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: starry-eyes 1.1s steps(5) 1.5s;
+  }
+  .left-eye { --drift: -16px; }
+  .right-eye { --drift: 16px; }
+  @keyframes starry-eyes {
+    0% { opacity: 1; transform: scale(0); }
+    15% { opacity: 1; transform: scale(1.12); }
+    25%, 44% { opacity: 1; transform: scale(.9); }
+    65% { opacity: 1; transform: translate(calc(var(--drift) * .5), -13px); }
+    84% { opacity: 1; transform: translate(var(--drift), -21px) scale(.8); }
+    100% { opacity: 0; transform: translate(var(--drift), -24px) scale(0); }
+  }
   @keyframes swap {
     0%, 8% { transform: translate(var(--start), var(--lift)) scale(0); }
     20% { transform: translate(calc(var(--start) * .75), 0) scale(1); }

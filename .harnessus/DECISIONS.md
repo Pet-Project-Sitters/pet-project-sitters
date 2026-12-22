@@ -135,3 +135,11 @@ Decided by: Project owner
 Words (translated from Russian): "We can also partner up. Make it more interesting. Don't use my exact words. ... You can find founders. Cofounders."
 
 Decision: Show how a small contribution to a side project can help participants decide whether to build something together.
+
+## 2026-12-22 — Celebrate the project swap
+
+Decided by: Project owner
+
+Words (translated from Russian): "Stars should come out of the cats’ eyes when they’ve swapped folders and seen the project."
+
+Decision: Let both cats react with stars after receiving the projects.
