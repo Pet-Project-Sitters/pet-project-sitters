@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { publicProfile, meetingNote, roundDate, weeks } from './coffee.js';
+import { draftLink, OPENER, publicProfile, meetingNote, roundDate, weeks } from './coffee.js';
 import { placeById, searchPlaces } from './places.js';
 import { getGroupMember } from './telegram.js';
 
@@ -53,18 +53,18 @@ export function createTelegramAuth(token) {
 function account(db, user, open) {
   const { enrolled, preferences, latest } = db.status(String(user.id), open);
   const url = latest?.partner_id ? publicProfile(latest) : null;
-  const hint = latest?.partner_id && !url ? 'Find your match in the group member list.' : null;
+  const hint = latest?.partner_id && !url ? 'Find your match in the group member list. Try saying “' + OPENER + '”' : null;
   return {
     name: user.first_name,
     showIntro: !enrolled && !latest && !db.hasSeenIntro(String(user.id)),
     round: open,
     roundLabel: roundDate(open),
     enrolled,
-    preferences: preferences ?? { mode: 'online', city: null, placeId: null },
+    preferences: preferences ?? null,
     lastMatch: latest ? {
       date: roundDate(latest.round),
       name: latest.partner_id ? latest.name : null,
-      url,
+      url: url ? draftLink(url) : null,
       note: [meetingNote(latest), hint].filter(Boolean).join(' ') || null,
     } : null,
   };
@@ -103,6 +103,7 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
     response.setHeader('x-content-type-options', 'nosniff');
     response.setHeader('referrer-policy', 'no-referrer');
 
+    let attempt;
     try {
       const url = new URL(request.url, 'http://localhost');
       if (request.method === 'GET' && url.pathname === '/readyz') {
@@ -138,6 +139,12 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
 
       let preferences;
       if (joining) {
+        const started = now();
+        const { open } = weeks(new Date(started));
+        if (url.searchParams.get('round') !== open) {
+          return json(response, 409, { error: 'A new round has opened.', account: account(db, user, open) });
+        }
+        attempt = db.beginSignup(String(user.id), open, Math.floor(started / 1000));
         preferences = await readPreferences(request);
         if (!preferences) {
           return json(response, 400, { error: 'Choose a city suggestion for in-person coffee.' });
@@ -147,21 +154,27 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
         }
       }
 
+      // Eligibility checks may cross the cutoff. Validate again before writing.
       const { open } = weeks(new Date(now()));
       if (!reading) {
         if (url.searchParams.get('round') !== open) {
           return json(response, 409, { error: 'A new round has opened.', account: account(db, user, open) });
         }
+        if (joining && !db.isCurrentSignup(attempt)) {
+          return json(response, 409, { error: 'Your signup changed. Check your current choices.', account: account(db, user, open) });
+        }
         db.transaction(() => {
           db.saveMember(user);
           db.completeIntro(String(user.id));
-          if (joining) db.enroll(String(user.id), open, preferences);
+          if (joining) db.enroll(String(user.id), open, preferences, attempt.startedAt);
           else db.cancel(String(user.id), open);
         });
       }
       return json(response, 200, account(db, user, open));
     } catch {
       return json(response, 503, { error: 'Pet Project Sitters is temporarily unavailable. Try again.' });
+    } finally {
+      if (attempt) db.finishSignup(attempt);
     }
   });
 }

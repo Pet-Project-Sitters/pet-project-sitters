@@ -150,7 +150,6 @@ function selectedFormats() {
 function renderFormats() {
   const selected = selectedFormats();
   action.disabled = !selected.length;
-  formatHelp.textContent = selected.length ? 'Pick one or both' : 'Pick at least one';
   const inPerson = !form.classList.contains('summary') && selected.includes('in_person');
   location.hidden = !inPerson;
   city.disabled = !inPerson;
@@ -169,8 +168,9 @@ function setBusy(busy) {
   city.disabled = busy || location.hidden;
 }
 
-function renderForm(editing = false) {
-  const { enrolled, preferences } = state;
+function renderForm(editing = false, draft = null) {
+  const { enrolled } = state;
+  const preferences = state.preferences ?? draft;
   const summary = enrolled && !editing;
   form.hidden = false;
   form.classList.toggle('summary', summary);
@@ -183,20 +183,22 @@ function renderForm(editing = false) {
   discard.hidden = !editing;
   document.querySelector('#hint').hidden = enrolled;
   format.disabled = summary;
+  // A new round needs a fresh choice, especially after an in-person-only draw.
+  const selected = preferences ? formatsByMode[preferences.mode] : [];
   for (const choice of choices) {
-    choice.checked = formatsByMode[preferences.mode].includes(choice.value);
+    choice.checked = selected.includes(choice.value);
     choice.closest('label').hidden = summary && !choice.checked;
   }
   const savedCity = document.querySelector('#summary-city');
-  savedCity.hidden = !summary || !preferences.city;
-  savedCity.textContent = preferences.city ?? '';
+  savedCity.hidden = !summary || !preferences?.city;
+  savedCity.textContent = preferences?.city ?? '';
   hideSuggestions();
-  placeId = preferences.placeId;
-  city.value = preferences.city ?? '';
+  placeId = preferences?.placeId;
+  city.value = preferences?.city ?? '';
   renderFormats();
 }
 
-function render(data) {
+function render(data, draft = null) {
   state = data;
   intro.hidden = welcome.hidden = guide.hidden = true;
   round.hidden = false;
@@ -204,7 +206,7 @@ function render(data) {
   const day = new Date(data.round);
   date.textContent = day.getUTCDate() + ' ' + month.format(day);
   date.setAttribute('aria-label', data.roundLabel);
-  renderForm();
+  renderForm(false, draft);
 
   const latest = data.lastMatch;
   match.hidden = !latest;
@@ -224,7 +226,9 @@ async function request(path, method = 'GET', data, signal) {
   if (data) headers['content-type'] = 'application/json';
   const response = await fetch(path, { method, headers, body: JSON.stringify(data), signal });
   const result = await response.json();
-  if (result.account) render(result.account);
+  if (response.status === 409 && result.account) {
+    throw Object.assign(new Error(result.error), { currentRound: result.account });
+  }
   if (!response.ok) throw new Error(result.error);
   return result;
 }
@@ -261,6 +265,15 @@ async function changeEnrollment(method, data) {
     feedback.textContent = method === 'DELETE' ? 'You left this round.' :
       (alreadyEnrolled ? 'Changes saved.' : '');
   } catch (error) {
+    if (error.currentRound) {
+      // Only a new signup can carry a draft over. Never replay a write.
+      const rolledOver = error.currentRound.round !== state.round;
+      const draft = rolledOver && method === 'PUT' && !alreadyEnrolled && !error.currentRound.enrolled
+        ? { ...data, city: data.placeId ? city.value : null } : null;
+      render(error.currentRound, draft);
+      if (draft) error.message = 'The draw closed. Check the new date before joining.';
+      formatTitle.focus();
+    }
     feedback.toggleAttribute('data-error', true);
     feedback.textContent = error.message;
   } finally {

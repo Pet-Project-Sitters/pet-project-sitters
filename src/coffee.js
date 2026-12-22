@@ -111,23 +111,42 @@ export function pairMembers(ids, history, random = Math.random, preferences = ne
   return results;
 }
 
+export const OPENER = 'Hey! We matched on Pet Project Sitters. Want to swap demos? What’s one thing you’d like me to try?';
+
+export function draftLink(profile) {
+  return profile + '?text=' + encodeURIComponent(OPENER);
+}
+
 export function publicProfile(result) {
   return /^[a-zA-Z0-9_]+$/.test(result.username ?? '')
     ? 'https://t.me/' + result.username
     : null;
 }
 
-export function matchMessage(result) {
-  const title = '☕ Pet Project Sitters · ' + roundDate(result.round);
+export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
+  const title = 'Pet Project Sitters · ' + roundDate(result.round);
   const note = meetingNote(result);
   if (!result.partner_id) {
+    const text = title + '\n' + (note ?? 'No match this round.');
+    if (enrolled) return { text };
+    if (!miniAppUrl) return { text: text + ' Use /join to sign up online for the next round.' };
     return {
-      text: title + '\n' + (note ?? 'There was an odd number of participants.') +
-        ' You can join the next round with /join.',
+      text: text + ' Choose your meeting formats to try again next round.',
+      reply_markup: { inline_keyboard: [[{ text: 'Choose formats', web_app: { url: miniAppUrl } }]] },
     };
   }
+  const profile = publicProfile(result);
+  const buttons = profile
+    ? [{ text: 'Draft a hello', url: draftLink(profile) }, { text: 'Open chat', url: profile }]
+    : [{ text: 'View profile', url: 'tg://user?id=' + result.partner_id }];
   return {
-    text: title + '\nYour match is ' + result.name + '. ' + (note ?? 'Say hello and find a time for coffee!'),
-    reply_markup: { inline_keyboard: [[{ text: 'Message your match', url: publicProfile(result) ?? 'tg://user?id=' + result.partner_id }]] },
+    text: [
+      title,
+      'Meet ' + result.name + '!',
+      note ?? 'Meet online.',
+      'Swap a repo or a demo. Pick one thing to try, share what you learned, then switch roles.',
+      profile ? null : 'Try saying “' + OPENER + '”',
+    ].filter(Boolean).join('\n\n'),
+    reply_markup: { inline_keyboard: [buttons] },
   };
 }

@@ -41,7 +41,7 @@ async function start() {
         telegram, handleUpdate, signal,
         onCaughtUp: () => {
           ready = true;
-          return drawWhenCaughtUp({ db, telegram, groupId, signal });
+          return drawWhenCaughtUp({ db, telegram, groupId, miniAppUrl, signal });
         },
       }),
       runDelivery({ db, telegram, signal }),

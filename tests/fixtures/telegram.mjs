@@ -22,11 +22,11 @@ globalThis.fetch = async (url, { body, signal }) => {
       return ok(true);
     case 'getUpdates':
       if (batch++ === 0) {
-        return ok([11, 22].map(id => ({
+        return ok([11, 33].map(id => ({
           update_id: id,
           message: {
             date: Date.parse('2020-01-06T09:59:59Z') / 1000,
-            chat: { id, type: 'private' }, from: { id, first_name: 'Member ' + id }, text: '/join',
+            chat: { id, type: 'private' }, from: { id, first_name: 'Member ' + id }, text: id === 33 ? '/skip' : '/join',
           },
         })));
       }

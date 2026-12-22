@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { matchMessage, meetingDetails, pairMembers } from './coffee.js';
+import { matchMessage, meetingDetails, pairMembers, weeks } from './coffee.js';
 
 const UPDATE_WINDOW = 2 * 24 * 60 * 60 * 1000;
 
@@ -55,7 +55,7 @@ export class CoffeeDatabase {
       this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;');
       this.transaction(() => {
         const { user_version } = this.db.prepare('PRAGMA user_version').get();
-        if (user_version > 4) throw new Error('Unsupported SQLite schema version');
+        if (user_version > 5) throw new Error('Unsupported SQLite schema version');
         if (user_version === 0) this.db.exec(schema);
         if (user_version < 2) this.db.exec(`
           ALTER TABLE enrollments ADD COLUMN mode TEXT NOT NULL DEFAULT 'online'
@@ -71,7 +71,10 @@ export class CoffeeDatabase {
           CREATE TABLE onboarding (member_id TEXT PRIMARY KEY NOT NULL);
           INSERT INTO onboarding (member_id)
             SELECT member_id FROM enrollments UNION SELECT member_id FROM results;
-          PRAGMA user_version = 4;
+        `);
+        if (user_version < 5) this.db.exec(`
+          ALTER TABLE enrollments ADD COLUMN confirmed_at INTEGER NOT NULL DEFAULT 0;
+          PRAGMA user_version = 5;
         `);
       });
     } catch (error) {
@@ -132,29 +135,60 @@ export class CoffeeDatabase {
     `).run(String(user.id), name, user.username ?? null);
   }
 
-  enroll(id, round, preferences) {
+  enroll(id, round, preferences, confirmedAt = 0) {
     return Boolean(this.db.prepare(`
-      INSERT INTO enrollments (round, member_id, mode, city, place_id)
-      SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM rounds WHERE id = ?)
+      INSERT INTO enrollments (round, member_id, mode, city, place_id, confirmed_at)
+      SELECT ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM rounds WHERE id = ?)
       ON CONFLICT (round, member_id) DO UPDATE SET
-        mode = excluded.mode, city = excluded.city, place_id = excluded.place_id
+        mode = excluded.mode, city = excluded.city, place_id = excluded.place_id,
+        confirmed_at = excluded.confirmed_at
       WHERE ?
     `).run(round, id, preferences?.mode ?? 'online', preferences?.city ?? null, preferences?.placeId ?? null,
-      round, Number(Boolean(preferences))).changes);
+      confirmedAt, round, Number(Boolean(preferences))).changes);
   }
 
-  cancel(id, round) {
-    return Boolean(this.db.prepare(`
+  // The HTTP server and poller share one instance. Pending checks cannot
+  // survive a restart, so only committed confirmations need a persisted time.
+  #pending = new Map();
+
+  beginSignup(id, round, startedAt) {
+    const attempt = { id, round, startedAt };
+    this.#pending.set(id, attempt);
+    return attempt;
+  }
+
+  isCurrentSignup(attempt) {
+    return this.#pending.get(attempt.id) === attempt;
+  }
+
+  finishSignup(attempt) {
+    if (!this.isCurrentSignup(attempt)) return false;
+    return this.#pending.delete(attempt.id);
+  }
+
+  // Telegram dates have second precision. Honor withdrawals in a tie.
+  cancel(id, round, eventTime = null) {
+    const pending = this.#pending.get(id);
+    const interrupted = pending?.round === round && (eventTime == null || pending.startedAt <= eventTime)
+      && this.finishSignup(pending);
+    const removed = this.db.prepare(`
       DELETE FROM enrollments WHERE round = ? AND member_id = ?
+        AND (? IS NULL OR confirmed_at <= ?)
         AND NOT EXISTS (SELECT 1 FROM rounds WHERE id = ?)
-    `).run(round, id, round).changes);
+    `).run(round, id, eventTime, eventTime, round).changes;
+    return Boolean(removed || interrupted);
   }
 
-  removeOpenEnrollments(id, through = null) {
+  removeOpenEnrollments(id, through = null, eventTime = null) {
+    const pending = this.#pending.get(id);
+    if (pending && (!through || pending.round <= through) && (eventTime == null || pending.startedAt <= eventTime)) {
+      this.finishSignup(pending);
+    }
     this.db.prepare(`
       DELETE FROM enrollments WHERE member_id = ? AND (? IS NULL OR round <= ?)
+        AND (? IS NULL OR confirmed_at <= ?)
         AND NOT EXISTS (SELECT 1 FROM rounds WHERE rounds.id = enrollments.round)
-    `).run(id, through, through);
+    `).run(id, through, through, eventTime, eventTime);
   }
 
   status(id, round) {
@@ -199,7 +233,9 @@ export class CoffeeDatabase {
     `).all(due).map(row => row.member_id);
   }
 
-  drawDueRounds(due, now, random = Math.random) {
+  drawDueRounds(due, now, { random = Math.random, miniAppUrl } = {}) {
+    const { open } = weeks(new Date(now));
+    const signup = this.db.prepare('SELECT 1 FROM enrollments WHERE round = ? AND member_id = ?');
     const rounds = this.db.prepare(`
       SELECT DISTINCT enrollments.round FROM enrollments
       LEFT JOIN rounds ON rounds.id = enrollments.round
@@ -224,7 +260,9 @@ export class CoffeeDatabase {
           const details = meetingDetails(preferences.get(member), preferences.get(partner));
           save.run(round, member, partner, details.meeting, details.city);
           const contact = partner === null ? {} : profile.get(partner);
-          this.enqueue(member, matchMessage({ round, partner_id: partner, ...details, ...contact }), now);
+          const enrolled = partner === null && Boolean(signup.get(open, member));
+          const result = { round, partner_id: partner, ...details, ...contact };
+          this.enqueue(member, matchMessage(result, { miniAppUrl, enrolled }), now);
         }
       });
     }

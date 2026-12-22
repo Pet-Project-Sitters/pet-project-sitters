@@ -29,6 +29,7 @@ test('service restart on the same volume replays Telegram updates without a seco
     const db = new CoffeeDatabase(join(volume, 'coffee.sqlite'));
     try {
       return {
+        thirdEnrolled: db.status('33', '2020-01-06').enrolled,
         latest: db.status('11', '2020-01-06').latest,
         pending: Boolean(db.nextMessage(Date.now())),
       };
@@ -37,12 +38,21 @@ test('service restart on the same volume replays Telegram updates without a seco
     }
   };
 
+  // The Mini App recorded signups before shutdown. A queued /skip must
+  // be applied before the draw, even when Telegram replays the batch.
+  const seeded = new CoffeeDatabase(join(volume, 'coffee.sqlite'));
+  for (const id of [11, 22, 33]) {
+    seeded.saveMember({ id, first_name: 'Member ' + id });
+    seeded.enroll(String(id), '2020-01-06', { mode: 'online' });
+  }
+  seeded.close();
   await run();
   const first = result();
+  assert.equal(first.thirdEnrolled, false);
   assert.equal(first.latest.round, '2020-01-06');
   assert.equal(first.latest.partner_id, '22');
   assert.equal(first.pending, true);
   const { stdout } = await run();
   assert.equal(stdout.match(/Delivered to/g)?.length, 4);
-  assert.deepEqual(result(), { latest: first.latest, pending: false });
+  assert.deepEqual(result(), { latest: first.latest, thirdEnrolled: false, pending: false });
 });

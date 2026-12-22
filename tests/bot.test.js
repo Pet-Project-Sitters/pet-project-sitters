@@ -136,7 +136,7 @@ test('a late scheduler run draws a missed round once and persists results and no
   const later = DUE + 8 * 24 * 60 * 60 * 1000;
   f.setTime(later);
   const due = weeks(new Date(later)).due;
-  f.db.drawDueRounds(due, later, () => 0.99);
+  f.db.drawDueRounds(due, later, { random: () => 0.99 });
   const result = id => ({ ...f.db.status(id, DATE).latest });
   const firstResults = ['11', '22', '33'].map(result);
   assert.equal(firstResults.filter(row => row.partner_id === null).length, 1);
@@ -144,12 +144,12 @@ test('a late scheduler run draws a missed round once and persists results and no
   assert.equal(firstResults[2].partner_id, '22');
 
   f.reopen();
-  f.db.drawDueRounds(due, later, () => assert.fail('A completed round was redrawn'));
+  f.db.drawDueRounds(due, later, { random: () => assert.fail('A completed round was redrawn') });
   assert.deepEqual(['11', '22', '33'].map(result), firstResults);
   await f.deliver();
   assert.equal(f.sent.length, 3);
   assert.match(f.sent.find(item => item.chat_id === 22).text, /Casey/);
-  assert.match(f.sent.find(item => item.chat_id === 11).text, /odd number/);
+  assert.match(f.sent.find(item => item.chat_id === 11).text, /No match this round/);
 
   f.reopen();
   f.db.drawDueRounds(due, later);
@@ -216,7 +216,7 @@ test('scheduler entry point draws a due round and sends its notification', async
     name: 'AbortError',
   });
   assert.equal(f.db.status('11', DATE).latest.round, DATE);
-  assert.match(f.sent.at(-1).text, /odd number/);
+  assert.match(f.sent.at(-1).text, /No match this round/);
   assert.equal(f.db.nextMessage(DUE), undefined);
 });
 
@@ -287,7 +287,7 @@ test('in-person-only attendees get a willing same-city match or sit out', async 
 
   f.reopen();
   f.setTime(DUE);
-  f.db.drawDueRounds(DATE, DUE, () => 0.99);
+  f.db.drawDueRounds(DATE, DUE, { random: () => 0.99 });
   f.reopen();
 
   const results = id => f.db.status(id, DATE).latest;
@@ -450,7 +450,8 @@ test('a rejected profile button falls back to text and retries after a restart',
   limited = false;
   await f.deliver();
   const fallback = f.sent.find(item => item.chat_id === 11);
-  assert.match(fallback.text, /Your match is Sam/);
+  assert.match(fallback.text, /Meet Sam!/);
+  assert.match(fallback.text, /Want to swap demos/);
   assert.match(fallback.text, /group member list/);
   assert.equal(fallback.reply_markup, undefined);
   assert.equal(f.sent.length, 2);
@@ -513,7 +514,10 @@ test('the draw uses the current Telegram profile and honors a private bot block'
   assert.equal(f.db.status('33', DATE).latest, undefined);
   assert.equal(f.db.status('11', DATE).latest.username, 'new_22');
   const notice = f.sent.find(item => item.chat_id === 11);
-  assert.equal(notice.reply_markup.inline_keyboard[0][0].url, 'https://t.me/new_22');
+  const [draft, chat] = notice.reply_markup.inline_keyboard[0];
+  assert.equal(chat.url, 'https://t.me/new_22');
+  assert.equal(new URL(draft.url).pathname, '/new_22');
+  assert.match(new URL(draft.url).searchParams.get('text'), /Want to swap demos/);
 });
 
 test('the v3 upgrade preserves enrollment and remembers the introduction across restarts', t => {
@@ -547,4 +551,177 @@ test('the v3 upgrade preserves enrollment and remembers the introduction across 
   } finally {
     db.close();
   }
+});
+
+test('incompatible members can retry in the app without a silent online signup', async t => {
+  const f = fixture(t);
+  const miniAppUrl = 'https://pilot.example.com/';
+  const local = { mode: 'in_person', city: 'Lisbon, Portugal', placeId: 2267057 };
+  for (const id of [11, 22]) {
+    f.db.saveMember(user(id));
+    f.db.enroll(String(id), DATE, id === 11 ? local : { mode: 'online' });
+  }
+  f.setTime(DUE);
+  await drawWhenCaughtUp({ db: f.db, telegram: f.telegram, groupId: GROUP, miniAppUrl, now: f.now });
+  f.reopen();
+  await f.deliver();
+  assert.equal(f.sent.length, 2);
+  for (const notice of f.sent) {
+    assert.match(notice.text, notice.chat_id === 11 ? /No compatible in-person/ : /No match this round/);
+    assert.doesNotMatch(notice.text, /odd number|\/join|Lisbon/);
+    assert.equal(notice.reply_markup.inline_keyboard[0][0].web_app.url, miniAppUrl);
+  }
+
+  const next = weeks(new Date(DUE)).open;
+  const handle = createBot({ db: f.db, telegram: f.telegram, groupId: GROUP, username: 'CoffeeBot', miniAppUrl, now: f.now });
+  for (const [id, text] of [[1, '/join'], [1, '/join'], [2, 'Join next round'], [3, '/status']]) {
+    await handle(message(id, user(11), text));
+  }
+  await f.deliver();
+  assert.equal(f.sent.length, 6);
+  assert.match(f.sent[2].text, /confirm in the app/);
+  assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].web_app.url, miniAppUrl);
+  assert.equal(f.db.status('11', next).enrolled, false);
+  f.db.enroll('11', next, local);
+  await handle(message(4, user(11), '/join'));
+  await f.deliver();
+  assert.match(f.sent.at(-1).text, /already/);
+  assert.deepEqual({ ...f.db.status('11', next).preferences }, local);
+});
+
+test('group invitation, private welcome and both sides of a match lead to a project swap', async t => {
+  const f = fixture(t);
+  const miniAppUrl = 'https://example.com/';
+  const handle = createBot({ db: f.db, telegram: f.telegram, groupId: GROUP, username: 'CoffeeBot', miniAppUrl, now: f.now });
+  await handle(message(1, user(11), '/coffee@CoffeeBot', { id: GROUP, type: 'supergroup' }));
+  await handle(message(2, user(11), '/start coffee'));
+  await f.deliver();
+  const [group, welcome] = f.sent;
+  assert.equal(group.chat_id, GROUP);
+  assert.match(group.text, /cofounder.*commit/);
+  assert.match(group.text, /Swap side projects/);
+  assert.equal(group.reply_markup.inline_keyboard[0][0].url, 'https://t.me/CoffeeBot?start=coffee');
+  assert.match(welcome.text, /demo/);
+  assert.equal(welcome.reply_markup.inline_keyboard[0][0].web_app.url, miniAppUrl);
+  for (const id of [11, 22]) {
+    f.db.saveMember(user(id));
+    f.db.enroll(String(id), DATE, { mode: 'in_person', city: 'Porto', placeId: 2735943 });
+  }
+  f.setTime(DUE);
+  await drawWhenCaughtUp({ db: f.db, telegram: f.telegram, groupId: GROUP, miniAppUrl, now: f.now });
+  await f.deliver();
+  assert.equal(f.sent.length, 4);
+  for (const notice of f.sent.slice(2)) {
+    const partner = notice.chat_id === 11 ? 22 : 11;
+    assert.match(notice.text, /Meet in person in Porto/);
+    assert.match(notice.text, /repo or a demo.*switch roles/);
+    const [draft, chat] = notice.reply_markup.inline_keyboard[0];
+    assert.equal(chat.url, 'https://t.me/member_' + partner);
+    const link = new URL(draft.url);
+    assert.equal(link.origin + link.pathname, chat.url);
+    assert.match(link.searchParams.get('text'), /What’s one thing/);
+    assert.doesNotMatch(link.searchParams.get('text'), /Porto|member_|https:/);
+  }
+});
+
+test('older Telegram events cannot undo a newer confirmation after reopening SQLite', async t => {
+  const f = fixture(t);
+  const member = user(11);
+  const confirmed = BEFORE / 1000;
+  f.db.saveMember(member);
+  f.db.enroll('11', DATE, { mode: 'online' }, confirmed - 20);
+  f.db.enroll('11', DATE, { mode: 'in_person', city: 'Lisbon', placeId: 2267057 }, confirmed);
+  f.reopen();
+  const skip = message(1, member, '/skip');
+  skip.message.date = confirmed - 1;
+  await f.handle(skip);
+  await f.handle({
+    update_id: 2,
+    chat_member: { date: confirmed - 1, chat: { id: GROUP }, new_chat_member: { status: 'left', user: member } },
+  });
+  assert.equal(f.db.status('11', DATE).preferences.mode, 'in_person');
+  await f.deliver();
+  assert.match(f.sent[0].text, /after this request/);
+  const tied = message(3, member, '/skip');
+  tied.message.date = confirmed;
+  await f.handle(tied);
+  assert.equal(f.db.status('11', DATE).enrolled, false);
+});
+
+test('a late Mini App join points to the currently available round, even before the draw', async t => {
+  const f = fixture(t);
+  f.setTime(DUE);
+  const handle = createBot({ db: f.db, telegram: f.telegram, groupId: GROUP, username: 'CoffeeBot',
+    miniAppUrl: 'https://example.com/', now: f.now });
+  f.db.saveMember(user(11));
+  f.db.enroll('11', DATE, { mode: 'online' });
+  for (const id of [1, 2]) {
+    const join = message(id, user(11), '/join');
+    join.message.date = BEFORE / 1000;
+    await handle(join);
+    await f.deliver();
+    assert.match(f.sent.at(-1).text, /confirm.*14 December 2026/);
+    f.db.drawDueRounds(DATE, DUE);
+  }
+  assert.equal(f.db.status('11', '2026-12-14').enrolled, false);
+});
+
+test('status never prompts enrolled participants to retry after sitting out', async t => {
+  const f = fixture(t);
+  await f.handle(message(1, user(11), '/join'));
+  f.setTime(DUE);
+  f.db.drawDueRounds(DATE, DUE);
+  await f.deliver();
+  assert.match(f.sent.at(-1).text, /\/join to sign up online/);
+  await f.handle(message(2, user(11), '/join'));
+  assert.equal(f.db.status('11', '2026-12-14').preferences.mode, 'online');
+  for (const [id, miniAppUrl] of [[3, undefined], [4, 'https://example.com/']]) {
+    const handle = createBot({ db: f.db, telegram: f.telegram, groupId: GROUP, username: 'CoffeeBot', miniAppUrl, now: f.now });
+    await handle(message(id, user(11), '/status'));
+    await f.deliver();
+    assert.match(f.sent.at(-2).text, /on the list/);
+    assert.match(f.sent.at(-1).text, /No match this round/);
+    assert.doesNotMatch(f.sent.at(-1).text, /\/join|try again/);
+    assert.equal(f.sent.at(-1).reply_markup, undefined);
+  }
+});
+
+test('v4 enrollments survive the confirmation timestamp upgrade and can still be cancelled', t => {
+  const f = fixture(t);
+  f.db.saveMember(user(11));
+  f.db.enroll('11', DATE, { mode: 'in_person', city: 'Porto', placeId: 2735943 });
+  const old = new DatabaseSync(f.filename);
+  old.exec('ALTER TABLE enrollments DROP COLUMN confirmed_at; PRAGMA user_version=4;');
+  old.close();
+  f.reopen();
+  assert.equal(f.db.status('11', DATE).preferences.placeId, 2735943);
+  assert.equal(f.db.cancel('11', DATE, BEFORE / 1000), true);
+  f.reopen();
+  assert.equal(f.db.status('11', DATE).enrolled, false);
+});
+
+test('private blocks respect newer confirmations and win same-second ties', async t => {
+  const f = fixture(t);
+  const confirmed = BEFORE / 1000;
+  f.db.saveMember(user(11));
+  for (const [index, offset] of [-1, 0, 1].entries()) {
+    f.db.enroll('11', DATE, { mode: 'online' }, confirmed);
+    await f.handle({
+      update_id: index + 1,
+      my_chat_member: { date: confirmed + offset, chat: { id: 11, type: 'private' }, new_chat_member: { status: 'kicked' } },
+    });
+    assert.equal(f.db.status('11', DATE).enrolled, offset < 0);
+  }
+});
+
+test('a late sit-out notice accounts for an existing next-round signup', async t => {
+  const f = fixture(t);
+  f.db.saveMember(user(11));
+  for (const round of [DATE, '2026-12-14']) f.db.enroll('11', round, { mode: 'online' });
+  f.setTime(DUE);
+  f.db.drawDueRounds(DATE, DUE, { miniAppUrl: 'https://example.com/' });
+  await f.deliver();
+  assert.match(f.sent[0].text, /No match this round/);
+  assert.doesNotMatch(f.sent[0].text, /try again/);
+  assert.equal(f.sent[0].reply_markup, undefined);
 });

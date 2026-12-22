@@ -99,6 +99,7 @@ test('the Mini App serves enrollment and results for the signed participant only
   const profile = async auth => (await request('/api/me', 'GET', auth)).json();
   assert.equal((await request('/api/onboarding', 'PUT')).status, 401);
   assert.equal((await profile(first)).showIntro, true);
+  assert.equal((await profile(first)).preferences, null);
   for (let i = 0; i < 2; i++) {
     const response = await request('/api/onboarding', 'PUT', first, { user_id: 77 });
     assert.equal(response.status, 200);
@@ -114,7 +115,9 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.equal((await stale.json()).account.enrolled, false);
   assert.equal((await (await request(endpoint, 'PUT', first)).json()).enrolled, true);
   assert.equal((await (await request('/api/me', 'GET', second)).json()).enrolled, false);
-  assert.equal((await (await request(endpoint, 'DELETE', first)).json()).enrolled, false);
+  const withdrawn = await (await request(endpoint, 'DELETE', first)).json();
+  assert.equal(withdrawn.enrolled, false);
+  assert.equal(withdrawn.preferences, null);
   assert.equal((await request(endpoint, 'PUT', first, { mode: 'in_person', city: '  ' })).status, 400);
   assert.equal((await request('/api/places?q=Lisbon', 'GET')).status, 401);
   const suggest = async name => (await (await request('/api/places?q=' + encodeURIComponent(name), 'GET', first)).json()).places;
@@ -134,10 +137,33 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.equal((await (await request(endpoint, 'PUT', second, { mode: 'open', placeId: (await suggest('Lisboa'))[0].id })).json()).enrolled, true);
 
   now += 30 * 60 * 1000;
-  db.drawDueRounds(date, now, () => 0.99);
+  db.drawDueRounds(date, now, { random: () => 0.99 });
   const latest = (await (await request('/api/me', 'GET', first)).json()).lastMatch;
   assert.equal(latest.name, 'June');
-  assert.equal(latest.url, 'https://t.me/coffee_77');
+  const staleSignup = await request(endpoint, 'PUT', first, local);
+  assert.equal(staleSignup.status, 409);
+  const { account: fresh } = await staleSignup.json();
+  assert.equal(fresh.round, '2026-12-14');
+  assert.equal(fresh.enrolled, false);
+  assert.equal(fresh.preferences, null);
+  const nextEndpoint = '/api/enrollment?round=' + fresh.round;
+  assert.equal((await request(nextEndpoint, 'PUT', first, local)).status, 200);
+  const handle = createBot({ db, telegram, groupId, username: 'CoffeeBot', now: () => now,
+    miniAppUrl: 'https://coffee.example.com/' });
+  // An older request from this same round arrives after confirmation.
+  now += 5000;
+  await request(nextEndpoint, 'PUT', first, local);
+  await handle({
+    update_id: 501,
+    message: { from: { id: 42, first_name: 'Sam' }, chat: { id: 42, type: 'private' },
+      text: '/skip', date: now / 1000 - 1 },
+  });
+  assert.equal((await profile(first)).preferences.mode, 'in_person');
+  assert.equal((await profile(second)).enrolled, false);
+  const draft = new URL(latest.url);
+  assert.equal(draft.origin + draft.pathname, 'https://t.me/coffee_77');
+  assert.match(draft.searchParams.get('text'), /Want to swap demos/);
+  assert.doesNotMatch(draft.searchParams.get('text'), /Lisbon|June|coffee_77/);
   assert.match(latest.note, /^Meet in person in Lisbon, Portugal\.$/);
   db.saveMember({ id: 77, first_name: 'June' });
   const privateMatch = (await (await request('/api/me', 'GET', first)).json()).lastMatch;
@@ -185,4 +211,54 @@ test('startup waits for the Telegram backlog before serving account data or acce
   assert.equal((await fetch(base + '/readyz')).status, 200);
   assert.equal((await join()).status, 200);
   assert.equal(db.status('42', date).enrolled, true);
+});
+
+test('withdrawals and newer choices supersede a slow membership check in either delivery order', async t => {
+  const db = new CoffeeDatabase(':memory:');
+  let now = time;
+  let delay;
+  const telegram = { async call() {
+    if (delay) {
+      const current = delay;
+      delay = null;
+      current.started.resolve();
+      await current.resume.promise;
+    }
+    return { status: 'member' };
+  } };
+  const config = { db, token, groupId, telegram, now: () => now, username: 'CoffeeBot', miniAppUrl: 'https://example.com/' };
+  const handle = createBot(config);
+  const server = createMiniApp(config);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.close(); db.close(); });
+  const url = 'http://127.0.0.1:' + server.address().port + '/api/enrollment?round=' + date;
+  const join = (preferences = { mode: 'online' }) => fetch(url, {
+    method: 'PUT', headers: { authorization: 'tma ' + signedData(42) }, body: JSON.stringify(preferences),
+  });
+  const begin = async () => {
+    const gate = delay = { started: Promise.withResolvers(), resume: Promise.withResolvers() };
+    const response = join();
+    await gate.started.promise;
+    now += 2000;
+    return { response, finish: gate.resume.resolve };
+  };
+  for (const order of ['during', 'after']) {
+    const { response, finish } = await begin();
+    const skip = () => handle({
+      update_id: now,
+      message: { date: now / 1000 - 1, chat: { id: 42, type: 'private' },
+        from: { id: 42, first_name: 'Sam' }, text: '/skip' },
+    });
+    if (order === 'during') await skip();
+    finish();
+    assert.equal((await response).status, order === 'during' ? 409 : 200);
+    if (order === 'after') await skip();
+    assert.equal(db.status('42', date).enrolled, false);
+  }
+  const { response, finish } = await begin();
+  assert.equal((await join({ mode: 'in_person', placeId: 2267057 })).status, 200);
+  finish();
+  assert.equal((await response).status, 409);
+  assert.equal(db.status('42', date).preferences.mode, 'in_person');
 });

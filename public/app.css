@@ -70,7 +70,7 @@ button {
   min-height: 2.75rem;
   font-weight: 620;
 }
-button:disabled { opacity: .6; cursor: wait; }
+button:disabled { opacity: .6; cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 button:active:not(:disabled), a:active { opacity: .75; }
 svg { width: 1.5rem; height: 1.5rem; flex: none; }

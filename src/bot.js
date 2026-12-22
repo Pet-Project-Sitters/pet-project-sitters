@@ -45,23 +45,25 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
     }
 
     const time = now();
-    const mutating = command === 'join' || command === 'skip';
+    const mutating = (command === 'join' && !miniAppUrl) || command === 'skip';
     const sentAt = mutating && message.date ? message.date * 1000 : time;
     const { open } = weeks(new Date(sentAt));
     db.applyUpdate(update.update_id, time, () => {
       const botChange = update.my_chat_member;
       if (botChange?.chat.type === 'private' && botChange.new_chat_member.status === 'kicked') {
-        db.removeOpenEnrollments(String(botChange.chat.id));
+        db.removeOpenEnrollments(String(botChange.chat.id), null, botChange.date);
         return;
       }
       if (change?.chat.id === groupId && !isGroupMember(change.new_chat_member)) {
-        db.removeOpenEnrollments(String(change.new_chat_member.user.id));
+        db.removeOpenEnrollments(String(change.new_chat_member.user.id), null, change.date);
         return;
       }
 
       if (message?.chat.id === groupId && command === 'coffee') {
         db.enqueue(groupId, {
-          text: '☕ Join Pet Project Sitters for a one-to-one chat with someone from this group.',
+          text: 'Your next cofounder might be one commit away.\n\n' +
+            'Swap side projects for a week. Try one small change on each other’s project and see if you click. ' +
+            'We draw pairs on ' + DRAW_TIME + '.',
           reply_markup: { inline_keyboard: [[{
             text: 'Open Pet Project Sitters',
             url: 'https://t.me/' + username + '?start=coffee',
@@ -81,7 +83,7 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
         return;
       }
       if (!allowedToJoin) {
-        db.removeOpenEnrollments(userId);
+        db.removeOpenEnrollments(userId, null, message.date);
         db.enqueue(userId, { text: 'Join the Pet Project Sitters Telegram group to sign up.' }, time);
         return;
       }
@@ -90,21 +92,31 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
       const date = roundDate(open);
       let text;
 
-      if (command === 'join') {
-        text = db.enroll(userId, open)
+      if (command === 'join' && miniAppUrl) {
+        text = db.status(userId, open).enrolled
+          ? 'You are already on the list for ' + date + '. Open the app to edit your meeting formats.'
+          : 'Choose your meeting formats and confirm in the app to join the draw on ' + date + '.';
+      } else if (command === 'join') {
+        text = db.enroll(userId, open, undefined, Math.floor(sentAt / 1000))
           ? 'You are on the list for ' + date + '.'
           : 'You are already on the list for ' + date + '.';
       } else if (command === 'skip') {
-        text = db.cancel(userId, open)
-          ? 'Your enrollment for ' + date + ' was cancelled.'
-          : 'You are not enrolled for ' + date + '.';
+        if (db.cancel(userId, open, message.date)) {
+          text = 'Your enrollment for ' + date + ' was cancelled.';
+        } else if (db.status(userId, open).enrolled) {
+          text = 'You signed up for ' + date + ' after this request. Use /skip again to cancel.';
+        } else {
+          text = 'You are not enrolled for ' + date + '.';
+        }
       } else {
         const status = db.status(userId, open);
-        text = '☕ Pet Project Sitters\nThe next draw is ' + date + '. Draws run on ' + DRAW_TIME + '.\n' +
+        text = 'Pet Project Sitters\n' +
+          (command === 'start' ? 'Bring a side project and one thing you’d like help with. A demo works too.\n\n' : '') +
+          'The next draw is ' + date + '. Draws run on ' + DRAW_TIME + '.\n' +
           (status.enrolled ? 'You are on the list.' :
             miniAppUrl ? 'Open the app to choose how to meet and join.' : 'Tap “Join next round” to sign up.');
         if (command === 'status' && status.latest) {
-          const match = matchMessage(status.latest);
+          const match = matchMessage(status.latest, { miniAppUrl, enrolled: status.enrolled });
           db.enqueue(userId, { text, reply_markup: controls }, time);
           db.enqueue(userId, match, time);
           return;
@@ -116,7 +128,7 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
   };
 }
 
-export async function drawWhenCaughtUp({ db, telegram, groupId, now = Date.now, signal }) {
+export async function drawWhenCaughtUp({ db, telegram, groupId, miniAppUrl, now = Date.now, signal }) {
   const time = now();
   const { due } = weeks(new Date(time));
   const members = db.dueMembers(due);
@@ -136,7 +148,7 @@ export async function drawWhenCaughtUp({ db, telegram, groupId, now = Date.now, 
     for (const id of departed) db.removeOpenEnrollments(id, due);
     for (const profile of profiles) db.saveMember(profile);
   });
-  db.drawDueRounds(due, time);
+  db.drawDueRounds(due, time, { miniAppUrl });
 }
 
 export async function pollTelegram({ telegram, handleUpdate, onCaughtUp, signal, log = console }) {

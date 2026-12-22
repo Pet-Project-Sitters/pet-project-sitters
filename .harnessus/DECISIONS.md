@@ -143,3 +143,27 @@ Decided by: Project owner
 Words (translated from Russian): "Stars should come out of the cats’ eyes when they’ve swapped folders and seen the project."
 
 Decision: Let both cats react with stars after receiving the projects.
+
+## 2026-12-22 — Prepare the first project exchange
+
+Decided by: Project owner
+
+Words (translated from Russian): "Let's do everything you suggested before launch, then walk through it again and think it over. We need an Opus 5.6 code review."
+
+Decision (executor wording): Address re-entry and unmatched notices, revise the invitation and match messages, help partners start their conversation, check backups and verify the journey for two participants. Review the result with Opus 5.6. Post-round feedback and GitHub integration are outside this pass.
+
+## 2026-12-22 — Verify the pilot locally
+
+Decided by: Project owner
+
+Words (translated from Russian): "There is no valuable data there yet." "For now, test two accounts locally, live test after release."
+
+Decision (executor wording): Use simulated accounts, defer live testing and leave paid Railway backups off.
+
+## 2026-12-22 — Defer activity indicators
+
+Decided by: Project owner
+
+Words (translated from Russian): "For now don't do it, think critically about whether it's needed at all and whether anyone does this."
+
+Decision (executor wording): Discuss cold start and participation signals without implementing a counter or sharing feature.
