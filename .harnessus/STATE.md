@@ -1,6 +1,6 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `576653e`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
+- **Revision** — `codex/pilot-readiness`, implementation through `932fde1`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — the earlier personal Railway deployment remains live. Read-only checks confirmed a successful deployment, one awake replica, a ready volume at /data, the intended supergroup, HTTP 200 on the Mini App and 401 for unsigned account requests. The reviewed changes are not live.
@@ -43,4 +43,10 @@
 
 - The [opening animation](work/opening-animation.md) briefly exchanges two folders on the Fork step. It plays once on entry, respects reduced motion and leaves controls available.
 - All 28 Node 24 tests passed locally. Simulated Chrome checks verified both themes, stable layout, replay, interruption and reduced motion. Native Telegram remains unverified.
+- Next step is to review draft PR #1. No deployment, merge or live notifications.
+
+## Star reaction
+
+- After both projects arrive, [stars appear at all four eyes](work/star-reaction.md) and fly outwards. The full sequence lasts 2.6 seconds.
+- All 28 Node 24 tests passed. Local Chrome with simulated Telegram verified the trajectory in both themes, interruption, replay and reduced motion. Native Telegram remains unverified.
 - Next step is to review draft PR #1. No deployment, merge or live notifications.
