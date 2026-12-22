@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>Pet Project Sitters</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="icon" aria-hidden="true">☕</span>
+      <div>
+        <h1>Pet Project Sitters</h1>
+        <p>Meet someone from your Telegram group.</p>
+      </div>
+    </header>
+
+    <section class="card round" aria-labelledby="round-title" id="round" hidden>
+      <div class="round-heading">
+        <h2 id="round-title">Next draw</h2>
+        <span class="badge" id="badge"></span>
+      </div>
+      <p class="date" id="date"></p>
+      <p class="muted">Monday at 10:00 Lisbon time</p>
+      <form id="enrollment">
+        <fieldset>
+          <legend>How would you like to meet?</legend>
+          <label><input type="radio" name="mode" value="online" checked> Online only</label>
+          <label><input type="radio" name="mode" value="open"> Open to meeting in person</label>
+          <label><input type="radio" name="mode" value="in_person"> In person only</label>
+        </fieldset>
+        <div id="location" hidden>
+          <label for="city">City or town</label>
+          <input id="city" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="city-options" aria-describedby="city-help" placeholder="Search for a city"
+            maxlength="100" autocomplete="off" spellcheck="false" disabled>
+          <ul id="city-options" role="listbox" aria-label="City suggestions" hidden></ul>
+          <p id="city-status" class="muted" role="status"></p>
+          <p id="city-help" class="muted">Pick a suggestion. Eligible in-person matches use the same city.</p>
+          <a class="place-attribution" href="https://www.geonames.org/export/" target="_blank" rel="noopener">Place data by GeoNames</a>
+        </div>
+        <button id="enroll" type="submit"></button>
+        <button id="cancel" type="button" class="secondary" hidden>Cancel participation</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="match-title" id="match" hidden>
+      <h2 id="match-title">Latest match</h2>
+      <p class="match-name" id="match-name"></p>
+      <p class="muted" id="match-date"></p>
+      <p id="match-note" hidden></p>
+      <a id="contact">Message your match</a>
+    </section>
+
+    <p id="feedback" aria-live="polite" role="status">Loading your round…</p>
+    <button id="reload" type="button" class="secondary" hidden>Try again</button>
+  </main>
+</body>
+</html>

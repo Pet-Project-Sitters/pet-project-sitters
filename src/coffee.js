@@ -1,3 +1,10 @@
+export const DRAW_TIME = 'Monday at 10:00 (Europe/Lisbon)';
+const displayDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+
+export function roundDate(round) {
+  return displayDate.format(new Date(round));
+}
+
 const localClock = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Lisbon', year: 'numeric', month: 'numeric', day: 'numeric',
   hour: 'numeric', hourCycle: 'h23',
@@ -8,8 +15,9 @@ export function weeks(now = new Date()) {
     localClock.formatToParts(now).map(({ type, value }) => [type, Number(value)]),
   );
   const monday = new Date(Date.UTC(year, month - 1, day));
-  monday.setUTCDate(day - ((monday.getUTCDay() + 6) % 7));
-  if (monday.getUTCDate() === day && hour < 10) {
+  const daysSinceMonday = (monday.getUTCDay() + 6) % 7;
+  monday.setUTCDate(day - daysSinceMonday);
+  if (daysSinceMonday === 0 && hour < 10) {
     monday.setUTCDate(monday.getUTCDate() - 7);
   }
   const due = monday.toISOString().slice(0, 10);
@@ -19,7 +27,27 @@ export function weeks(now = new Date()) {
 
 const pairKey = (a, b) => [a, b].sort().join(':');
 
-export function pairMembers(ids, history, random = Math.random) {
+function sharedCity(a, b) {
+  if (!a?.city || !b?.city) return null;
+  if (a.placeId != null || b.placeId != null) return a.placeId === b.placeId ? a.city : null;
+  // Existing free-text enrollments remain eligible under their original same-city rule.
+  return a.city.toLowerCase() === b.city.toLowerCase() ? a.city : null;
+}
+
+export function meetingDetails(a, b) {
+  if (!b) return { meeting: a?.mode === 'in_person' ? 'unavailable' : null, city: null };
+  const city = sharedCity(a, b);
+  return { meeting: city ? (a.mode === 'in_person' || b.mode === 'in_person' ? 'required' : 'possible') : null, city };
+}
+
+export function meetingNote(result) {
+  if (result.meeting === 'required') return 'Meet in person in ' + result.city + '.';
+  if (result.meeting === 'possible') return 'You can meet in person in ' + result.city + '.';
+  if (result.meeting === 'unavailable') return 'No compatible in-person match was available in your city.';
+  return null;
+}
+
+export function pairMembers(ids, history, random = Math.random, preferences = new Map()) {
   const pool = [...ids];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -37,49 +65,66 @@ export function pairMembers(ids, history, random = Math.random) {
   }
 
   const results = [];
+  const required = id => preferences.get(id)?.mode === 'in_person';
+  const city = (a, b) => sharedCity(preferences.get(a), preferences.get(b));
+  const remove = id => pool.splice(pool.indexOf(id), 1);
+  function choose(member, candidates) {
+    const previous = id => lastPair.get(pairKey(member, id)) ?? '';
+    return candidates.reduce((pick, id) => {
+      if (previous(id) < previous(pick)) return id;
+      if (previous(id) === previous(pick) && city(member, id) && !city(member, pick)) return id;
+      return pick;
+    });
+  }
+
+  const inPerson = pool.filter(required)
+    .sort((a, b) => (lastBye.get(b) ?? '').localeCompare(lastBye.get(a) ?? ''));
+  for (const member of inPerson) {
+    if (!pool.includes(member)) continue;
+    remove(member);
+    const candidates = pool.filter(id => city(member, id));
+    if (!candidates.length) {
+      results.push([member, null]);
+      continue;
+    }
+    const otherRequired = candidates.filter(required);
+    const partner = choose(member, otherRequired.length ? otherRequired : candidates);
+    remove(partner);
+    results.push([member, partner], [partner, member]);
+  }
+
   if (pool.length % 2) {
     const bye = pool.reduce((a, b) => (lastBye.get(b) ?? '') < (lastBye.get(a) ?? '') ? b : a);
-    pool.splice(pool.indexOf(bye), 1);
+    remove(bye);
     results.push([bye, null]);
   }
 
   while (pool.length) {
     const member = pool.shift();
-    const previousRound = id => lastPair.get(pairKey(member, id)) ?? '';
-    const partner = pool.reduce((a, b) => previousRound(b) < previousRound(a) ? b : a);
-    pool.splice(pool.indexOf(partner), 1);
+    const partner = choose(member, pool);
+    remove(partner);
     results.push([member, partner], [partner, member]);
   }
   return results;
 }
 
-export const stmt = (db, sql, ...values) => db.prepare(sql).bind(...values);
-
-export async function roster(db, round) {
-  return (await stmt(db, 'SELECT member_id FROM enrollment WHERE round = ? ORDER BY member_id', round).all())
-    .results.map(row => row.member_id);
+export function matchLink(result) {
+  return /^[a-zA-Z0-9_]+$/.test(result.username ?? '')
+    ? 'https://t.me/' + result.username
+    : 'tg://user?id=' + result.partner_id;
 }
 
-export async function draw(db, round) {
-  for (let attempt = 0; attempt < 4; attempt++) {
-    if (await stmt(db, 'SELECT id FROM rounds WHERE id = ?', round).first()) return;
-    const ids = await roster(db, round);
-    const history = (await stmt(db, 'SELECT round, member_id, partner_id FROM results WHERE round < ? ORDER BY round', round).all()).results;
-    const drawId = crypto.randomUUID();
-    const pairs = pairMembers(ids, history);
-    const input = JSON.stringify(pairs);
-    const [closed] = await db.batch([
-      stmt(db, `INSERT INTO rounds (id, draw_id)
-        SELECT ?, ? WHERE ? = (
-          SELECT COALESCE(group_concat(member_id), '') FROM (
-            SELECT member_id FROM enrollment WHERE round = ? ORDER BY member_id
-          )
-        ) ON CONFLICT DO NOTHING`, round, drawId, ids.join(','), round),
-      stmt(db, `INSERT INTO results (round, member_id, partner_id)
-        SELECT rounds.id, json_extract(pair.value, '$[0]'), json_extract(pair.value, '$[1]')
-        FROM rounds, json_each(?) AS pair WHERE rounds.id = ? AND rounds.draw_id = ?`, input, round, drawId),
-    ]);
-    if (closed.meta.changes) return;
+export function matchMessage(result) {
+  const title = '☕ Random Coffee · ' + roundDate(result.round);
+  const note = meetingNote(result);
+  if (!result.partner_id) {
+    return {
+      text: title + '\n' + (note ?? 'There was an odd number of participants.') +
+        ' You can join the next round with /join.',
+    };
   }
-  throw new Error('Enrollment changed during the draw');
+  return {
+    text: title + '\nYour match is ' + result.name + '. ' + (note ?? 'Say hello and find a time for coffee!'),
+    reply_markup: { inline_keyboard: [[{ text: 'Message your match', url: matchLink(result) }]] },
+  };
 }

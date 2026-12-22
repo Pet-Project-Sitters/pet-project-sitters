@@ -4,7 +4,7 @@
 
 Decided by: Project owner
 
-Words: «Нет, сайт нам вообще как бы не особо нужен. Это скорее всего через телеграм, бот апи.»
+Words (translated from Russian): "We do not really need a website. This will most likely be through Telegram and the Bot API."
 
 Decision: Deliver the MVP through a Telegram Bot API bot. Store participant identity and round data persistently. A web cabinet is outside the MVP.
 
@@ -12,6 +12,62 @@ Decision: Deliver the MVP through a Telegram Bot API bot. Store participant iden
 
 Decided by: Project owner
 
-Words: «Одобряю, записывай.»
+Words (translated from Russian): "Approved, write it down."
 
 Decision: Adopt the approved harness with task cards for ordinary changes, written decisions for risky changes, acceptance verification, one state file, explicit authorization stops, and decision and work logs. Independent review is optional by default. Keep the existing DEV deployment policy verbatim.
+
+## 2026-12-04 — Build a Railway-ready Telegram bot
+
+Decided by: Project owner
+
+Words (translated from Russian): "Let's build the Telegram-only bot MVP on Node.js and SQLite for Railway. Add enrollment and cancellation, scheduled draws, and tests for reruns and data persistence. No deployment for now. Use English throughout the repository and code."
+
+Decision: A single Node.js process owns Telegram long polling, the draw schedule and a SQLite database on a Railway volume. The interface consists of Telegram commands and buttons. Verify locally with simulated updates and a real SQLite file.
+
+## 2026-12-04 — Make Telegram Mini App the participant interface
+
+Decided by: Project owner
+
+Words (translated from Russian): "Let's make it a Telegram Mini App. Do it in my personal account, outside work."
+
+Decision: Open the Mini App inside Telegram and use it for participant enrollment and match status. Use the bot for entry and notifications. Use only a verified personal Railway workspace for hosting.
+
+## 2026-12-04 — Support in-person coffee
+
+Decided by: Project owner
+
+Words (translated from Russian): "Add real coffee as an option, with a location and consent to meet in person. Some people will want in-person coffee only."
+
+Decision: Record a per-round meeting preference and optional city. Require a city for both in-person options. In-person-only attendees get a compatible same-city match or sit out.
+
+## 2026-12-04 — Launch the pilot in Pet Project Sitters
+
+Decided by: Project owner
+
+Words (translated from Russian): "Let's do it."
+
+Decision: Name the closed pilot group Pet Project Sitters. Describe it as taking a turn on someone else's side project and leaving a commit and handoff. Launch the existing Telegram Mini App from the bot in the personal Railway project.
+
+## 2026-12-04 — Use the Pet Project Sitters bot username
+
+Decided by: Project owner
+
+Words (translated from Russian): "Can we remove Freele from the bot name? Recreate it."
+
+Decision: Use `@PetProjectSittersBot` in the same private group and on the same personal Railway service. Switch credentials on the existing deployment and retain the SQLite volume.
+
+## 2026-12-04 — Name the Mini App Pet Project Sitters
+
+Decided by: Project owner
+
+Words (translated from Russian): "Rename the Mini App itself to Pet Project Sitters too. It still says Random Coffee."
+
+Decision: Use Pet Project Sitters as the Mini App's visible name and in its status messages.
+
+## 2026-12-05 — Pick canonical cities for in-person rounds
+
+Decided by: Project owner
+
+Words (translated from Russian): "No radius selection. A city is enough. Use a standard location input with storage, since people can write the same city in many different ways."
+
+Decision: Look up populated places from a local GeoNames catalog and require a selection for new in-person enrollments. Use the GeoNames ID for matching and keep the readable city label with the enrollment. Add no radius or device-location controls.

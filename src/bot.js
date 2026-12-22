@@ -1,0 +1,172 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+import { DRAW_TIME, matchMessage, roundDate, weeks } from './coffee.js';
+import { isGroupMember } from './telegram.js';
+
+const labels = new Map([
+  ['Join next round', 'join'],
+  ['Cancel participation', 'skip'],
+  ['My status', 'status'],
+]);
+const keyboard = { keyboard: [[...labels.keys()]], resize_keyboard: true };
+const commands = new Set(['start', 'join', 'skip', 'status']);
+
+function readCommand(text, username) {
+  const button = labels.get(text);
+  if (button) return button;
+  const match = /^\/(\w+)(?:@(\w+))?(?:\s|$)/.exec(text ?? '');
+  if (match && (!match[2] || match[2].toLowerCase() === username.toLowerCase())) {
+    return match[1].toLowerCase();
+  }
+}
+
+export function createBot({ db, telegram, groupId, username, miniAppUrl, now = Date.now }) {
+  const controls = miniAppUrl ? {
+    inline_keyboard: [[{ text: 'Open Random Coffee', web_app: { url: miniAppUrl } }]],
+  } : keyboard;
+  return async function handleUpdate(update, signal) {
+    if (db.hasProcessed(update.update_id, now())) return;
+
+    const change = update.chat_member;
+    const message = update.message;
+    const command = readCommand(message?.text, username);
+    const from = message?.from;
+    const isPrivate = message?.chat.type === 'private' && from && !from.is_bot;
+    const userId = from && String(from.id);
+    let allowedToJoin = true;
+
+    if (isPrivate && command === 'join') {
+      const member = await telegram.call('getChatMember', { chat_id: groupId, user_id: from.id }, { signal });
+      allowedToJoin = isGroupMember(member);
+    }
+
+    const time = now();
+    const { open } = weeks(new Date(time));
+    db.applyUpdate(update.update_id, time, () => {
+      if (change?.chat.id === groupId && !isGroupMember(change.new_chat_member)) {
+        db.removeOpenEnrollments(String(change.new_chat_member.user.id));
+        return;
+      }
+
+      if (message?.chat.id === groupId && command === 'coffee') {
+        db.enqueue(groupId, {
+          text: '☕ Join Random Coffee for a one-to-one chat with someone from this group.',
+          reply_markup: { inline_keyboard: [[{
+            text: 'Open Random Coffee',
+            url: 'https://t.me/' + username + '?start=coffee',
+          }]] },
+        }, time);
+        return;
+      }
+
+      if (!isPrivate || !commands.has(command)) return;
+
+      if (!allowedToJoin) {
+        db.removeOpenEnrollments(userId);
+        db.enqueue(userId, { text: 'Join the Random Coffee Telegram group to sign up.' }, time);
+        return;
+      }
+
+      db.saveMember(from);
+      const date = roundDate(open);
+      let text;
+
+      if (command === 'join') {
+        text = db.enroll(userId, open)
+          ? 'You are on the list for ' + date + '.'
+          : 'You are already on the list for ' + date + '.';
+      } else if (command === 'skip') {
+        text = db.cancel(userId, open)
+          ? 'Your enrollment for ' + date + ' was cancelled.'
+          : 'You are not enrolled for ' + date + '.';
+      } else {
+        const status = db.status(userId, open);
+        text = '☕ Random Coffee\nThe next draw is ' + date + '. Draws run on ' + DRAW_TIME + '.\n' +
+          (status.enrolled ? 'You are on the list.' : 'Tap “Join next round” to sign up.');
+        if (command === 'status' && status.latest) {
+          const match = matchMessage(status.latest);
+          db.enqueue(userId, { text, reply_markup: controls }, time);
+          db.enqueue(userId, match, time);
+          return;
+        }
+      }
+
+      db.enqueue(userId, { text, reply_markup: controls }, time);
+    });
+  };
+}
+
+export async function pollTelegram({ telegram, handleUpdate, signal, log = console }) {
+  let offset;
+  let delay = 1000;
+  while (!signal.aborted) {
+    try {
+      const updates = await telegram.call('getUpdates', {
+        offset,
+        timeout: 25,
+        allowed_updates: ['message', 'chat_member'],
+      }, { signal, timeout: 35000 });
+      // The completed request confirmed the previous batch. Clear the offset while idle
+      // so Telegram can start a new update sequence after a week without updates.
+      offset = undefined;
+      for (const update of updates) {
+        signal.throwIfAborted();
+        await handleUpdate(update, signal);
+        offset = update.update_id + 1;
+      }
+      delay = 1000;
+    } catch (error) {
+      if (signal.aborted) return;
+      if ([401, 409].includes(error.code)) throw error;
+      log.warn('Telegram polling will retry:', error.message);
+      await sleep(Math.max(delay, (error.retryAfter ?? 0) * 1000), undefined, { signal });
+      delay = Math.min(delay * 2, 30000);
+    }
+  }
+}
+
+export async function deliverPending({ db, telegram, now = Date.now, signal, log = console }) {
+  for (let count = 0; count < 20; count++) {
+    signal?.throwIfAborted();
+    const item = db.nextMessage(now());
+    if (!item) return 0;
+
+    try {
+      await telegram.call('sendMessage', item.payload, { signal });
+    } catch (error) {
+      if (signal?.aborted || error.code === 401) throw error;
+      if ([400, 403, 404].includes(error.code)) {
+        db.clearMessage(item.id);
+        log.warn('Telegram rejected a notification (code ' + error.code + ').');
+        continue;
+      }
+
+      const retryAfter = (error.retryAfter ?? 0) * 1000;
+      const backoff = Math.min(1000 * 2 ** item.attempts, 60 * 60 * 1000);
+      db.retryMessage(item.id, now() + Math.max(retryAfter, backoff));
+      if (error.code === 429) return Math.max(retryAfter, 1000);
+      continue;
+    }
+
+    db.clearMessage(item.id);
+  }
+  return 0;
+}
+
+export async function runScheduledWork({ db, telegram, now = Date.now, signal }) {
+  let nextPrune = 0;
+  let nextDelivery = 0;
+  while (!signal.aborted) {
+    const time = now();
+    if (time >= nextPrune) {
+      db.pruneUpdates(time);
+      nextPrune = time + 60 * 60 * 1000;
+    }
+
+    db.drawDueRounds(weeks(new Date(time)).due, time);
+    if (time >= nextDelivery) {
+      const pause = await deliverPending({ db, telegram, now, signal });
+      if (pause) nextDelivery = now() + pause;
+    }
+    await sleep(2000, undefined, { signal });
+  }
+}

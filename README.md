@@ -1,0 +1,49 @@
+# Random Coffee
+
+A Telegram Mini App that pairs people in one group for a weekly one-to-one coffee chat. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
+
+## Use the bot
+
+1. In the configured group, send `/coffee@YourBotUsername` to post the sign-up link.
+2. Open the bot in a private chat and tap **Open Random Coffee**. Its menu also opens the Mini App.
+3. In the app, tap **Join next round** or **Cancel participation**. The latest match appears in the app and arrives in your private chat.
+
+Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Choose online only, open to in person, or in person only. The last two choices require a city. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
+
+## Run locally
+
+Requires Node.js 24 and a bot token from [BotFather](https://t.me/BotFather). Add the bot as an administrator in the target group so it can reliably check membership and receive membership changes.
+
+1. Copy `.env.example` to `.env`.
+2. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_GROUP_ID`. Use the numeric group ID, including the minus sign. You can find it as `message.chat.id` in a `getUpdates` response after an addressed group command while the bot process is stopped.
+3. Run `npm start`. For an in-Telegram test, set `MINI_APP_URL` to the public HTTPS address of the service.
+
+Keep the token in environment variables or the ignored `.env` file. Run one poller per bot token. If the bot already has a webhook registered, remove it before using long polling. The local database defaults to `.data/coffee.sqlite`. Set `SQLITE_PATH` to use a different local file.
+
+Run the offline tests with `npm test`. They use temporary SQLite files and simulated Telegram responses.
+
+## Configure Railway
+
+Use one long-running Node.js service built with Railpack. Railway detects the `npm start` command from `package.json`.
+
+- Set the two Telegram variables in the service and attach a persistent volume at `/data`. The app uses `RAILWAY_VOLUME_MOUNT_PATH` automatically to place `coffee.sqlite` on the volume. It refuses to start on Railway without a volume.
+- Keep one replica with Serverless sleeping disabled. Generate a public HTTPS domain for the Mini App. The HTTP server listens on Railway’s `PORT`, and the bot uses the generated domain for its menu button.
+- Enable volume backups if you want to recover from volume loss in addition to routine container restarts.
+
+## Telegram authentication
+
+The app sends Telegram’s signed launch data to the Node.js service. The service validates the signature and the launch timestamp, then uses the signed Telegram ID to read or change the participant’s own enrollment. Enrollment is restricted to members of the configured group.
+
+## Restart behavior
+
+The bot catches up on undrawn rounds with enrollments after a restart. SQLite commits the draw and pending notices together. A completed round keeps its original pairings. Pending notices survive restarts and retry on transient errors.
+
+If the process stops after Telegram accepts a message but before SQLite records delivery, that notice can be sent again. The saved match remains the same. Telegram retains uncollected updates for up to 24 hours, so a longer outage can lose commands that never reached the bot.
+
+[Telegram Bot API](https://core.telegram.org/bots/api#getting-updates) · [Railway volumes](https://docs.railway.com/volumes) · [Railway Serverless settings](https://docs.railway.com/deployments/serverless)
+
+## City catalog
+
+In-person enrollment requires selecting a city from the suggestion list. The service stores the GeoNames place ID and display label. New enrollments match on that ID. Earlier free-text enrollments can still match each other by their saved city until participants select a catalog entry.
+
+The local gazetteer uses the worldwide populated-place and administrative-region extracts from [GeoNames](https://www.geonames.org/export/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The catalog is filtered, normalized, and compressed for autocomplete. To refresh it, run `python3 scripts/update-places.py`. City searches run on the app server.
