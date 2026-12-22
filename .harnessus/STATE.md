@@ -1,6 +1,6 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `2b23218`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the original Telegram MVP snapshot and the review fixes. No merge or deployment.
+- **Revision** — `codex/pilot-readiness`, implementation through `e049743`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — the earlier personal Railway deployment remains live. Read-only checks confirmed a successful deployment, one awake replica, a ready volume at /data, the intended supergroup, HTTP 200 on the Mini App and 401 for unsigned account requests. The reviewed changes are not live.
@@ -8,3 +8,9 @@
 - **Limits** — no live draw or real notification was sent. A crash between Telegram accepting a message and local acknowledgement can repeat that notice. The poller depends on Telegram retaining the updates. Startup readiness does not continuously monitor Telegram.
 - **Next step** — review the draft. No volume backups or backup schedules were present during the read-only check. Recommend a snapshot before rollout and a regular backup schedule. Configure the new /readyz startup check at rollout. A live pilot with two consenting members needs separate authorization. No automatic deployment or merge.
 - **Open proposal** — optional GitHub handles, a project card and sequential project handoffs. Private repository invitations would remain with the owner. This workflow has not been implemented.
+
+## Mini App design
+
+- Implemented and checked the [Mini App design](work/mini-app-design.md) on the same draft branch. The two front-facing pixel cats overlap like a shadow. The date, location and primary action use full-width color and locally served typography. The selected format collapses into an editable summary after enrollment.
+- 25 Node 24 tests passed locally after the redesign. Local Chrome with simulated Telegram data passed the interaction tests and visual checks. Three automated accessibility checks reported zero violations. Real Telegram webviews remain unverified.
+- Next step is to review the updated draft and its CI checks. The personal Railway version is unchanged. No deployment, merge or live notifications.
