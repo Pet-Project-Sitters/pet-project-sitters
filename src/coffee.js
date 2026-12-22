@@ -28,7 +28,7 @@ export function weeks(now = new Date()) {
 const pairKey = (a, b) => [a, b].sort().join(':');
 
 function sharedCity(a, b) {
-  if (!a?.city || !b?.city) return null;
+  if (!a?.city || !b?.city || a.mode === 'online' || b.mode === 'online') return null;
   if (a.placeId != null || b.placeId != null) return a.placeId === b.placeId ? a.city : null;
   // Existing free-text enrollments remain eligible under their original same-city rule.
   return a.city.toLowerCase() === b.city.toLowerCase() ? a.city : null;
@@ -88,7 +88,10 @@ export function pairMembers(ids, history, random = Math.random, preferences = ne
       continue;
     }
     const otherRequired = candidates.filter(required);
-    const partner = choose(member, otherRequired.length ? otherRequired : candidates);
+    // Leave a willing local partner for the last required attendee if needed.
+    const openCount = candidates.length - otherRequired.length;
+    const reserveOpen = otherRequired.length % 2 === 1 && openCount === 1;
+    const partner = choose(member, reserveOpen ? otherRequired : candidates);
     remove(partner);
     results.push([member, partner], [partner, member]);
   }
@@ -115,7 +118,7 @@ export function matchLink(result) {
 }
 
 export function matchMessage(result) {
-  const title = '☕ Random Coffee · ' + roundDate(result.round);
+  const title = '☕ Pet Project Sitters · ' + roundDate(result.round);
   const note = meetingNote(result);
   if (!result.partner_id) {
     return {

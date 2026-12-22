@@ -8,3 +8,4 @@ Append a line with `harnessus.py log <kind> --unit <unit> "<note>"`.
 - 2026-12-22 | review | pilot-readiness | Started a requested Opus 5.6 review of the uncommitted MVP. Checked the proposed draw, identity, persistence and UI boundaries against the accepted decisions. Baseline passed 16 tests.
 - 2026-12-22 | interruption | pilot-readiness | Requested permission to publish the complete MVP as a draft PR in the public repository. Local work can continue.
 - 2026-12-22 | review | pilot-readiness | Opus 5.6 flagged pre-cutoff updates lost on restart, permanent membership errors stalling polling, privacy-restricted buttons dropping notices and forced repeat pairs. Pass 1 fixed backlog and membership handling. Node 24 passed 19 tests.
+- 2026-12-22 | review | pilot-readiness | Pass 2 fixed rejected profile buttons, repeated required pairs and stale bot labels. Node 24 passed 21 tests, including a rate-limited fallback across a database reopen.

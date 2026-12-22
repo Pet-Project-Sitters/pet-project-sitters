@@ -42,7 +42,7 @@ async function start() {
       }),
       runDelivery({ db, telegram, signal }),
     );
-    console.log('Random Coffee is serving the Mini App and polling Telegram.');
+    console.log('Pet Project Sitters is serving the Mini App and polling Telegram.');
     await Promise.race(workers);
   } finally {
     controller.abort();

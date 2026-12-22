@@ -21,7 +21,7 @@ function readCommand(text, username) {
 
 export function createBot({ db, telegram, groupId, username, miniAppUrl, now = Date.now }) {
   const controls = miniAppUrl ? {
-    inline_keyboard: [[{ text: 'Open Random Coffee', web_app: { url: miniAppUrl } }]],
+    inline_keyboard: [[{ text: 'Open Pet Project Sitters', web_app: { url: miniAppUrl } }]],
   } : keyboard;
   return async function handleUpdate(update, signal) {
     if (db.hasProcessed(update.update_id, now())) return;
@@ -56,9 +56,9 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
 
       if (message?.chat.id === groupId && command === 'coffee') {
         db.enqueue(groupId, {
-          text: '☕ Join Random Coffee for a one-to-one chat with someone from this group.',
+          text: '☕ Join Pet Project Sitters for a one-to-one chat with someone from this group.',
           reply_markup: { inline_keyboard: [[{
-            text: 'Open Random Coffee',
+            text: 'Open Pet Project Sitters',
             url: 'https://t.me/' + username + '?start=coffee',
           }]] },
         }, time);
@@ -77,7 +77,7 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
       }
       if (!allowedToJoin) {
         db.removeOpenEnrollments(userId);
-        db.enqueue(userId, { text: 'Join the Random Coffee Telegram group to sign up.' }, time);
+        db.enqueue(userId, { text: 'Join the Pet Project Sitters Telegram group to sign up.' }, time);
         return;
       }
 
@@ -95,8 +95,9 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
           : 'You are not enrolled for ' + date + '.';
       } else {
         const status = db.status(userId, open);
-        text = '☕ Random Coffee\nThe next draw is ' + date + '. Draws run on ' + DRAW_TIME + '.\n' +
-          (status.enrolled ? 'You are on the list.' : 'Tap “Join next round” to sign up.');
+        text = '☕ Pet Project Sitters\nThe next draw is ' + date + '. Draws run on ' + DRAW_TIME + '.\n' +
+          (status.enrolled ? 'You are on the list.' :
+            miniAppUrl ? 'Open the app to choose how to meet and join.' : 'Tap “Join next round” to sign up.');
         if (command === 'status' && status.latest) {
           const match = matchMessage(status.latest);
           db.enqueue(userId, { text, reply_markup: controls }, time);
@@ -161,6 +162,20 @@ export async function pollTelegram({ telegram, handleUpdate, onCaughtUp, signal,
   }
 }
 
+async function sendNotice(telegram, payload, signal) {
+  try {
+    await telegram.call('sendMessage', payload, { signal });
+  } catch (error) {
+    const link = payload.reply_markup?.inline_keyboard?.[0]?.[0]?.url;
+    if (error.code !== 400 || !link?.startsWith('tg://user?id=')) throw error;
+    // Privacy settings can prevent a direct profile button. Keep the introduction.
+    await telegram.call('sendMessage', {
+      chat_id: payload.chat_id,
+      text: payload.text + '\nFind your match in the group member list.',
+    }, { signal });
+  }
+}
+
 export async function deliverPending({ db, telegram, now = Date.now, signal, log = console }) {
   for (let count = 0; count < 20; count++) {
     signal?.throwIfAborted();
@@ -168,7 +183,7 @@ export async function deliverPending({ db, telegram, now = Date.now, signal, log
     if (!item) return 0;
 
     try {
-      await telegram.call('sendMessage', item.payload, { signal });
+      await sendNotice(telegram, item.payload, signal);
     } catch (error) {
       if (signal?.aborted || error.code === 401) throw error;
       if ([400, 403, 404].includes(error.code)) {

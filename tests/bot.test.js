@@ -423,3 +423,52 @@ test('permanent membership errors do not block later commands or erase unverifie
   await f.handle(message(5, user(11), '/skip'));
   assert.equal(f.db.status('11', DATE).enrolled, false);
 });
+
+test('a rejected profile button falls back to text and retries after a restart', async t => {
+  const f = fixture(t);
+  await f.handle(message(1, user(11), '/join'));
+  await f.handle(message(2, { id: 22, first_name: 'Sam' }, '/join'));
+  await f.deliver();
+  f.sent.length = 0;
+  f.setTime(DUE);
+  f.db.drawDueRounds(DATE, DUE);
+  const original = f.telegram.call;
+  let limited = true;
+  f.telegram.call = async (method, params) => {
+    if (params.chat_id === 11) {
+      if (params.reply_markup) {
+        assert.equal(params.reply_markup.inline_keyboard[0][0].url, 'tg://user?id=22');
+        throw new TelegramError(method, 400, 0, 'BUTTON_USER_PRIVACY_RESTRICTED');
+      }
+      if (limited) throw new TelegramError(method, 429, 2);
+    }
+    return original(method, params);
+  };
+  assert.equal(await f.deliver(), 2000);
+  f.reopen();
+  f.setTime(DUE + 2000);
+  limited = false;
+  await f.deliver();
+  const fallback = f.sent.find(item => item.chat_id === 11);
+  assert.match(fallback.text, /Your match is Sam/);
+  assert.match(fallback.text, /group member list/);
+  assert.equal(fallback.reply_markup, undefined);
+  assert.equal(f.sent.length, 2);
+  assert.equal(f.db.nextMessage(f.now()), undefined);
+});
+
+test('same-city required attendees can rotate partners without stranding another attendee', () => {
+  const preferences = new Map(['a', 'b', 'c', 'd'].map((id, i) => [
+    id, { mode: i < 2 ? 'in_person' : 'open', city: 'Porto', placeId: 1 },
+  ]));
+  const history = [{ member_id: 'a', partner_id: 'b', round: DATE }];
+  const draw = ids => new Map(pairMembers(ids, history, () => 0.99, preferences));
+  const four = draw(['a', 'b', 'c', 'd']);
+  assert.equal(four.get('a'), 'c');
+  assert.equal(four.get('b'), 'd');
+  assert.equal(draw(['a', 'b', 'c']).get('a'), 'b');
+  preferences.get('d').mode = 'online';
+  const online = draw(['a', 'b', 'c', 'd']);
+  assert.equal(online.get('a'), 'b');
+  assert.equal(online.get('c'), 'd');
+});

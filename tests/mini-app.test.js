@@ -123,5 +123,5 @@ test('the private bot message opens the signed Mini App through an inline web_ap
     message: { from: { id: 42, first_name: 'Sam' }, chat: { id: 42, type: 'private' }, text: '/start coffee' },
   });
   const button = db.nextMessage(time).payload.reply_markup.inline_keyboard[0][0];
-  assert.deepEqual(button, { text: 'Open Random Coffee', web_app: { url: 'https://coffee.example.com/' } });
+  assert.deepEqual(button, { text: 'Open Pet Project Sitters', web_app: { url: 'https://coffee.example.com/' } });
 });
