@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { draftLink, OPENER, publicProfile, meetingNote, roundDate, weeks } from './coffee.js';
 import { placeById, searchPlaces } from './places.js';
+import { administer, dashboard, enrollTester, personalPilot, PilotError } from './pilot.js';
+import { getStray, updateStray, StrayError } from './stray.js';
 import { getGroupMember } from './telegram.js';
 
 const assets = new Map([
@@ -13,6 +15,10 @@ const assets = new Map([
   ['/sitter.svg', ['sitter.svg', 'image/svg+xml']],
   ['/app.css', ['app.css', 'text/css; charset=utf-8']],
   ['/formats.js', ['formats.js', 'text/javascript; charset=utf-8']],
+  ['/pilot.js', ['pilot.js', 'text/javascript; charset=utf-8']],
+  ['/pilot.css', ['pilot.css', 'text/css; charset=utf-8']],
+  ['/stray.js', ['stray.js', 'text/javascript; charset=utf-8']],
+  ['/stray.css', ['stray.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
 ].map(([path, [file, type]]) => [path, { type, body: readFileSync(new URL('../public/' + file, import.meta.url)) }]));
 
@@ -75,12 +81,12 @@ function json(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
-async function readPreferences(request) {
+async function readBody(request) {
   request.setEncoding('utf8');
   let body = '';
   for await (const chunk of request) {
     body += chunk;
-    if (body.length > 1024) return null;
+    if (body.length > 2048) return null;
   }
   let data;
   try {
@@ -88,6 +94,11 @@ async function readPreferences(request) {
   } catch {
     return null;
   }
+  return data;
+}
+
+async function readPreferences(request) {
+  const data = await readBody(request);
   const mode = data?.mode;
   if (mode === 'online') return { mode };
   if (!['open', 'in_person'].includes(mode)) return null;
@@ -95,15 +106,17 @@ async function readPreferences(request) {
   return city ? { mode, city: city.label, placeId: city.id } : null;
 }
 
-export function createMiniApp({ db, telegram, token, groupId, now = Date.now, signal, isReady = () => true }) {
+export function createMiniApp({ db, telegram, token, groupId, now = Date.now, signal, repoUrl = null, isReady = () => true }) {
   const verify = createTelegramAuth(token);
+  // A later withdrawal must supersede a slow test signup in the same service.
+  const pendingTests = new Map();
 
   return createServer(async (request, response) => {
     response.setHeader('content-security-policy', contentSecurityPolicy);
     response.setHeader('x-content-type-options', 'nosniff');
     response.setHeader('referrer-policy', 'no-referrer');
 
-    let attempt;
+    let attempt, testAttempt;
     try {
       const url = new URL(request.url, 'http://localhost');
       if (request.method === 'GET' && url.pathname === '/readyz') {
@@ -122,7 +135,11 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
       const searching = url.pathname === '/api/places' && request.method === 'GET';
       const joining = url.pathname === '/api/enrollment' && request.method === 'PUT';
       const cancelling = url.pathname === '/api/enrollment' && request.method === 'DELETE';
-      if (!completingIntro && !reading && !searching && !joining && !cancelling) return json(response, 404, { error: 'Page not found.' });
+      const community = url.pathname === '/api/community' && request.method === 'GET';
+      const admin = url.pathname === '/api/admin' && ['GET', 'POST'].includes(request.method);
+      const testSignup = url.pathname === '/api/pilot' && ['PUT', 'DELETE'].includes(request.method);
+      const stray = url.pathname === '/api/stray' && ['GET', 'POST'].includes(request.method);
+      if (!community && !admin && !testSignup && !stray && !completingIntro && !reading && !searching && !joining && !cancelling) return json(response, 404, { error: 'Page not found.' });
 
       const authorization = request.headers.authorization;
       const user = authorization?.startsWith('tma ') && verify(authorization.slice(4), now());
@@ -131,6 +148,50 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
       if (searching) return json(response, 200, { places: await searchPlaces(url.searchParams.get('q') ?? '') });
 
       if (!isReady()) return json(response, 503, { error: 'Syncing recent Telegram updates. Try again shortly.' });
+
+      if (community || admin || testSignup || stray) {
+        if (testSignup) {
+          const id = Number(url.searchParams.get('id'));
+          if (!Number.isSafeInteger(id) || id < 1) return json(response, 400, { error: 'Invalid test.' });
+          testAttempt = { id, key: id + ':' + user.id };
+          pendingTests.set(testAttempt.key, testAttempt);
+        }
+        const data = request.method === 'POST' ? await readBody(request) : null;
+        const preferences = testSignup && request.method === 'PUT' ? await readPreferences(request) : null;
+        const member = await getGroupMember(telegram, groupId, user.id, signal);
+        const owner = member?.status === 'creator';
+        if (!member || (admin && !owner)) return json(response, 403, { error: 'Access denied.' });
+        if (community) return json(response, 200, { owner, pilot: personalPilot(db, user) });
+        if (admin) {
+          let preview;
+          if (request.method === 'POST') {
+            if (!['preview', 'open', 'draw', 'close'].includes(data?.action)) {
+              return json(response, 400, { error: 'Unknown action.' });
+            }
+            preview = await administer({ db, telegram, groupId, signal, now, owner: user.id }, data);
+          }
+          return json(response, 200, { ...dashboard(db, weeks(new Date(now()))), preview, updatedAt: now() });
+        }
+        if (testSignup) {
+          if (request.method === 'PUT' && !preferences) {
+            return json(response, 400, { error: 'Choose meeting formats and a city for in-person coffee.' });
+          }
+          if (pendingTests.get(testAttempt.key) !== testAttempt) {
+            return json(response, 409, { error: 'Your test signup changed. Refresh to see your choices.' });
+          }
+          return json(response, 200, enrollTester(db, user, testAttempt.id, preferences, now()));
+        }
+
+        const context = { ...weeks(new Date(now())), repoUrl };
+        if (url.searchParams.get('pilot') === '1') {
+          const pilot = personalPilot(db, user);
+          if (!pilot?.drawn) return json(response, 403, { error: 'No active test result.' });
+          context.scope = 'pilot:' + pilot.id;
+          context.eligible = pilot.match.name === null;
+        }
+        const state = request.method === 'GET' ? getStray(db, user, context) : updateStray(db, user, context, data);
+        return json(response, 200, state);
+      }
 
       if (completingIntro) {
         db.completeIntro(String(user.id));
@@ -174,10 +235,14 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
         });
       }
       return json(response, 200, account(db, user, open));
-    } catch {
+    } catch (error) {
+      if (error instanceof PilotError || error instanceof StrayError) {
+        return json(response, error.status, { error: error.message });
+      }
       return json(response, 503, { error: 'Pet Project Sitters is temporarily unavailable. Try again.' });
     } finally {
       if (attempt) db.finishSignup(attempt);
+      if (testAttempt && pendingTests.get(testAttempt.key) === testAttempt) pendingTests.delete(testAttempt.key);
     }
   });
 }

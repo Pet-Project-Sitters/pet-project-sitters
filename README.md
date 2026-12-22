@@ -19,6 +19,16 @@ Either person can say hello. **Say hello** opens an editable [Telegram draft](ht
 
 What happens next is up to you. You might grab coffee, talk through a demo or try a change in a fork. The **How it works** guide offers ideas for getting started. There is no deadline. The bot does not access repositories or grant permissions.
 
+## The Stray
+
+After an unmatched weekly draw, open **The Stray** to take an optional turn on [the shared project](https://github.com/Pet-Project-Sitters/the-stray). Continue any branch or try an unrelated idea. One person holds the turn until they pass it on or the next Monday draw opens. A short note and branch name are optional. Group members can read handoffs. Leave personal information out of notes. The app records the trail without verifying GitHub branches or granting access.
+
+## Owner tools
+
+The configured Telegram group creator can open **Admin** to review profiles, signups, formats, queue health and recent draws. **Preview weekly draw** computes a read-only sample. **Open test signups** starts an independent opt-in round that the owner can draw at any time. Results appear privately in the app. Follow the [three-person pilot](docs/pilot.md) to rehearse matching, cancellation and the isolated Stray flow.
+
+The server checks current group membership before serving community tools. It checks creator status on every owner request. SQLite keeps pilot profiles, signup times, selected formats, cities and results, including closed tests. The owner sees participant choices and results. The relay stores a Telegram ID for eligibility and concurrency control. Group-facing handoff history omits that ID.
+
 ## Run locally
 
 Requires Node.js 24 and a bot token from [BotFather](https://t.me/BotFather). Add the bot as an administrator in the target group so it can reliably check membership and receive membership changes.
@@ -45,7 +55,7 @@ The app sends Telegram’s signed launch data to the Node.js service. The servic
 
 ## First visit
 
-SQLite records completed introductions by signed Telegram ID. Existing enrollments and results count as prior participation. Schema v5 adds a confirmation time to each enrollment. Earlier rows migrate with a timestamp of zero. Databases from the unreleased v6 draft remain readable. Its extra nullable column is ignored. Older builds reject the new schema version, so take a backup before upgrading if you need to restore the previous version.
+SQLite records completed introductions by signed Telegram ID. Existing enrollments and results count as prior participation. Schema v5 adds a confirmation time to each enrollment. Earlier rows migrate with a timestamp of zero. Databases from the unreleased v6 draft remain readable. Its extra nullable column is ignored. Schema v7 adds isolated test sessions and relay turns. Older builds reject the new schema version, so take a backup before upgrading if you need to restore the previous version.
 
 ## Restart behavior
 
@@ -72,3 +82,9 @@ The [avatar](assets/telegram/avatar.jpg) uses the same two cats as the Mini App.
 ## Mini App assets
 
 The app serves its artwork and the Latin variable font locally. [Inter](https://rsms.me/inter/) is bundled under the [SIL Open Font License](public/inter-license.txt).
+
+## Rights and third-party material
+
+The Pet Project Sitters application code, name, two-cat logo, illustrations and other original brand assets remain reserved to their respective owners. This repository grants no general license to reuse them. Third-party fonts and geographic data retain the licenses listed above.
+
+The separate [The Stray starter](https://github.com/Pet-Project-Sitters/the-stray) has its own [MIT License](https://github.com/Pet-Project-Sitters/the-stray/blob/main/LICENSE). That license applies to the starter repository only.

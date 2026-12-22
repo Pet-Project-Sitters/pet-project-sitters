@@ -26,7 +26,7 @@ function message(updateId, from, text, chat = { id: from.id, type: 'private' }) 
 }
 
 function fixture(t) {
-  const temp = mkdtempSync(join(tmpdir(), 'random-coffee-'));
+  const temp = mkdtempSync(join(tmpdir(), 'pet-project-sitters-'));
   const filename = join(temp, 'coffee.sqlite');
   let db = new CoffeeDatabase(filename);
   let time = BEFORE;
@@ -730,7 +730,7 @@ test('a fresh database stores only the match and meeting details', t => {
   const f = fixture(t);
   const db = new DatabaseSync(f.filename, { readOnly: true });
   try {
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 5);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 7);
     assert.deepEqual(db.prepare('PRAGMA table_info(results)').all().map(row => row.name),
       ['round', 'member_id', 'partner_id', 'meeting', 'city']);
   } finally {

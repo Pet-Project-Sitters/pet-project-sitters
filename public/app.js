@@ -1,3 +1,5 @@
+import { mountStray } from './stray.js';
+import { setupAdmin } from './pilot.js';
 import { enrollmentFor, formatsByMode } from './formats.js';
 
 const miniApp = window.Telegram?.WebApp;
@@ -35,6 +37,114 @@ let options = [];
 let activeOption = -1;
 let searchTimer;
 let pendingSearch;
+
+const community = document.querySelector('#community');
+const openTest = document.querySelector('#open-test');
+const testBanner = document.querySelector('#test-banner');
+const testStatus = document.querySelector('#test-status');
+const backWeekly = document.querySelector('#back-weekly');
+const refreshTest = document.querySelector('#refresh-test');
+const stray = document.querySelector('#stray');
+const openStray = document.querySelector('#open-stray');
+let inTest = false;
+let generation = 0;
+
+async function showStray(manual = false) {
+  const view = generation;
+  try {
+    const data = await request('/api/stray' + (inTest ? '?pilot=1' : ''));
+    if (view !== generation || (!manual && !data.eligible)) return;
+    mountStray(stray, request, data);
+    stray.hidden = false;
+    if (manual) stray.scrollIntoView({ block: 'nearest' });
+  } catch (error) {
+    if (manual && view === generation) {
+      stray.hidden = false;
+      stray.textContent = error.message;
+    }
+  }
+}
+
+async function loadCommunity() {
+  const view = ++generation;
+  try {
+    const { owner, pilot } = await request('/api/community');
+    if (view !== generation) return;
+    community.hidden = false;
+    document.querySelector('#open-admin').hidden = !owner;
+    openTest.hidden = !pilot;
+    openTest.textContent = pilot?.drawn ? 'Test result' : 'Test round';
+    if (state.lastMatch?.name === null && stray.hidden) void showStray();
+  } catch {
+    // Group tools must never block normal signup or withdrawal.
+    if (view === generation) community.hidden = true;
+  }
+}
+
+function renderTest(pilot) {
+  ++generation;
+  inTest = true;
+  state = pilot;
+  round.hidden = community.hidden = true;
+  testBanner.hidden = false;
+  testStatus.textContent = '';
+  document.querySelector('#test-title').textContent = 'Test round #' + pilot.id;
+  document.querySelector('#match-title').textContent = 'Test result';
+  match.hidden = !pilot.drawn;
+  form.hidden = pilot.drawn;
+  stray.hidden = true;
+  stray.replaceChildren();
+  feedback.textContent = '';
+  if (pilot.drawn) {
+    const result = pilot.match;
+    renderMatch({ ...result, date: '', note: result.name && !result.url
+      ? [result.note, 'Find your partner in the group.'].filter(Boolean).join(' · ') : result.note });
+    if (result.name === null) void showStray();
+  } else {
+    renderForm();
+  }
+}
+
+async function testRound(method = 'GET', data) {
+  setBusy(true);
+  testStatus.textContent = 'Checking the test round…';
+  try {
+    const pilot = method === 'GET' ? (await request('/api/community')).pilot
+      : await request('/api/pilot?id=' + state.id, method, data);
+    if (!pilot) {
+      await returnWeekly();
+      feedback.textContent = 'The test round has ended.';
+      return;
+    }
+    renderTest(pilot);
+    if (method === 'GET' && !pilot.drawn && pilot.enrolled) testStatus.textContent = 'Waiting for the owner to draw.';
+    document.querySelector('#test-title').focus();
+  } catch (error) {
+    if (inTest) testStatus.textContent = error.message;
+    else feedback.textContent = error.message;
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function returnWeekly() {
+  ++generation;
+  inTest = false;
+  testBanner.hidden = match.hidden = stray.hidden = form.hidden = true;
+  stray.replaceChildren();
+  document.querySelector('#match-title').textContent = 'Latest match';
+  feedback.textContent = '';
+  welcome.hidden = false;
+  await load();
+}
+
+backWeekly.onclick = returnWeekly;
+openTest.onclick = refreshTest.onclick = () => testRound();
+openStray.onclick = () => {
+  if (stray.hidden) void showStray(true);
+  else stray.hidden = true;
+};
+setupAdmin(request, loadCommunity);
 
 function syncTheme() {
   const dark = miniApp?.colorScheme === 'dark';
@@ -162,6 +272,8 @@ function setBusy(busy) {
   action.disabled = busy || !selectedFormats().length;
   cancel.disabled = busy;
   help.disabled = busy;
+  openTest.disabled = backWeekly.disabled = refreshTest.disabled = busy;
+  document.querySelector('#open-admin').disabled = busy;
   edit.disabled = busy;
   discard.disabled = busy;
   format.disabled = busy || form.classList.contains('summary');
@@ -177,11 +289,14 @@ function renderForm(editing = false, draft = null) {
   document.querySelector('#confirmation').hidden = !summary;
   formatTitle.textContent = summary ? 'You’re in' : 'Meeting formats';
   formatHelp.hidden = summary;
-  action.querySelector('span').textContent = enrolled ? 'Save changes' : 'Join next round';
+  action.querySelector('span').textContent = enrolled ? 'Save changes' : inTest ? 'Join test round' : 'Join next round';
+  cancel.textContent = inTest ? 'Leave test round' : 'Leave round';
+  document.querySelector('#confirmation').textContent = inTest ? 'Refresh here after the draw.' : 'We’ll send the result in Telegram.';
+  help.hidden = inTest;
   action.hidden = summary;
   cancel.hidden = edit.hidden = !summary;
   discard.hidden = !editing;
-  document.querySelector('#hint').hidden = enrolled;
+  document.querySelector('#hint').hidden = enrolled || inTest;
   format.disabled = summary;
   // A new round needs a fresh choice, especially after an in-person-only draw.
   const selected = preferences ? formatsByMode[preferences.mode] : [];
@@ -208,7 +323,11 @@ function render(data, draft = null) {
   date.setAttribute('aria-label', data.roundLabel);
   renderForm(false, draft);
 
-  const latest = data.lastMatch;
+  renderMatch(data.lastMatch);
+  void loadCommunity();
+}
+
+function renderMatch(latest) {
   match.hidden = !latest;
   if (latest) {
     document.querySelector('#match-name').textContent = latest.name ?? 'No match this round';
@@ -255,6 +374,7 @@ async function load() {
 }
 
 async function changeEnrollment(method, data) {
+  if (inTest) return testRound(method, data);
   setBusy(true);
   feedback.textContent = '';
   feedback.removeAttribute('data-error');

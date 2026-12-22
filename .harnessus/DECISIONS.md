@@ -191,3 +191,27 @@ Decided by: Project owner
 Words (translated from Russian): "Keep the priority for in-person meetings, revisit the question after the pilot."
 
 Decision (executor wording): Preserve priority for an in-person-only attendee with a compatible local partner. A participant who only wants to meet online may sit out repeatedly when the same three people sign up.
+
+## 2026-12-22 — Add a project relay and an owner pilot console
+
+Decided by: Project owner
+
+Words (translated from Russian): "Yes, let's do that. Implement it." "For the Stray, maybe this could be one repository ... just make a branch with something completely random if they don't feel like continuing something." "I need some kind of admin panel ... run the draw at any time, at least for testing ... see people, users, how many people registered."
+
+Decision (executor wording): Offer a voluntary community project to unmatched participants. Keep one repository with room to take a branch in an independent direction. Give the owner visibility into signups and an on-demand test draw. Document a pilot with friends.
+
+## 2026-12-22 — Project identity and licenses
+
+Decided by: Project owner
+
+Words (translated from Russian): "After creation, transfer the public random-coffee and create the public the-stray." "Yes, I agree with the licenses ... create the organization in the browser." "We should probably rename the project from Random Coffee as well."
+
+Decision (executor wording): Use the personal owner's Pet Project Sitters organization on the Free plan. Keep the product public with its existing rights reserved, including brand art. Release the separate The Stray starter under MIT. Use pet-project-sitters as the package and repository name. Keep the existing deployment and SQLite path intact.
+
+## 2026-12-22 — Organization avatar
+
+Decided by: Project owner
+
+Words (translated from Russian): "You can put the icon there too."
+
+Decision (executor wording): Use the existing two-cat avatar on the GitHub organization profile.

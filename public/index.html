@@ -7,6 +7,8 @@
   <title>Pet Project Sitters</title>
   <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/pilot.css">
+  <link rel="stylesheet" href="/stray.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
@@ -94,6 +96,20 @@
       </div>
     </div>
 
+    <nav id="community" aria-label="Community" hidden>
+      <button type="button" id="open-stray">The Stray</button>
+      <button type="button" id="open-test" hidden>Test round</button>
+      <button type="button" id="open-admin" hidden>Admin</button>
+    </nav>
+    <section id="test-banner" hidden>
+      <div class="test-links">
+        <button id="back-weekly" type="button">← Weekly round</button>
+        <button id="refresh-test" type="button">Refresh result</button>
+      </div>
+      <h2 tabindex="-1" id="test-title">Test round</h2>
+      <p>Separate from Monday. The group owner sees your signup. Your test partner can see your name and public Telegram contact. Results appear here only.</p>
+      <p id="test-status" role="status"></p>
+    </section>
     <section aria-labelledby="match-title" id="match" hidden>
       <div class="section-title">
         <h2 class="eyebrow" id="match-title">Latest match</h2>
@@ -106,6 +122,7 @@
       <p id="match-note" hidden></p>
     </section>
 
+    <section id="stray" hidden></section>
     <p id="welcome" role="status">Loading your round…</p>
     <form id="enrollment" hidden>
       <div class="section-title">
@@ -154,6 +171,15 @@
       </div>
     </form>
 
+    <section id="admin" aria-labelledby="admin-title" hidden>
+      <div class="pilot-top">
+        <button id="exit-admin" type="button">← Back</button>
+        <h1 id="admin-title" tabindex="-1">Admin</h1>
+        <button id="refresh-admin" type="button">Refresh</button>
+      </div>
+      <p role="status" id="admin-status"></p>
+      <div id="admin-content"></div>
+    </section>
     <button id="reload" type="button" class="primary" hidden>Try again</button>
     <section id="guide" aria-labelledby="help-title" hidden>
       <h2 id="help-title" tabindex="-1">It starts with hello.</h2>

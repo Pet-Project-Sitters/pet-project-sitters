@@ -1,4 +1,4 @@
-# Random Coffee
+# Pet Project Sitters
 
 ## Deployment policy
 

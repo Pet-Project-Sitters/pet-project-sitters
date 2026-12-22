@@ -13,7 +13,7 @@ for (const name of ['SIGINT', 'SIGTERM']) {
 }
 
 async function start() {
-  const { token, groupId, databasePath, miniAppUrl } = readConfig(process.env);
+  const { token, groupId, databasePath, miniAppUrl, repoUrl } = readConfig(process.env);
   const telegram = createTelegram(token);
   const me = await telegram.call('getMe', {}, { signal });
   const self = await telegram.call('getChatMember', { chat_id: groupId, user_id: me.id }, { signal });
@@ -29,7 +29,7 @@ async function start() {
 
   const db = new CoffeeDatabase(databasePath);
   let ready = false;
-  const server = createMiniApp({ db, telegram, token, groupId, signal, isReady: () => ready });
+  const server = createMiniApp({ db, telegram, token, groupId, signal, repoUrl, isReady: () => ready });
   const workers = [];
   try {
     const listening = once(server, 'listening', { signal });

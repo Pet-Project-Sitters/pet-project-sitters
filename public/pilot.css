@@ -1,0 +1,36 @@
+main:has(#admin:not([hidden])) > :not(#admin),
+main:has(#guide:not([hidden])) :is(#community, #stray, #test-banner) { display: none; }
+#community, #test-banner, .pilot-block, .pilot-top, #admin-status, .pilot-counts { padding-inline: var(--gutter); }
+#community, .pilot-top, .pilot-counts, .test-links { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+#community { background: var(--tint); flex-wrap: wrap; font-size: .9rem; }
+#community button, .text-action, .test-links button { color: var(--accent); }
+#test-banner { background: var(--tint); padding-block: .4rem 1rem; }
+#test-banner h2, #admin-title { font-size: 2rem; letter-spacing: -.06em; line-height: 1.15; }
+#test-banner p { font-size: .9rem; margin-top: .55rem; }
+#admin { padding-bottom: max(2rem, env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+.pilot-top, #admin-status, .pilot-counts { background: var(--sky); color: var(--sky-ink); }
+.pilot-top { padding-top: max(.8rem, env(safe-area-inset-top)); }
+.pilot-top button { font-size: .9rem; }
+#admin-status { font-size: .8rem; padding-block: .5rem; text-align: center; }
+#admin-status[data-error] { color: var(--error); background: var(--paper); }
+.pilot-counts { text-align: center; padding-block: .75rem 1.3rem; }
+.pilot-counts > div { flex: 1; }
+.pilot-counts strong { display: block; font-size: 2.8rem; letter-spacing: -.065em; line-height: 1.1; }
+.pilot-counts small { font-weight: 620; }
+.pilot-block { padding-block: 1.35rem; border-bottom: 1px solid var(--line); }
+.pilot-block:first-of-type { background: var(--tint); padding-bottom: .6rem; }
+.pilot-block :is(h2, p) { margin-bottom: .55rem; }
+.pilot-block h2 { font-size: 1.45rem; letter-spacing: -.04em; }
+.pilot-block p, .pilot-row small { font-size: .89rem; color: var(--muted); line-height: 1.45; }
+.pilot-block summary { cursor: pointer; font-weight: 640; padding-block: .85rem; }
+.pilot-block details { border-top: 1px solid var(--control); margin-top: .7rem; }
+.pilot-row { display: grid; gap: .15rem; padding-block: .65rem; }
+.pilot-row + .pilot-row { border-top: 1px solid var(--control); }
+.pilot-confirm { padding-block: .85rem; }
+.pilot-confirm p { color: var(--ink); }
+#admin-title { margin: 0; }
+#admin-title:focus { outline: none; }
+#test-title:focus { outline: none; }
+#test-status:empty { display: none; }
+#community button:disabled { opacity: .7; }
+#stray { margin-block: 1rem 0; }

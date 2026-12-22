@@ -1,3 +1,5 @@
+import { installPilot } from './pilot.js';
+import { installStray } from './stray.js';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -56,7 +58,7 @@ export class CoffeeDatabase {
       this.transaction(() => {
         const { user_version } = this.db.prepare('PRAGMA user_version').get();
         // The unreleased v6 draft has an extra nullable result column. Leave it untouched.
-        if (user_version > 6) throw new Error('Unsupported SQLite schema version');
+        if (user_version > 7) throw new Error('Unsupported SQLite schema version');
         if (user_version === 0) this.db.exec(schema);
         if (user_version < 2) this.db.exec(`
           ALTER TABLE enrollments ADD COLUMN mode TEXT NOT NULL DEFAULT 'online'
@@ -75,8 +77,12 @@ export class CoffeeDatabase {
         `);
         if (user_version < 5) this.db.exec(`
           ALTER TABLE enrollments ADD COLUMN confirmed_at INTEGER NOT NULL DEFAULT 0;
-          PRAGMA user_version = 5;
         `);
+        if (user_version < 7) {
+          installPilot(this.db);
+          installStray(this.db);
+          this.db.exec('PRAGMA user_version = 7');
+        }
       });
     } catch (error) {
       this.db.close();
