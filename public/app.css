@@ -41,7 +41,7 @@
 
 * { box-sizing: border-box; }
 [hidden], #feedback:empty, #city-status:empty { display: none !important; }
-body, h1, h2, p, fieldset { margin: 0; }
+body, h1, h2, h3, p, fieldset { margin: 0; }
 body {
   background: var(--paper);
   color: var(--ink);
@@ -76,10 +76,9 @@ button:active:not(:disabled), a:active { opacity: .75; }
 svg { width: 1.5rem; height: 1.5rem; flex: none; }
 svg:not(.logo) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 header, .section-title, .match-details { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
-header { margin-bottom: .95rem; }
+header { min-height: 2.75rem; margin-bottom: .95rem; }
 .logo { width: 2.8125rem; height: 2.375rem; shape-rendering: crispEdges; }
 h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-right: auto; line-height: 1.1; }
-#help:focus-visible { outline-color: var(--sky-ink); }
 #help {
   flex: none;
   font-size: .875rem;
@@ -124,9 +123,9 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
 #round p { font-size: .925rem; line-height: 1.4; font-weight: 525; }
 #intro { font-size: clamp(2rem, 10.1vw, 3rem); font-weight: 730; line-height: .99; letter-spacing: -.045em; }
 
-#enrollment, #match { margin-top: clamp(1.6rem, 7vw, 2rem); }
-#enrollment { flex: 1; display: flex; flex-direction: column; }
-#enrollment > :not(.actions), #match, #welcome, #feedback { margin-inline: var(--gutter); }
+#enrollment, #match, #guide { margin-top: clamp(1.6rem, 7vw, 2rem); }
+#enrollment, #guide { flex: 1; display: flex; flex-direction: column; }
+#enrollment > :not(.actions), #guide > :not(.actions), #match, #welcome, #feedback, #guide-error { margin-inline: var(--gutter); }
 .actions { margin-top: auto; padding-top: 1.25rem; }
 #enrollment.summary #format-title { font-size: 1.85rem; }
 #confirmation { color: var(--muted); margin-top: 1rem; }
@@ -196,7 +195,7 @@ input[type="checkbox"]:checked::before {
   letter-spacing: -.02em;
   font-weight: 645;
 }
-#enroll {
+:is(#enroll, #continue) {
   justify-content: space-between;
   padding: 1.2rem var(--gutter) calc(1.2rem + env(safe-area-inset-bottom));
   font-size: 1.23rem;
@@ -204,15 +203,25 @@ input[type="checkbox"]:checked::before {
   min-height: 4.5rem;
   margin-top: 0;
 }
-#enroll:focus-visible { outline-offset: -6px; outline-color: var(--on-action); }
-#enroll svg { width: 1.6rem; height: 1.6rem; }
+:is(#enroll, #continue):focus-visible { outline-offset: -6px; outline-color: var(--on-action); }
+:is(#enroll, #continue) svg { width: 1.6rem; height: 1.6rem; }
 .primary svg { width: 1.32rem; height: 1.32rem; stroke-width: 2.1; }
 #hint, #feedback, #welcome, #city-help, #city-status { color: var(--muted); font-size: .84rem; text-align: center; margin-top: .95rem; }
-#hint { margin: 0 var(--gutter) 1rem; }
-#feedback { margin-block: 0 1rem; }
+.support {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin: 0 var(--gutter) .5rem;
+}
+#hint { margin: 0 auto 0 0; }
+#help { color: var(--muted); }
+#feedback, #guide-error { margin-block: 0 1rem; }
+#guide-error { color: var(--error); }
+#guide-error:empty { display: none; }
 #feedback[data-error], #welcome[data-error] { color: var(--error); }
-#feedback:not(:empty) + #hint { display: none; }
-#format-title:focus { outline: none; }
+#format-title:focus, #help-title:focus { outline: none; }
 #cancel, #discard { width: 100%; color: var(--muted); margin-top: .7rem; font-size: .95rem; }
 #cancel { border-top: 1px solid var(--line); padding-block: 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
 #discard { margin: 0 auto .5rem; }
@@ -246,25 +255,37 @@ input[type="checkbox"]:checked::before {
 #city-status, #city-help { text-align: left; margin-top: .5rem; }
 #city-help { display: flex; justify-content: space-between; }
 #city-help a { text-underline-offset: .15em; }
-dialog {
-  color: var(--ink);
-  background: var(--paper);
-  border: 0;
-  padding: 1.5rem;
-  width: min(25rem, 90%);
+#guide ol { padding: 0; margin-block: .6rem 0; list-style: none; counter-reset: step; }
+#guide li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.45rem 1fr;
+  row-gap: .3rem;
+  padding-block: 1.15rem;
 }
-dialog p { margin-top: 1rem; line-height: 1.5; }
-dialog::backdrop { background: rgb(11 10 24 / 60%); }
+#guide li + li { border-top: 1px solid var(--line); }
+#guide li::before {
+  content: counter(step, decimal-leading-zero);
+  font-size: .88rem;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  align-self: center;
+}
+#guide h3 { font-weight: 660; font-size: 1.075rem; letter-spacing: -.025em; }
+#guide p { grid-column: 2; font-size: .95rem; line-height: 1.45; }
+#guide li p { color: var(--muted); }
 
 @media (max-height: 680px) {
   header { margin-bottom: .55rem; }
   .poster { padding-block: .5rem 1.25rem; min-height: 9.35rem; }
   .poster img { max-height: 95%; object-fit: contain; bottom: 1%; }
-  #enrollment, #match { margin-top: 1.25rem; }
+  #enrollment, #match, #guide { margin-top: 1.25rem; }
   fieldset label { padding-block: .76rem; }
   .actions { padding-top: .45rem; }
-  #enroll { min-height: 3.75rem; padding-block: .85rem calc(.85rem + env(safe-area-inset-bottom)); }
-  #hint { margin-bottom: .6rem; }
+  :is(#enroll, #continue) { min-height: 3.75rem; padding-block: .85rem calc(.85rem + env(safe-area-inset-bottom)); }
+  .support { margin-bottom: .2rem; }
+  #guide li { padding-block: .75rem; }
 }
 @media (max-width: 350px) {
   header { gap: .45rem; }

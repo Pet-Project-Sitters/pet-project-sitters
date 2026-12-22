@@ -19,6 +19,11 @@ const format = form.querySelector('fieldset');
 const choices = [...format.querySelectorAll('input[name="formats"]')];
 const formatHelp = document.querySelector('#format-help');
 const formatTitle = document.querySelector('#format-title');
+const guide = document.querySelector('#guide');
+const guideError = document.querySelector('#guide-error');
+const help = document.querySelector('#help');
+const proceed = document.querySelector('#continue');
+const intro = document.querySelector('#intro');
 const edit = document.querySelector('#edit');
 const discard = document.querySelector('#discard');
 const date = document.querySelector('#date');
@@ -157,6 +162,7 @@ function renderFormats() {
 function setBusy(busy) {
   action.disabled = busy || !selectedFormats().length;
   cancel.disabled = busy;
+  help.disabled = busy;
   edit.disabled = busy;
   discard.disabled = busy;
   format.disabled = busy || form.classList.contains('summary');
@@ -192,7 +198,7 @@ function renderForm(editing = false) {
 
 function render(data) {
   state = data;
-  document.querySelector('#intro').hidden = welcome.hidden = true;
+  intro.hidden = welcome.hidden = guide.hidden = true;
   round.hidden = false;
   date.dateTime = data.round;
   const day = new Date(data.round);
@@ -229,7 +235,12 @@ async function load() {
   welcome.textContent = 'Loading your round…';
   setBusy(true);
   try {
-    render(await request('/api/me'));
+    const account = await request('/api/me');
+    if (account.showIntro) {
+      showGuide();
+    } else {
+      render(account);
+    }
   } catch (error) {
     welcome.setAttribute('data-error', '');
     welcome.textContent = error.message;
@@ -257,7 +268,39 @@ async function changeEnrollment(method, data) {
   }
 }
 
-document.querySelector('#help').addEventListener('click', () => document.querySelector('dialog').showModal());
+function showGuide() {
+  welcome.hidden = round.hidden = match.hidden = form.hidden = true;
+  intro.hidden = guide.hidden = false;
+  proceed.querySelector('span').textContent = state ? 'Back' : 'Get started';
+  window.scrollTo(0, 0);
+  document.querySelector('#help-title').focus({ preventScroll: true });
+}
+
+function closeHelp() {
+  guide.hidden = intro.hidden = true;
+  round.hidden = form.hidden = false;
+  match.hidden = !state.lastMatch;
+  help.focus();
+}
+
+help.addEventListener('click', showGuide);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !guide.hidden && state) closeHelp();
+});
+proceed.addEventListener('click', async () => {
+  if (state) return closeHelp();
+  proceed.disabled = true;
+  guideError.textContent = '';
+  try {
+    render(await request('/api/onboarding', 'PUT'));
+    window.scrollTo(0, 0);
+    formatTitle.focus({ preventScroll: true });
+  } catch (error) {
+    guideError.textContent = error.message;
+  } finally {
+    proceed.disabled = false;
+  }
+});
 edit.addEventListener('click', () => {
   feedback.textContent = '';
   renderForm(true);

@@ -56,6 +56,7 @@ function account(db, user, open) {
   const hint = latest?.partner_id && !url ? 'Find your match in the group member list.' : null;
   return {
     name: user.first_name,
+    showIntro: !enrolled && !latest && !db.hasSeenIntro(String(user.id)),
     round: open,
     roundLabel: roundDate(open),
     enrolled,
@@ -115,11 +116,12 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
         return;
       }
 
+      const completingIntro = url.pathname === '/api/onboarding' && request.method === 'PUT';
       const reading = url.pathname === '/api/me' && request.method === 'GET';
       const searching = url.pathname === '/api/places' && request.method === 'GET';
       const joining = url.pathname === '/api/enrollment' && request.method === 'PUT';
       const cancelling = url.pathname === '/api/enrollment' && request.method === 'DELETE';
-      if (!reading && !searching && !joining && !cancelling) return json(response, 404, { error: 'Page not found.' });
+      if (!completingIntro && !reading && !searching && !joining && !cancelling) return json(response, 404, { error: 'Page not found.' });
 
       const authorization = request.headers.authorization;
       const user = authorization?.startsWith('tma ') && verify(authorization.slice(4), now());
@@ -128,6 +130,11 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
       if (searching) return json(response, 200, { places: await searchPlaces(url.searchParams.get('q') ?? '') });
 
       if (!isReady()) return json(response, 503, { error: 'Syncing recent Telegram updates. Try again shortly.' });
+
+      if (completingIntro) {
+        db.completeIntro(String(user.id));
+        return json(response, 200, account(db, user, weeks(new Date(now())).open));
+      }
 
       let preferences;
       if (joining) {
@@ -147,6 +154,7 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
         }
         db.transaction(() => {
           db.saveMember(user);
+          db.completeIntro(String(user.id));
           if (joining) db.enroll(String(user.id), open, preferences);
           else db.cancel(String(user.id), open);
         });

@@ -20,3 +20,5 @@ Append a line with `harnessus.py log <kind> --unit <unit> "<note>"`.
 - 2026-12-22 | replan | meeting-formats | The owner requested two independent format choices. Verified the proposed mapping against the accepted city, in-person and Telegram decisions.
 - 2026-12-22 | correction | meeting-formats | The owner requested descriptive text in place of the question mark. Keep the existing rules dialog. The first format pass passed 27 tests.
 - 2026-12-22 | review | meeting-formats | Verified all three combinations, city privacy and dialog use with keyboard and touch. All 27 Node 24 tests passed after the second pass.
+- 2026-12-22 | replan | introduction | Move the explanation from the header to a first-run guide and footer help. Checked the account, persistence, enrollment consent and UI contracts against DECISIONS.
+- 2026-12-22 | review | introduction | Compared the header and footer placements in mobile screenshots. The footer keeps help accessible during signup and after enrollment. Signed guide acknowledgement, v3 migration, restart, browser navigation and 28 Node 24 tests passed locally.

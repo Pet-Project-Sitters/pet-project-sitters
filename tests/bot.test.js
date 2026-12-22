@@ -515,3 +515,36 @@ test('the draw uses the current Telegram profile and honors a private bot block'
   const notice = f.sent.find(item => item.chat_id === 11);
   assert.equal(notice.reply_markup.inline_keyboard[0][0].url, 'https://t.me/new_22');
 });
+
+test('the v3 upgrade preserves enrollment and remembers the introduction across restarts', t => {
+  const temp = mkdtempSync(join(tmpdir(), 'sitters-onboarding-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const filename = join(temp, 'coffee.sqlite');
+  const previous = new DatabaseSync(filename);
+  previous.exec(`
+    CREATE TABLE members (id TEXT PRIMARY KEY, name TEXT, username TEXT);
+    CREATE TABLE enrollments (round TEXT, member_id TEXT, mode TEXT, city TEXT, place_id INTEGER);
+    CREATE TABLE results (round TEXT, member_id TEXT, partner_id TEXT, meeting TEXT, city TEXT);
+    INSERT INTO members VALUES ('11', 'Sam', NULL), ('22', 'Taylor', NULL);
+    INSERT INTO enrollments VALUES ('2026-12-07', '11', 'open', 'Lisbon, Portugal', 2267057);
+    INSERT INTO results VALUES ('2026-11-30', '22', NULL, NULL, NULL);
+    PRAGMA user_version = 3;
+  `);
+  previous.close();
+  let db = new CoffeeDatabase(filename);
+  try {
+    assert.equal(db.hasSeenIntro('11'), true);
+    assert.equal(db.hasSeenIntro('22'), true);
+    assert.equal(db.hasSeenIntro('33'), false);
+    db.completeIntro('33');
+    db.completeIntro('33');
+    db.close();
+    db = new CoffeeDatabase(filename);
+    assert.equal(db.hasSeenIntro('33'), true);
+    assert.equal(db.status('33', DATE).enrolled, false);
+    assert.equal(db.status('11', DATE).preferences.placeId, 2267057);
+    assert.equal(db.status('22', DATE).latest.round, '2026-11-30');
+  } finally {
+    db.close();
+  }
+});

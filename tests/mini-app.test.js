@@ -90,6 +90,19 @@ test('the Mini App serves enrollment and results for the signed participant only
 
   const first = signedData(42, 'Sam');
   const second = signedData(77, 'June');
+  const profile = async auth => (await request('/api/me', 'GET', auth)).json();
+  assert.equal((await request('/api/onboarding', 'PUT')).status, 401);
+  assert.equal((await profile(first)).showIntro, true);
+  for (let i = 0; i < 2; i++) {
+    const response = await request('/api/onboarding', 'PUT', first, { user_id: 77 });
+    assert.equal(response.status, 200);
+    const current = await response.json();
+    assert.equal(current.showIntro, false);
+    assert.equal(current.enrolled, false);
+  }
+  assert.equal((await profile(first)).showIntro, false);
+  assert.equal((await profile(second)).showIntro, true);
+  assert.equal(db.nextMessage(now), undefined);
   const stale = await request('/api/enrollment?round=2026-11-30', 'PUT', first);
   assert.equal(stale.status, 409);
   assert.equal((await stale.json()).account.enrolled, false);

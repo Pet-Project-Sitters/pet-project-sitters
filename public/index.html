@@ -18,10 +18,9 @@
           <use href="/logo.svg#mark"/>
         </svg>
         <h1>Pet Project Sitters</h1>
-        <button id="help" type="button" aria-haspopup="dialog">How it works</button>
       </header>
 
-      <section class="poster" aria-labelledby="round-title">
+      <div class="poster">
         <img src="/sitter.svg" alt="" width="198" height="168">
         <div id="round" hidden>
           <h2 class="eyebrow" id="round-title">Next draw</h2>
@@ -31,7 +30,7 @@
         <div id="intro">
           <p>Find a<br>project<br>buddy.</p>
         </div>
-      </section>
+      </div>
     </div>
 
     <section aria-labelledby="match-title" id="match" hidden>
@@ -81,7 +80,10 @@
       </div>
       <div class="actions">
         <p id="feedback" role="status"></p>
-        <p id="hint">You can cancel anytime before the draw.</p>
+        <div class="support">
+          <span id="hint">Cancel before the draw.</span>
+          <button id="help" type="button" aria-controls="guide">How it works</button>
+        </div>
         <button id="discard" type="button" hidden>Discard changes</button>
         <button id="enroll" class="primary" type="submit">
           <span>Join next round</span>
@@ -92,13 +94,30 @@
     </form>
 
     <button id="reload" type="button" class="primary" hidden>Try again</button>
-    <dialog aria-labelledby="help-title">
-      <h2 id="help-title">How it works</h2>
-      <p>Meet another developer from the group and show each other what you’re building.</p>
-      <p>Choose a video call, coffee in your city, or both. If you only want to meet in person, you’ll sit out when there’s no local match.</p>
-      <p>We draw pairs on Mondays at 10:00 Lisbon time and send the results in Telegram. Sign up again for each round.</p>
-      <form method="dialog"><button class="primary">Got it</button></form>
-    </dialog>
+    <section id="guide" aria-labelledby="help-title" hidden>
+      <h2 id="help-title" tabindex="-1">How it works</h2>
+      <ol>
+        <li>
+          <h3>Join a round</h3>
+          <p>Pick a video call, coffee in your city, or both. Sign up for one round at a time.</p>
+        </li>
+        <li>
+          <h3>Get matched on Monday</h3>
+          <p>We draw pairs at 10:00 Lisbon time and message you on Telegram. If you only want to meet in person, you’ll need a local match.</p>
+        </li>
+        <li>
+          <h3>Swap projects</h3>
+          <p>Set a time with your match. Show each other what you’re building and pick one small thing to help with.</p>
+        </li>
+      </ol>
+      <div class="actions">
+        <p id="guide-error" role="alert"></p>
+        <button id="continue" type="button" class="primary">
+          <span>Get started</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
   </main>
 </body>
 </html>

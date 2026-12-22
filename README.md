@@ -6,7 +6,8 @@ A Telegram Mini App that pairs people in one group for a weekly one-to-one coffe
 
 1. In the configured group, send `/coffee@YourBotUsername` to post the sign-up link.
 2. Open the bot in a private chat and tap **Open Pet Project Sitters**. Its menu also opens the Mini App.
-3. In the app, tap **Join next round** or **Leave round**. Once enrolled, tap **Edit** to change the meeting format or city. The latest match appears in the app and arrives in your private chat.
+3. On your first visit, read **How it works** and tap **Get started**. This opens the form without joining a round. You can reopen the guide at the bottom of the form without losing edits.
+4. In the app, tap **Join next round** or **Leave round**. Once enrolled, tap **Edit** to change the meeting format or city. The latest match appears in the app and arrives in your private chat.
 
 Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Select **Online**, **In person**, or both. Selecting **In person** requires a city. With both formats selected, a participant can also match online. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
 
@@ -33,6 +34,10 @@ Use one long-running Node.js service built with Railpack. Railway detects the `n
 ## Telegram authentication
 
 The app sends Telegram’s signed launch data to the Node.js service. The service validates the signature and the launch timestamp, then uses the signed Telegram ID to read or change the participant’s own enrollment. Enrollment is restricted to members of the configured group.
+
+## First visit
+
+SQLite schema v4 records completed introductions by signed Telegram ID. Existing enrollments and results count as prior participation. Keep a backup before upgrading since older builds reject the new schema version.
 
 ## Restart behavior
 

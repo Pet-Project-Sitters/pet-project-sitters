@@ -55,7 +55,7 @@ export class CoffeeDatabase {
       this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;');
       this.transaction(() => {
         const { user_version } = this.db.prepare('PRAGMA user_version').get();
-        if (user_version > 3) throw new Error('Unsupported SQLite schema version');
+        if (user_version > 4) throw new Error('Unsupported SQLite schema version');
         if (user_version === 0) this.db.exec(schema);
         if (user_version < 2) this.db.exec(`
           ALTER TABLE enrollments ADD COLUMN mode TEXT NOT NULL DEFAULT 'online'
@@ -66,7 +66,12 @@ export class CoffeeDatabase {
         `);
         if (user_version < 3) this.db.exec(`
           ALTER TABLE enrollments ADD COLUMN place_id INTEGER;
-          PRAGMA user_version = 3;
+        `);
+        if (user_version < 4) this.db.exec(`
+          CREATE TABLE onboarding (member_id TEXT PRIMARY KEY NOT NULL);
+          INSERT INTO onboarding (member_id)
+            SELECT member_id FROM enrollments UNION SELECT member_id FROM results;
+          PRAGMA user_version = 4;
         `);
       });
     } catch (error) {
@@ -109,6 +114,14 @@ export class CoffeeDatabase {
 
   pruneUpdates(now) {
     this.db.prepare('DELETE FROM processed_updates WHERE processed_at <= ?').run(now - UPDATE_WINDOW);
+  }
+
+  hasSeenIntro(id) {
+    return Boolean(this.db.prepare('SELECT 1 FROM onboarding WHERE member_id = ?').get(id));
+  }
+
+  completeIntro(id) {
+    this.db.prepare('INSERT INTO onboarding (member_id) VALUES (?) ON CONFLICT DO NOTHING').run(id);
   }
 
   saveMember(user) {

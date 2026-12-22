@@ -111,3 +111,11 @@ Decided by: Project owner
 Words (translated from Russian): "I don't like the question mark. Maybe do something like find out about."
 
 Decision: Replace the question mark with text. The executor chose "How it works" to describe the existing dialog.
+
+## 2026-12-22 — Introduce the app once
+
+Decided by: Project owner
+
+Words (translated from Russian): "We can show this during onboarding, and keep it as help after that."
+
+Decision: Present the explanation during onboarding and keep it accessible as help. Executor choice: remember completion per signed account and keep How it works at the bottom of the form.
