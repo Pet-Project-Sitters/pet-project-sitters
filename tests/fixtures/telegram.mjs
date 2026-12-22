@@ -15,6 +15,7 @@ globalThis.fetch = async (url, { body, signal }) => {
     case 'getChatMember':
       return ok({ status: params.user_id === 123 ? 'administrator' : 'member' });
     case 'setChatMenuButton':
+      assert.equal(params.menu_button.text, 'Open Sitters');
       assert.equal(params.menu_button.web_app.url, 'https://pilot.example.com/');
       return ok(true);
     case 'sendMessage':

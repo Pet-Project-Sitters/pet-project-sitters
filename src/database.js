@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { matchMessage, meetingDetails, pairMembers, weeks } from './coffee.js';
+import { matchMessage, meetingDetails, pairMembers, startingRoles, weeks } from './coffee.js';
 
 const UPDATE_WINDOW = 2 * 24 * 60 * 60 * 1000;
 
@@ -55,7 +55,7 @@ export class CoffeeDatabase {
       this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;');
       this.transaction(() => {
         const { user_version } = this.db.prepare('PRAGMA user_version').get();
-        if (user_version > 5) throw new Error('Unsupported SQLite schema version');
+        if (user_version > 6) throw new Error('Unsupported SQLite schema version');
         if (user_version === 0) this.db.exec(schema);
         if (user_version < 2) this.db.exec(`
           ALTER TABLE enrollments ADD COLUMN mode TEXT NOT NULL DEFAULT 'online'
@@ -74,7 +74,10 @@ export class CoffeeDatabase {
         `);
         if (user_version < 5) this.db.exec(`
           ALTER TABLE enrollments ADD COLUMN confirmed_at INTEGER NOT NULL DEFAULT 0;
-          PRAGMA user_version = 5;
+        `);
+        if (user_version < 6) this.db.exec(`
+          ALTER TABLE results ADD COLUMN starting_role TEXT CHECK (starting_role IN ('host', 'sitter'));
+          PRAGMA user_version = 6;
         `);
       });
     } catch (error) {
@@ -194,7 +197,8 @@ export class CoffeeDatabase {
   status(id, round) {
     const preferences = this.db.prepare('SELECT mode, city, place_id AS placeId FROM enrollments WHERE member_id = ? AND round = ?').get(id, round);
     const latest = this.db.prepare(`
-      SELECT results.round, results.partner_id, results.meeting, results.city, partner.name, partner.username
+      SELECT results.round, results.partner_id, results.meeting, results.city,
+        results.starting_role AS role, partner.name, partner.username
       FROM results LEFT JOIN members AS partner ON partner.id = results.partner_id
       WHERE results.member_id = ? ORDER BY results.round DESC LIMIT 1
     `).get(id);
@@ -253,15 +257,20 @@ export class CoffeeDatabase {
         const preferences = new Map(enrollments.map(entry => [entry.member_id, entry]));
         const history = this.db.prepare('SELECT round, member_id, partner_id FROM results WHERE round < ? ORDER BY round')
           .all(round);
-        const save = this.db.prepare('INSERT INTO results (round, member_id, partner_id, meeting, city) VALUES (?, ?, ?, ?, ?)');
+        const save = this.db.prepare(`
+          INSERT INTO results (round, member_id, partner_id, meeting, city, starting_role)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `);
         const profile = this.db.prepare('SELECT name, username FROM members WHERE id = ?');
         const pairs = pairMembers([...preferences.keys()], history, random, preferences);
+        const roles = startingRoles(pairs, random);
         for (const [member, partner] of pairs) {
+          const role = roles.get(member) ?? null;
           const details = meetingDetails(preferences.get(member), preferences.get(partner));
-          save.run(round, member, partner, details.meeting, details.city);
+          save.run(round, member, partner, details.meeting, details.city, role);
           const contact = partner === null ? {} : profile.get(partner);
           const enrolled = partner === null && Boolean(signup.get(open, member));
-          const result = { round, partner_id: partner, ...details, ...contact };
+          const result = { round, partner_id: partner, role, ...details, ...contact };
           this.enqueue(member, matchMessage(result, { miniAppUrl, enrolled }), now);
         }
       });

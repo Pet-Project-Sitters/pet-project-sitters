@@ -167,3 +167,11 @@ Decided by: Project owner
 Words (translated from Russian): "For now don't do it, think critically about whether it's needed at all and whether anyone does this."
 
 Decision (executor wording): Discuss cold start and participation signals without implementing a counter or sharing feature.
+
+## 2026-12-22 — Give the first exchange a starting point
+
+Decided by: Project owner
+
+Words (translated from Russian): "Yes, let's do it."
+
+Decision (executor wording): Implement the proposed host and sitter starting roles, a low-pressure 30-minute example and review the Telegram avatar, descriptions, menu and link preview. Keep the exchange voluntary and let the two developers switch roles themselves.

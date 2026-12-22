@@ -5,7 +5,7 @@ A Telegram Mini App that pairs developers for a week of working on each other’
 ## Use the bot
 
 1. In the configured group, send `/coffee@YourBotUsername` to post the sign-up link.
-2. Open the bot in a private chat and tap **Open Pet Project Sitters**. Its menu also opens the Mini App.
+2. Open the bot in a private chat and tap **Open Pet Project Sitters**. The **Open Sitters** menu button also opens the Mini App.
 3. On your first visit, explore the illustrated guide and tap **Get started**. This opens the form without joining a round. You can reopen the guide at the bottom of the form without losing edits.
 4. Choose one or both meeting formats and tap **Join next round**. Once enrolled, tap **Edit** to change the meeting format or city, or **Leave round** to cancel. The latest result appears in the app and arrives in your private chat.
 
@@ -14,6 +14,8 @@ With a Mini App configured, `/join` and older join buttons open the signup flow.
 Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Select **Online**, **In person**, or both. Selecting **In person** requires a city. With both formats selected, a participant can also match online. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
 
 ## Working on each other’s projects
+
+Each new pair gets a random starting order. The **host** writes first with a repo or demo and one question. The **sitter** tries it and shares feedback. Switch roles midweek by agreement. Even 30 minutes can help. A useful observation counts as much as a commit.
 
 Use **Draft a hello** to open an editable [Telegram draft](https://core.telegram.org/api/links#public-username-links) or **Open chat** in the notification to open the conversation without adding text. You decide what to send. The draft includes no name, city or project information. Without a public username, try the profile button or look for the participant in the group. The message includes a suggested opener.
 
@@ -45,7 +47,7 @@ The app sends Telegram’s signed launch data to the Node.js service. The servic
 
 ## First visit
 
-SQLite records completed introductions by signed Telegram ID. Existing enrollments and results count as prior participation. Schema v5 adds a confirmation time to each enrollment. Earlier rows migrate with a timestamp of zero. Older builds reject the new schema version, so take a backup before upgrading if you need to restore the previous version.
+SQLite records completed introductions by signed Telegram ID. Existing enrollments and results count as prior participation. Schema v5 adds a confirmation time to each enrollment. Earlier rows migrate with a timestamp of zero. Schema v6 stores the starting role alongside each result. Earlier matches and unmatched participants keep a null role. Older builds reject the new schema version, so take a backup before upgrading if you need to restore the previous version.
 
 ## Restart behavior
 
@@ -64,6 +66,10 @@ If the process stops after Telegram accepts a message but before SQLite records 
 In-person enrollment requires selecting a city from the suggestion list. The service stores the GeoNames place ID and display label. New enrollments match on that ID. Earlier free-text enrollments can still match each other by their saved city until participants select a catalog entry.
 
 The local gazetteer uses the worldwide populated-place and administrative-region extracts from [GeoNames](https://www.geonames.org/export/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The catalog is filtered, normalized, and compressed for autocomplete. To refresh it, run `python3 scripts/update-places.py`. City searches run on the app server.
+
+## Telegram profile
+
+The [avatar](assets/telegram/avatar.jpg) uses the same two cats as the Mini App. The [profile copy](assets/telegram/profile.json) includes the short text for shared links and the introduction shown before Start. The server configures the menu button at startup. It does not update the avatar or descriptions.
 
 ## Mini App assets
 

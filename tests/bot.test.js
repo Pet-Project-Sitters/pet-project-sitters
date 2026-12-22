@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { createBot, deliverPending, drawWhenCaughtUp, pollTelegram, runDelivery } from '../src/bot.js';
-import { pairMembers, weeks } from '../src/coffee.js';
+import { pairMembers, startingRoles, weeks } from '../src/coffee.js';
 import { readConfig } from '../src/config.js';
 import { CoffeeDatabase } from '../src/database.js';
 import { TelegramError } from '../src/telegram.js';
@@ -451,7 +451,7 @@ test('a rejected profile button falls back to text and retries after a restart',
   await f.deliver();
   const fallback = f.sent.find(item => item.chat_id === 11);
   assert.match(fallback.text, /Meet Sam!/);
-  assert.match(fallback.text, /Want to swap demos/);
+  assert.match(fallback.text, /Try saying “Hey!/);
   assert.match(fallback.text, /group member list/);
   assert.equal(fallback.reply_markup, undefined);
   assert.equal(f.sent.length, 2);
@@ -517,7 +517,7 @@ test('the draw uses the current Telegram profile and honors a private bot block'
   const [draft, chat] = notice.reply_markup.inline_keyboard[0];
   assert.equal(chat.url, 'https://t.me/new_22');
   assert.equal(new URL(draft.url).pathname, '/new_22');
-  assert.match(new URL(draft.url).searchParams.get('text'), /Want to swap demos/);
+  assert.match(new URL(draft.url).searchParams.get('text'), /one thing/);
 });
 
 test('the v3 upgrade preserves enrollment and remembers the introduction across restarts', t => {
@@ -614,12 +614,14 @@ test('group invitation, private welcome and both sides of a match lead to a proj
   for (const notice of f.sent.slice(2)) {
     const partner = notice.chat_id === 11 ? 22 : 11;
     assert.match(notice.text, /Meet in person in Porto/);
-    assert.match(notice.text, /repo or a demo.*switch roles/);
+    const { role } = f.db.status(String(notice.chat_id), DATE).latest;
+    assert.match(notice.text, role === 'host' ? /host.*Write first/ : /sitter.*host writes first/);
+    assert.match(notice.text, /Switch roles midweek/);
     const [draft, chat] = notice.reply_markup.inline_keyboard[0];
     assert.equal(chat.url, 'https://t.me/member_' + partner);
     const link = new URL(draft.url);
     assert.equal(link.origin + link.pathname, chat.url);
-    assert.match(link.searchParams.get('text'), /What’s one thing/);
+    assert.match(link.searchParams.get('text'), role === 'host' ? /show you my project/ : /What’s one thing/);
     assert.doesNotMatch(link.searchParams.get('text'), /Porto|member_|https:/);
   }
 });
@@ -691,7 +693,7 @@ test('v4 enrollments survive the confirmation timestamp upgrade and can still be
   f.db.saveMember(user(11));
   f.db.enroll('11', DATE, { mode: 'in_person', city: 'Porto', placeId: 2735943 });
   const old = new DatabaseSync(f.filename);
-  old.exec('ALTER TABLE enrollments DROP COLUMN confirmed_at; PRAGMA user_version=4;');
+  old.exec('ALTER TABLE enrollments DROP COLUMN confirmed_at; ALTER TABLE results DROP COLUMN starting_role; PRAGMA user_version=4;');
   old.close();
   f.reopen();
   assert.equal(f.db.status('11', DATE).preferences.placeId, 2735943);
@@ -724,4 +726,61 @@ test('a late sit-out notice accounts for an existing next-round signup', async t
   assert.match(f.sent[0].text, /No match this round/);
   assert.doesNotMatch(f.sent[0].text, /try again/);
   assert.equal(f.sent[0].reply_markup, undefined);
+});
+
+test('one independent coin flip per pair decides the host, including nonadjacent pairs', () => {
+  const flips = [0.1, 0.9];
+  const pairs = [['1', '2'], ['3', '4'], ['5', null], ['2', '1'], ['4', '3']];
+  const roles = startingRoles(pairs, () => {
+    assert.ok(flips.length);
+    return flips.shift();
+  });
+  assert.equal(flips.length, 0);
+  assert.deepEqual(Object.fromEntries(roles), { 1: 'host', 2: 'sitter', 3: 'sitter', 4: 'host' });
+});
+
+test('each pair gets opposite starting roles that survive a redraw, restart and /status', async t => {
+  const f = fixture(t);
+  for (const id of [11, 22, 33, 44, 55]) await f.handle(message(id, user(id), '/join'));
+  await f.deliver();
+  f.sent.length = 0;
+  f.setTime(DUE);
+  f.db.drawDueRounds(DATE, DUE, { random: () => 0.99 });
+  f.reopen();
+  f.db.drawDueRounds(DATE, DUE, { random: () => assert.fail('Unexpected reroll') });
+  await f.deliver();
+  const result = id => f.db.status(String(id), DATE).latest;
+  assert.equal(result(11).role, null);
+  assert.equal(f.sent.length, 5);
+  for (const id of [22, 33, 44, 55]) {
+    const { partner_id, role } = result(id);
+    assert.deepEqual([role, result(partner_id).role].sort(), ['host', 'sitter']);
+    const first = f.sent.find(n => n.chat_id === id);
+    assert.ok(first.text.includes('You’re the ' + role));
+    await f.handle(message(100 + id, user(id), '/status'));
+    await f.deliver();
+    assert.deepEqual(f.sent.at(-1), first);
+  }
+  assert.doesNotMatch(f.sent.find(n => n.chat_id === 11).text, /You’re the|midweek/);
+});
+
+test('v5 matches keep their original role-free introduction after migration', async t => {
+  const f = fixture(t);
+  for (const id of [11, 22]) f.db.saveMember(user(id));
+  const old = new DatabaseSync(f.filename);
+  old.exec(`
+    ALTER TABLE results DROP COLUMN starting_role;
+    PRAGMA user_version = 5;
+    INSERT INTO rounds VALUES ('2026-11-30', 123);
+    INSERT INTO results (round, member_id, partner_id) VALUES ('2026-11-30', '11', '22');
+  `);
+  old.close();
+  f.reopen();
+  const previous = f.db.status('11', DATE).latest;
+  assert.equal(previous.role, null);
+  assert.equal(previous.partner_id, '22');
+  await f.handle(message(1, user(11), '/status'));
+  await f.deliver();
+  assert.match(f.sent.at(-1).text, /Swap a repo or a demo/);
+  assert.doesNotMatch(f.sent.at(-1).text, /midweek/);
 });

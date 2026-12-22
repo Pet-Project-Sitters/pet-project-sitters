@@ -182,6 +182,7 @@ h2 { font-size: 1.305rem; line-height: 1.22; font-weight: 690; letter-spacing: -
 #match-date, #match-note, #summary-city { font-size: .9rem; color: var(--muted); }
 .match-details { margin-top: .35rem; flex-wrap: wrap; }
 #match-name { font-size: 1.45rem; line-height: 1.2; font-weight: 705; letter-spacing: -.04em; overflow-wrap: anywhere; }
+#match-instruction { margin-top: .55rem; line-height: 1.45; text-wrap: pretty; }
 #match-note { margin-top: .3rem; overflow-wrap: anywhere; }
 #edit, #contact { color: var(--accent); padding-inline: .5rem; margin: -.5rem -.5rem -.5rem 0; min-width: 2.75rem; }
 #contact { display: flex; align-items: center; gap: .25rem; min-height: 2.75rem; font-weight: 630; text-decoration: none; }
@@ -378,6 +379,7 @@ input[type="checkbox"]:checked::before {
   transform: translateX(-45%) rotate(45deg);
 }
 .tips { min-height: 4.5em; font-size: .97rem; line-height: 1.5; text-align: center; text-wrap: balance; }
+.rules p:first-child { color: var(--ink); margin-bottom: .55rem; }
 .rules {
   margin-top: 1rem;
   padding-top: 1.1rem;

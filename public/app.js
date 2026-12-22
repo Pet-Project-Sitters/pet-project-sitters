@@ -10,6 +10,7 @@ const location = document.querySelector('#location');
 const city = document.querySelector('#city');
 const cityOptions = document.querySelector('#city-options');
 const cityStatus = document.querySelector('#city-status');
+const matchInstruction = document.querySelector('#match-instruction');
 const matchNote = document.querySelector('#match-note');
 const feedback = document.querySelector('#feedback');
 const welcome = document.querySelector('#welcome');
@@ -213,6 +214,8 @@ function render(data, draft = null) {
   if (latest) {
     document.querySelector('#match-name').textContent = latest.name ?? 'No match this round';
     document.querySelector('#match-date').textContent = latest.date;
+    matchInstruction.hidden = !latest.instruction;
+    matchInstruction.textContent = latest.instruction ?? '';
     matchNote.hidden = !latest.note;
     matchNote.textContent = latest.note ?? '';
     contact.hidden = !latest.url;

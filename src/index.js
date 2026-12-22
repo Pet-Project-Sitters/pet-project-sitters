@@ -22,7 +22,7 @@ async function start() {
   }
   if (miniAppUrl) {
     await telegram.call('setChatMenuButton', {
-      menu_button: { type: 'web_app', text: 'Open app', web_app: { url: miniAppUrl } },
+      menu_button: { type: 'web_app', text: 'Open Sitters', web_app: { url: miniAppUrl } },
     }, { signal });
   }
   signal.throwIfAborted();

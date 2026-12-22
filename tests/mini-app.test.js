@@ -72,6 +72,9 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /telegram-web-app\.js/);
   assert.match(html, /<title>Pet Project Sitters<\/title>/);
   assert.match(html, /<h1>Pet Project Sitters<\/h1>/);
+  assert.match(html, /Even 30 minutes can help/);
+  assert.match(html, /The host writes first/);
+  assert.match(html, /id="match-instruction"/);
   const steps = [...html.matchAll(/role="tab" id="([^"]+)" aria-controls="([^"]+)"/g)];
   assert.equal(steps.length, 3);
   for (const [, step, tip] of steps) {
@@ -140,6 +143,10 @@ test('the Mini App serves enrollment and results for the signed participant only
   db.drawDueRounds(date, now, { random: () => 0.99 });
   const latest = (await (await request('/api/me', 'GET', first)).json()).lastMatch;
   assert.equal(latest.name, 'June');
+  const host = (await profile(second)).lastMatch;
+  assert.equal(host.role, 'host');
+  assert.match(host.instruction, /Write first/);
+  assert.match(new URL(host.url).searchParams.get('text'), /show you my project/);
   const staleSignup = await request(endpoint, 'PUT', first, local);
   assert.equal(staleSignup.status, 409);
   const { account: fresh } = await staleSignup.json();
@@ -160,9 +167,14 @@ test('the Mini App serves enrollment and results for the signed participant only
   });
   assert.equal((await profile(first)).preferences.mode, 'in_person');
   assert.equal((await profile(second)).enrolled, false);
+  const hostWithoutLink = (await profile(second)).lastMatch;
+  assert.equal(hostWithoutLink.url, null);
+  assert.match(hostWithoutLink.note, /show you my project/);
   const draft = new URL(latest.url);
   assert.equal(draft.origin + draft.pathname, 'https://t.me/coffee_77');
-  assert.match(draft.searchParams.get('text'), /Want to swap demos/);
+  assert.equal(latest.role, 'sitter');
+  assert.match(latest.instruction, /Your host writes first/);
+  assert.match(draft.searchParams.get('text'), /your project sitter/);
   assert.doesNotMatch(draft.searchParams.get('text'), /Lisbon|June|coffee_77/);
   assert.match(latest.note, /^Meet in person in Lisbon, Portugal\.$/);
   db.saveMember({ id: 77, first_name: 'June' });

@@ -103,6 +103,7 @@
         <p id="match-name" dir="auto"></p>
         <a id="contact">Draft a hello <span aria-hidden="true">↗</span></a>
       </div>
+      <p id="match-instruction" hidden></p>
       <p id="match-note" hidden></p>
     </section>
 
@@ -195,11 +196,14 @@
         <figcaption>Switch roles</figcaption>
       </figure>
       <div class="tips">
-        <p id="fork-tip" role="tabpanel" aria-labelledby="fork" tabindex="0">Trade repo links and fork theirs. Private project? Share a demo or pair up on a call.</p>
-        <p id="experiment-tip" role="tabpanel" aria-labelledby="experiment" tabindex="0" hidden>Pick one rough edge together. Try a fix in your fork or walk through it on a call.</p>
-        <p id="feedback-tip" role="tabpanel" aria-labelledby="feedback-step" tabindex="0" hidden>Share what you tried and one idea. If you click, ask “What should we build next?”</p>
+        <p id="fork-tip" role="tabpanel" aria-labelledby="fork" tabindex="0">The host writes first. Fork their repo or ask for a demo if it’s private.</p>
+        <p id="experiment-tip" role="tabpanel" aria-labelledby="experiment" tabindex="0" hidden>As the sitter, try one small change or walk through the demo together.</p>
+        <p id="feedback-tip" role="tabpanel" aria-labelledby="feedback-step" tabindex="0" hidden>Trade feedback and switch roles midweek. If you click, ask “What should we build next?”</p>
       </div>
-      <p class="rules">Sign up each week. We draw pairs on Mondays at 10:00 Lisbon time. Check Telegram for your match and meet online or in your city.</p>
+      <div class="rules">
+        <p><strong>Even 30 minutes can help.</strong> A fresh perspective counts as much as a commit.</p>
+        <p>Sign up weekly. We draw pairs on Mondays at 10:00 Lisbon time. Meet online or in your city.</p>
+      </div>
       <div class="actions">
         <p id="guide-error" role="alert"></p>
         <button id="continue" type="button" class="primary">
