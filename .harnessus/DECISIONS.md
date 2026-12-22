@@ -71,3 +71,11 @@ Decided by: Project owner
 Words (translated from Russian): "No radius selection. A city is enough. Use a standard location input with storage, since people can write the same city in many different ways."
 
 Decision: Look up populated places from a local GeoNames catalog and require a selection for new in-person enrollments. Use the GeoNames ID for matching and keep the readable city label with the enrollment. Add no radius or device-location controls.
+
+## 2026-12-22 — Publish the reviewed MVP
+
+Decided by: Project owner
+
+Words (translated from Russian): "Publish everything, yes."
+
+Decision: Publish the current Telegram MVP and review fixes on a public branch with a draft pull request and checks. No merge or deployment is included.

@@ -36,6 +36,10 @@ The app sends Telegram’s signed launch data to the Node.js service. The servic
 
 ## Restart behavior
 
+At startup, the bot drains pending Telegram updates before serving accounts or drawing. The service returns HTTP 503 at `GET /readyz` until the first empty poll and HTTP 200 after startup. This check covers startup only.
+
+Queued `/join` and `/skip` commands use their Telegram send time. Commands for a completed draw cannot change a later round. The bot checks current group membership before the draw, refreshes participant profiles and retries if Telegram cannot verify eligibility. A private block event removes open enrollments.
+
 The bot catches up on undrawn rounds with enrollments after a restart. SQLite commits the draw and pending notices together. A completed round keeps its original pairings. Pending notices survive restarts and retry on transient errors.
 
 If the process stops after Telegram accepts a message but before SQLite records delivery, that notice can be sent again. The saved match remains the same. Telegram retains uncollected updates for up to 24 hours, so a longer outage can lose commands that never reached the bot.

@@ -38,12 +38,12 @@ export function isGroupMember(member) {
     (member.status === 'restricted' && member.is_member === true);
 }
 
-export async function checkMembership(telegram, groupId, userId, signal) {
+export async function getGroupMember(telegram, groupId, userId, signal) {
   try {
     const member = await telegram.call('getChatMember', { chat_id: groupId, user_id: Number(userId) }, { signal });
-    return isGroupMember(member);
+    return isGroupMember(member) ? member : null;
   } catch (error) {
-    if (error.memberMissing) return false;
+    if (error.memberMissing) return null;
     throw error;
   }
 }

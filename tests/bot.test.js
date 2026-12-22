@@ -490,3 +490,28 @@ test('a stale eligibility check cannot delete a newer enrollment for next week',
   assert.equal(f.db.status('11', next).enrolled, true);
   assert.equal(f.db.status('22', DATE).latest.partner_id, '33');
 });
+
+test('the draw uses the current Telegram profile and honors a private bot block', async t => {
+  const f = fixture(t);
+  for (const id of [11, 22, 33]) await f.handle(message(id, user(id), '/join'));
+  await f.deliver();
+  f.sent.length = 0;
+  const block = {
+    update_id: 44,
+    my_chat_member: { chat: { id: 33, type: 'private' }, new_chat_member: { status: 'kicked' } },
+  };
+  await f.handle(block);
+  await f.handle(block);
+  f.setTime(DUE);
+  const telegram = {
+    async call(method, params) {
+      return { status: 'member', user: { ...user(params.user_id), username: 'new_' + params.user_id } };
+    },
+  };
+  await drawWhenCaughtUp({ db: f.db, telegram, groupId: GROUP, now: f.now });
+  await f.deliver();
+  assert.equal(f.db.status('33', DATE).latest, undefined);
+  assert.equal(f.db.status('11', DATE).latest.username, 'new_22');
+  const notice = f.sent.find(item => item.chat_id === 11);
+  assert.equal(notice.reply_markup.inline_keyboard[0][0].url, 'https://t.me/new_22');
+});

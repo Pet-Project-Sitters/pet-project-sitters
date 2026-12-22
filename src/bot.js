@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { DRAW_TIME, matchMessage, roundDate, weeks } from './coffee.js';
-import { checkMembership, isGroupMember } from './telegram.js';
+import { getGroupMember, isGroupMember } from './telegram.js';
 
 const labels = new Map([
   ['Join next round', 'join'],
@@ -36,7 +36,7 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
 
     if (isPrivate && command === 'join') {
       try {
-        allowedToJoin = await checkMembership(telegram, groupId, from.id, signal);
+        allowedToJoin = Boolean(await getGroupMember(telegram, groupId, from.id, signal));
       } catch (error) {
         if (![400, 403].includes(error.code)) throw error;
         // A group configuration error must not block other users' withdrawals.
@@ -49,6 +49,11 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
     const sentAt = mutating && message.date ? message.date * 1000 : time;
     const { open } = weeks(new Date(sentAt));
     db.applyUpdate(update.update_id, time, () => {
+      const botChange = update.my_chat_member;
+      if (botChange?.chat.type === 'private' && botChange.new_chat_member.status === 'kicked') {
+        db.removeOpenEnrollments(String(botChange.chat.id));
+        return;
+      }
       if (change?.chat.id === groupId && !isGroupMember(change.new_chat_member)) {
         db.removeOpenEnrollments(String(change.new_chat_member.user.id));
         return;
@@ -120,11 +125,17 @@ export async function drawWhenCaughtUp({ db, telegram, groupId, now = Date.now, 
   // Telegram may no longer have a leave event after a long outage.
   // Never hold a SQLite transaction across a network request.
   const departed = [];
+  const profiles = [];
   for (const id of members) {
-    if (!await checkMembership(telegram, groupId, id, signal)) departed.push(id);
+    const member = await getGroupMember(telegram, groupId, id, signal);
+    if (!member) departed.push(id);
+    else if (String(member.user?.id) === id) profiles.push(member.user);
   }
   signal?.throwIfAborted();
-  for (const id of departed) db.removeOpenEnrollments(id, due);
+  db.transaction(() => {
+    for (const id of departed) db.removeOpenEnrollments(id, due);
+    for (const profile of profiles) db.saveMember(profile);
+  });
   db.drawDueRounds(due, time);
 }
 
@@ -137,7 +148,7 @@ export async function pollTelegram({ telegram, handleUpdate, onCaughtUp, signal,
       const updates = await telegram.call('getUpdates', {
         offset,
         timeout: caughtUp ? 25 : 0,
-        allowed_updates: ['message', 'chat_member'],
+        allowed_updates: ['message', 'chat_member', 'my_chat_member'],
       }, { signal, timeout: 35000 });
       // The completed request confirmed the previous batch. Clear the offset while idle
       // so Telegram can start a new update sequence after a week without updates.

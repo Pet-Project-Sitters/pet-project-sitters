@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { matchLink, meetingNote, roundDate, weeks } from './coffee.js';
+import { publicProfile, meetingNote, roundDate, weeks } from './coffee.js';
 import { placeById, searchPlaces } from './places.js';
-import { checkMembership } from './telegram.js';
+import { getGroupMember } from './telegram.js';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -47,6 +47,8 @@ export function createTelegramAuth(token) {
 
 function account(db, user, open) {
   const { enrolled, preferences, latest } = db.status(String(user.id), open);
+  const url = latest?.partner_id ? publicProfile(latest) : null;
+  const hint = latest?.partner_id && !url ? 'Find your match in the group member list.' : null;
   return {
     name: user.first_name,
     round: open,
@@ -56,8 +58,8 @@ function account(db, user, open) {
     lastMatch: latest ? {
       date: roundDate(latest.round),
       name: latest.partner_id ? latest.name : null,
-      url: latest.partner_id ? matchLink(latest) : null,
-      note: meetingNote(latest),
+      url,
+      note: [meetingNote(latest), hint].filter(Boolean).join(' ') || null,
     } : null,
   };
 }
@@ -128,7 +130,7 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
         if (!preferences) {
           return json(response, 400, { error: 'Choose a city suggestion for in-person coffee.' });
         }
-        if (!await checkMembership(telegram, groupId, user.id, signal)) {
+        if (!await getGroupMember(telegram, groupId, user.id, signal)) {
           return json(response, 403, { error: 'Join the Pet Project Sitters Telegram group to sign up.' });
         }
       }

@@ -111,10 +111,10 @@ export function pairMembers(ids, history, random = Math.random, preferences = ne
   return results;
 }
 
-export function matchLink(result) {
+export function publicProfile(result) {
   return /^[a-zA-Z0-9_]+$/.test(result.username ?? '')
     ? 'https://t.me/' + result.username
-    : 'tg://user?id=' + result.partner_id;
+    : null;
 }
 
 export function matchMessage(result) {
@@ -128,6 +128,6 @@ export function matchMessage(result) {
   }
   return {
     text: title + '\nYour match is ' + result.name + '. ' + (note ?? 'Say hello and find a time for coffee!'),
-    reply_markup: { inline_keyboard: [[{ text: 'Message your match', url: matchLink(result) }]] },
+    reply_markup: { inline_keyboard: [[{ text: 'Message your match', url: publicProfile(result) ?? 'tg://user?id=' + result.partner_id }]] },
   };
 }

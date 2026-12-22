@@ -108,6 +108,10 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.equal(latest.name, 'June');
   assert.equal(latest.url, 'https://t.me/coffee_77');
   assert.match(latest.note, /^Meet in person in Lisbon, Portugal\.$/);
+  db.saveMember({ id: 77, first_name: 'June' });
+  const privateMatch = (await (await request('/api/me', 'GET', first)).json()).lastMatch;
+  assert.equal(privateMatch.url, null);
+  assert.match(privateMatch.note, /Lisbon, Portugal.*group member list/);
   assert.equal((await (await request('/api/me', 'GET', signedData(99))).json()).lastMatch, null);
   assert.ok(calls.every(call => call.method === 'getChatMember' && call.params.chat_id === groupId));
 });
