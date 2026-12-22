@@ -125,6 +125,34 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
 #intro svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
 .peer { --fur: #ffba68; --shade: #f58755; --blush: #f87272; --terminal: 0; }
 
+/* Wait for the guide to open. The same illustration also appears while loading. */
+@media (prefers-reduced-motion: no-preference) {
+  main:has(#guide:not([hidden])) [data-scene]:not([hidden]) .folder {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: swap 1.6s steps(6) var(--delay, 0s) backwards;
+  }
+  .outbound { --start: -28px; --lift: 10px; }
+  .inbound { --start: 28px; --lift: -2px; --delay: .16s; }
+  main:has(#guide:not([hidden])) [data-scene]:not([hidden]) .routes {
+    animation: trace 1.76s steps(5);
+  }
+  @keyframes swap {
+    0%, 8% { transform: translate(var(--start), var(--lift)) scale(0); }
+    20% { transform: translate(calc(var(--start) * .75), 0) scale(1); }
+    40% { transform: translate(0, -4px); }
+    60% { transform: translate(calc(var(--start) * -.75), 0); }
+    72% { transform: translate(calc(-1 * var(--start)), var(--lift)) scale(0); }
+    78% { transform: scale(0); }
+    91% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+  @keyframes trace {
+    0%, 72% { opacity: .35; }
+    100% { opacity: 1; }
+  }
+}
+
 #enrollment, #match, #guide { margin-top: clamp(1.6rem, 7vw, 2rem); }
 #enrollment, #guide { flex: 1; display: flex; flex-direction: column; }
 #enrollment > :not(.actions), #guide > :not(.actions), #match, #welcome, #feedback, #guide-error { margin-inline: var(--gutter); }
