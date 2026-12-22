@@ -6,7 +6,7 @@ A Telegram Mini App that pairs people in one group for a weekly one-to-one coffe
 
 1. In the configured group, send `/coffee@YourBotUsername` to post the sign-up link.
 2. Open the bot in a private chat and tap **Open Pet Project Sitters**. Its menu also opens the Mini App.
-3. In the app, tap **Join next round** or **Cancel participation**. The latest match appears in the app and arrives in your private chat.
+3. In the app, tap **Join next round** or **Leave round**. Once enrolled, tap **Edit** to change the meeting format or city. The latest match appears in the app and arrives in your private chat.
 
 Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Choose online only, open to in person, or in person only. The last two choices require a city. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
 
@@ -51,3 +51,7 @@ If the process stops after Telegram accepts a message but before SQLite records 
 In-person enrollment requires selecting a city from the suggestion list. The service stores the GeoNames place ID and display label. New enrollments match on that ID. Earlier free-text enrollments can still match each other by their saved city until participants select a catalog entry.
 
 The local gazetteer uses the worldwide populated-place and administrative-region extracts from [GeoNames](https://www.geonames.org/export/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The catalog is filtered, normalized, and compressed for autocomplete. To refresh it, run `python3 scripts/update-places.py`. City searches run on the app server.
+
+## Mini App assets
+
+The app serves its artwork and the Latin variable font locally. [Inter](https://rsms.me/inter/) is bundled under the [SIL Open Font License](public/inter-license.txt).

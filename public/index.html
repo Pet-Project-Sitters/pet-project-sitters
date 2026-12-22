@@ -2,62 +2,109 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f3ed">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e0fa70">
   <title>Pet Project Sitters</title>
+  <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/app.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <main>
-    <header>
-      <span class="icon" aria-hidden="true">☕</span>
-      <div>
+    <div class="masthead">
+      <header>
+        <svg class="logo" viewBox="0 0 45 38" aria-hidden="true">
+          <use href="/logo.svg#mark"/>
+        </svg>
         <h1>Pet Project Sitters</h1>
-        <p>Meet someone from your Telegram group.</p>
-      </div>
-    </header>
+        <button id="help" type="button" aria-label="How it works" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.72 2.72 0 0 1 5.4.4c0 2.45-2.7 2.1-2.7 4M12 16.7v.05"/></svg>
+        </button>
+      </header>
 
-    <section class="card round" aria-labelledby="round-title" id="round" hidden>
-      <div class="round-heading">
-        <h2 id="round-title">Next draw</h2>
-        <span class="badge" id="badge"></span>
+      <section class="poster" aria-labelledby="round-title">
+        <img src="/sitter.svg" alt="" width="198" height="168">
+        <div id="round" hidden>
+          <h2 class="eyebrow" id="round-title">Next draw</h2>
+          <time id="date"></time>
+          <p>Monday · 10:00<br>Lisbon time</p>
+        </div>
+        <div id="intro">
+          <p>Find a<br>project<br>buddy.</p>
+        </div>
+      </section>
+    </div>
+
+    <section aria-labelledby="match-title" id="match" hidden>
+      <div class="section-title">
+        <h2 class="eyebrow" id="match-title">Latest match</h2>
+        <span id="match-date"></span>
       </div>
-      <p class="date" id="date"></p>
-      <p class="muted">Monday at 10:00 Lisbon time</p>
-      <form id="enrollment">
-        <fieldset>
-          <legend>How would you like to meet?</legend>
-          <label><input type="radio" name="mode" value="online" checked> Online only</label>
-          <label><input type="radio" name="mode" value="open"> Open to meeting in person</label>
-          <label><input type="radio" name="mode" value="in_person"> In person only</label>
-        </fieldset>
-        <div id="location" hidden>
-          <label for="city">City or town</label>
+      <div class="match-details">
+        <p id="match-name" dir="auto"></p>
+        <a id="contact">Message <span aria-hidden="true">↗</span></a>
+      </div>
+      <p id="match-note" hidden></p>
+    </section>
+
+    <p id="welcome" role="status">Loading your round…</p>
+    <form id="enrollment" hidden>
+      <div class="section-title">
+        <h2 id="format-title" tabindex="-1">How would you like to meet?</h2>
+        <button id="edit" type="button" hidden>Edit</button>
+      </div>
+      <fieldset aria-labelledby="format-title">
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13.5" height="14" rx="3"/><path d="m15.5 10 5.3-3.3c.6-.4 1.2-.1 1.2.6v9.4c0 .7-.6 1-1.2.6L15.5 14"/></svg>
+          <span>Online only<small>Meet over a video call</small></span>
+          <input type="radio" name="mode" value="online" checked>
+        </label>
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c1.8 0 3.2-1.2 4.5-2.9M14.4 8.8C15.6 7.1 16.6 6 18 6h3m-3-3 3 3-3 3"/></svg>
+          <span>Either works<small>Video call or coffee nearby</small></span>
+          <input type="radio" name="mode" value="open">
+        </label>
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-3v3m4-2v2"/></svg>
+          <span>In person only<small>Only match in your city</small></span>
+          <input type="radio" name="mode" value="in_person">
+        </label>
+      </fieldset>
+      <p id="summary-city" hidden></p>
+      <p id="confirmation" hidden>We’ll send the result in Telegram.</p>
+      <div id="location" hidden>
+        <label for="city">City or town</label>
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
           <input id="city" role="combobox" aria-autocomplete="list" aria-expanded="false"
             aria-controls="city-options" aria-describedby="city-help" placeholder="Search for a city"
             maxlength="100" autocomplete="off" spellcheck="false" disabled>
-          <ul id="city-options" role="listbox" aria-label="City suggestions" hidden></ul>
-          <p id="city-status" class="muted" role="status"></p>
-          <p id="city-help" class="muted">Pick a suggestion. Eligible in-person matches use the same city.</p>
-          <a class="place-attribution" href="https://www.geonames.org/export/" target="_blank" rel="noopener">Place data by GeoNames</a>
         </div>
-        <button id="enroll" type="submit"></button>
-        <button id="cancel" type="button" class="secondary" hidden>Cancel participation</button>
-      </form>
-    </section>
+        <ul id="city-options" role="listbox" aria-label="City suggestions" hidden></ul>
+        <p id="city-status" role="status"></p>
+        <p id="city-help"><span>Pick a suggestion.</span> <a href="https://www.geonames.org/export/" target="_blank" rel="noopener">GeoNames</a></p>
+      </div>
+      <div class="actions">
+        <p id="feedback" role="status"></p>
+        <p id="hint">You can cancel anytime before the draw.</p>
+        <button id="discard" type="button" hidden>Discard changes</button>
+        <button id="enroll" class="primary" type="submit">
+          <span>Join next round</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button id="cancel" type="button" hidden>Leave round</button>
+      </div>
+    </form>
 
-    <section class="card" aria-labelledby="match-title" id="match" hidden>
-      <h2 id="match-title">Latest match</h2>
-      <p class="match-name" id="match-name"></p>
-      <p class="muted" id="match-date"></p>
-      <p id="match-note" hidden></p>
-      <a id="contact">Message your match</a>
-    </section>
-
-    <p id="feedback" aria-live="polite" role="status">Loading your round…</p>
-    <button id="reload" type="button" class="secondary" hidden>Try again</button>
+    <button id="reload" type="button" class="primary" hidden>Try again</button>
+    <dialog aria-labelledby="help-title">
+      <h2 id="help-title">How it works</h2>
+      <p>Join one round at a time. Every Monday at 10:00 Lisbon time, we pair developers from the group.</p>
+      <p>“Either works” lets you meet online or nearby. With “In person only”, you’ll sit out if there’s no match in your city.</p>
+      <p>We’ll send the result in Telegram. Pick a time with your match and show each other what you’re building.</p>
+      <form method="dialog"><button class="primary">Got it</button></form>
+    </dialog>
   </main>
 </body>
 </html>

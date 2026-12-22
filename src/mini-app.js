@@ -7,13 +7,17 @@ import { getGroupMember } from './telegram.js';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/inter.woff2', ['inter.woff2', 'font/woff2']],
+  ['/inter-license.txt', ['inter-license.txt', 'text/plain; charset=utf-8']],
+  ['/logo.svg', ['logo.svg', 'image/svg+xml']],
+  ['/sitter.svg', ['sitter.svg', 'image/svg+xml']],
   ['/app.css', ['app.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
 ].map(([path, [file, type]]) => [path, { type, body: readFileSync(new URL('../public/' + file, import.meta.url)) }]));
 
 const contentSecurityPolicy = [
   "default-src 'none'", "script-src 'self' https://telegram.org",
-  "style-src 'self'", "connect-src 'self'", "base-uri 'none'", "form-action 'none'",
+  "style-src 'self'", "font-src 'self'", "img-src 'self'", "connect-src 'self'", "base-uri 'none'", "form-action 'none'",
 ].join('; ');
 
 export function createTelegramAuth(token) {

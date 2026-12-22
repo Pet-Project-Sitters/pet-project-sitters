@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 56" shape-rendering="crispEdges">
+  <!-- A late-night code review. -->
+  <path fill="#321855" opacity=".19" d="M7 49h48v1h6v2h-6v1H13v-1H5v-2h2z"/>
+  <path fill="#6430df" d="M9 10h1v3h1v1h3v1h-3v1h-1v3H9v-3H8v-1H5v-1h3v-1h1zM53 4h1v2h2v1h-2v2h-1V7h-2V6h2zM58 19h2v2h-2z"/>
+  <path fill="#321855" opacity=".42" d="M27 3h2v2h-2zM42 1h1v1h-1zM61 13h1v1h-1zM18 5h1v1h-1z"/>
+  <g fill="#21172f">
+    <!-- Curled tail -->
+    <path d="M45 42h7v-2h2v-3h-1v-5h1v-2h2v-1h5v1h2v2h1v5h-2v5h-2v3h-2v2h-3v2H45z"/>
+    <path fill="#fffcf2" d="M48 44h5v-2h2v-2h1v-3h-1v-5h2v-1h3v1h2v4h-2v6h-2v2h-2v2h-3v1h-5z"/>
+    <path fill="#c6bffb" d="M55 35h5v2h-4v3h-1zM51 46h4v-1h2v-1h1v2h-3v1h-4z"/>
+    <!-- Body -->
+    <path d="M25 29h19v3h3v2h2v3h2v4h1v6h-2v2H23V36h2z"/>
+    <path fill="#fffcf2" d="M27 31h15v3h4v2h2v3h1v3h1v4h-2v1H26z"/>
+    <path fill="#c6bffb" d="M30 33h14v2h-2v2h-4v2h-8zM47 40h2v2h1v4h-2v1h-5v-2h3v-2h1z"/>
+    <!-- Ears and face -->
+    <path d="M17 7h4v2h3v2h3v2h10v-2h3V9h3V7h4v2h1v6h1v6h1v8h-2v3h-3v2h-4v2H24v-1h-4v-2h-3v-3h-2V20h1V9h1z"/>
+    <path fill="#fffcf2" d="M18 9h2v2h3v2h3v2h12v-2h3v-2h3V9h2v7h1v6h1v6h-2v3h-3v2h-4v1H24v-1h-3v-2h-2v-2h-2v-8h1z"/>
+    <path fill="#ff9cac" d="M20 14h2v2h2v1h-2v1h-2zM44 14v4h-2v-1h-2v-1h2v-2zM19 26h4v2h-4zM38 26h4v2h-4z"/>
+    <path fill="#c6bffb" d="M46 19h1v3h1v6h-2v3h-3v2h-4v1h-7v-1h6v-2h4v-2h2v-4h2z"/>
+    <path d="M22 21h3v5h-3zM36 21h3v5h-3zM29 25h3v2h-1v1h-1v-1h-1zM27 28h3v1h-3zM31 28h3v1h-3zM12 24h6v1h-6zM13 29v-1h4v1zM43 24h9v1h-9zM44 28h7v1h-7z"/>
+    <path fill="white" d="M22 21h1v1h-1zM36 21h1v1h-1z"/>
+    <!-- Paw on the keyboard -->
+    <path d="M35 41h3v-2h5v1h2v2h1v3h-2v1h-9z"/>
+    <path fill="#fffcf2" d="M37 42h2v-1h4v1h1v3h-7z"/>
+    <!-- Computer -->
+    <path d="M3 30h25v2h2v4h1v4h1v4h14v4h-2v2H9v-2H7v-4H6v-4H5v-4H4v-3H3z"/>
+    <path fill="#b9bbff" d="M5 32h22v2h1v4h1v4h1v4H9v-3H8v-4H7v-4H6v-2H5z"/>
+    <path fill="#e5e2ff" d="M5 32h22v1H5zM10 46h34v2H10z"/>
+    <path fill="#7876cb" d="M27 34h1v4h1v4h1v4H10v-1h18v-4h-1v-4h-1v-3zM31 46h12v2H31z"/>
+    <path d="M12 36h2v1h2v1h1v2h-1v1h-2v1h-2v-2h2v-2h-2zM18 41h5v2h-5z"/>
+  </g>
+</svg>

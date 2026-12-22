@@ -79,3 +79,19 @@ Decided by: Project owner
 Words (translated from Russian): "Publish everything, yes."
 
 Decision: Publish the current Telegram MVP and review fixes on a public branch with a draft pull request and checks. No merge or deployment is included.
+
+## 2026-12-22 — Simplify the participant interface
+
+Decided by: Project owner
+
+Words (translated from Russian): "The design needs to be much better. Concise. Bold. Perhaps leaning toward simplicity, while staying functional. Impeccable typography and colors."
+
+Decision: Redesign the Telegram Mini App around the weekly draw, meeting preferences and the match. Preserve the existing functionality.
+
+## 2026-12-22 — Full-width color and a paired logo
+
+Decided by: Project owner
+
+Words (translated from Russian): "Can we remove all the rounded panels? Just use areas of background. And more interesting colors." "I want a logo made of two cat faces instead of one, like a collaboration." "They can face forward, like a shadow."
+
+Decision: Use flat areas of color and a pair of overlapping, offset cat faces.

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="304" viewBox="0 0 45 38" shape-rendering="crispEdges">
+  <title>Pet Project Sitters</title>
+  <g id="mark" fill-rule="evenodd">
+    <path transform="translate(17)" fill="var(--logo-shadow, #6d39e3)"
+      d="M2 0h3v2h3v2h2v1h8V4h2V2h3V0h3v11h2v7h-3v2h-4v2H11v-8H4v2H0v-5h2zM7 9v4h3V9zM18 9v4h3V9zM12 16v2h4v-2z"/>
+    <path transform="translate(0 16)" fill="#21172f"
+      d="M2 0h3v2h3v2h2v1h8V4h2V2h3V0h3v11h2v7h-3v2h-4v2H7v-2H3v-2H0v-7h2zM7 9v4h3V9zM18 9v4h3V9zM12 16v2h4v-2z"/>
+  </g>
+</svg>

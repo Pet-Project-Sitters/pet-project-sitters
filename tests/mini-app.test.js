@@ -73,6 +73,18 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /<title>Pet Project Sitters<\/title>/);
   assert.match(html, /<h1>Pet Project Sitters<\/h1>/);
   assert.equal((await request('/app.js', 'GET')).status, 200);
+  const policy = shell.headers.get('content-security-policy');
+  assert.match(policy, /font-src 'self'/);
+  assert.match(policy, /img-src 'self'/);
+  for (const [file, type] of [
+    ['inter.woff2', 'font/woff2'], ['inter-license.txt', 'text/plain'],
+    ['logo.svg', 'image/svg+xml'], ['sitter.svg', 'image/svg+xml'],
+  ]) {
+    const asset = await request('/' + file, 'GET');
+    assert.equal(asset.status, 200);
+    assert.equal(asset.headers.get('content-type').split(';')[0], type);
+    assert.ok((await asset.arrayBuffer()).byteLength > 0);
+  }
   assert.equal((await request('/api/me', 'GET')).status, 401);
   assert.equal((await request(endpoint, 'PUT', signedData(99))).status, 403);
 

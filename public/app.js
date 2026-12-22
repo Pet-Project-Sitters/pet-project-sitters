@@ -10,8 +10,15 @@ const cityOptions = document.querySelector('#city-options');
 const cityStatus = document.querySelector('#city-status');
 const matchNote = document.querySelector('#match-note');
 const feedback = document.querySelector('#feedback');
+const welcome = document.querySelector('#welcome');
 const reload = document.querySelector('#reload');
 const contact = document.querySelector('#contact');
+const format = form.querySelector('fieldset');
+const formatTitle = document.querySelector('#format-title');
+const edit = document.querySelector('#edit');
+const discard = document.querySelector('#discard');
+const date = document.querySelector('#date');
+const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
 
 let state;
 let placeId;
@@ -21,7 +28,10 @@ let searchTimer;
 let pendingSearch;
 
 function syncTheme() {
-  document.documentElement.dataset.scheme = miniApp?.colorScheme === 'dark' ? 'dark' : 'light';
+  const dark = miniApp?.colorScheme === 'dark';
+  document.documentElement.dataset.scheme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--sky').trim();
 }
 
 function hideSuggestions() {
@@ -38,6 +48,7 @@ function hideSuggestions() {
 }
 
 function updateCityValidity() {
+  document.querySelector('#city-help span').textContent = placeId ? 'City selected.' : 'Pick a suggestion.';
   city.setCustomValidity(!city.disabled && !placeId && city.value ? 'Select a city from the suggestions.' : '');
 }
 
@@ -71,6 +82,9 @@ function showSuggestions(places) {
     item.append(button);
     return item;
   }));
+  if (options.length && document.activeElement === city) {
+    cityOptions.firstElementChild.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function searchCity() {
@@ -121,7 +135,7 @@ city.addEventListener('keydown', event => {
 });
 
 function renderLocation() {
-  const inPerson = form.elements.mode.value !== 'online';
+  const inPerson = !form.classList.contains('summary') && form.elements.mode.value !== 'online';
   location.hidden = !inPerson;
   city.disabled = !inPerson;
   city.required = inPerson;
@@ -132,20 +146,47 @@ function renderLocation() {
 function setBusy(busy) {
   action.disabled = busy;
   cancel.disabled = busy;
+  edit.disabled = busy;
+  discard.disabled = busy;
+  format.disabled = busy || form.classList.contains('summary');
+  city.disabled = busy || location.hidden;
+}
+
+function renderForm(editing = false) {
+  const { enrolled, preferences } = state;
+  const summary = enrolled && !editing;
+  form.hidden = false;
+  form.classList.toggle('summary', summary);
+  document.querySelector('#confirmation').hidden = !summary;
+  formatTitle.textContent = summary ? 'You’re in' : 'How would you like to meet?';
+  action.querySelector('span').textContent = enrolled ? 'Save changes' : 'Join next round';
+  action.hidden = summary;
+  cancel.hidden = edit.hidden = !summary;
+  discard.hidden = !editing;
+  document.querySelector('#hint').hidden = enrolled;
+  form.elements.mode.value = preferences.mode;
+  format.disabled = summary;
+  for (const option of form.elements.mode) {
+    option.closest('label').hidden = summary && !option.checked;
+  }
+  const savedCity = document.querySelector('#summary-city');
+  savedCity.hidden = !summary || !preferences.city;
+  savedCity.textContent = preferences.city ?? '';
+  hideSuggestions();
+  placeId = preferences.placeId;
+  city.value = preferences.city ?? '';
+  renderLocation();
 }
 
 function render(data) {
   state = data;
+  document.querySelector('#intro').hidden = welcome.hidden = true;
   round.hidden = false;
-  document.querySelector('#date').textContent = data.roundLabel;
-  document.querySelector('#badge').textContent = data.enrolled ? 'Joined' : 'Open';
-  action.textContent = data.enrolled ? 'Save preferences' : 'Join next round';
-  cancel.hidden = !data.enrolled;
-  form.elements.mode.value = data.preferences.mode;
-  hideSuggestions();
-  placeId = data.preferences.placeId;
-  city.value = data.preferences.city ?? '';
-  renderLocation();
+  date.dateTime = data.round;
+  const day = new Date(data.round);
+  date.textContent = day.getUTCDate() + ' ' + month.format(day);
+  date.setAttribute('aria-label', data.roundLabel);
+  renderForm();
 
   const latest = data.lastMatch;
   match.hidden = !latest;
@@ -172,12 +213,14 @@ async function request(path, method = 'GET', data, signal) {
 
 async function load() {
   reload.hidden = true;
+  welcome.removeAttribute('data-error');
+  welcome.textContent = 'Loading your round…';
   setBusy(true);
   try {
     render(await request('/api/me'));
-    feedback.textContent = '';
   } catch (error) {
-    feedback.textContent = error.message;
+    welcome.setAttribute('data-error', '');
+    welcome.textContent = error.message;
     reload.hidden = false;
   } finally {
     setBusy(false);
@@ -187,21 +230,39 @@ async function load() {
 async function changeEnrollment(method, data) {
   setBusy(true);
   feedback.textContent = '';
+  feedback.removeAttribute('data-error');
   const alreadyEnrolled = state.enrolled;
   try {
     render(await request('/api/enrollment?round=' + encodeURIComponent(state.round), method, data));
-    feedback.textContent = method === 'DELETE' ? 'Your enrollment was cancelled.' :
-      (alreadyEnrolled ? 'Preferences saved.' : 'You’re on the list.');
+    formatTitle.focus();
+    feedback.textContent = method === 'DELETE' ? 'You left this round.' :
+      (alreadyEnrolled ? 'Changes saved.' : '');
   } catch (error) {
+    feedback.toggleAttribute('data-error', true);
     feedback.textContent = error.message;
   } finally {
     setBusy(false);
   }
 }
 
-form.addEventListener('change', renderLocation);
+document.querySelector('#help').addEventListener('click', () => document.querySelector('dialog').showModal());
+edit.addEventListener('click', () => {
+  feedback.textContent = '';
+  renderForm(true);
+  form.querySelector(':checked').focus();
+});
+discard.addEventListener('click', () => {
+  feedback.textContent = '';
+  renderForm();
+  edit.focus();
+});
+form.addEventListener('change', () => {
+  feedback.textContent = '';
+  renderLocation();
+});
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (action.hidden || action.disabled) return;
   void changeEnrollment('PUT', { mode: form.elements.mode.value, placeId });
 });
 cancel.addEventListener('click', () => void changeEnrollment('DELETE'));
@@ -220,4 +281,4 @@ miniApp?.ready();
 miniApp?.expand();
 
 if (miniApp?.initData) await load();
-else feedback.textContent = 'Open Pet Project Sitters from the Telegram chat to join a round.';
+else welcome.textContent = 'Open Pet Project Sitters from the Telegram chat to join a round.';
