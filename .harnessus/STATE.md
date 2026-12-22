@@ -1,12 +1,12 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `4c5dbb0`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
+- **Revision** — `codex/pilot-readiness`, implementation through `a0e59be`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — the earlier personal Railway deployment remains live. Read-only checks confirmed a successful deployment, one awake replica, a ready volume at /data, the intended supergroup, HTTP 200 on the Mini App and 401 for unsigned account requests. The reviewed changes are not live.
-- **Earlier verification** — 25 tests passed on Node 24 in a clean Git export and the [GitHub Linux job](https://github.com/freele/random-coffee/actions/runs/51049852320). The harness check and Git diff check passed. All new Telegram interactions were simulated.
+- **Earlier verification** — 25 tests passed on Node 24 in a clean Git export and the [GitHub Linux job](https://github.com/Pet-Project-Sitters/pet-project-sitters/actions/runs/51049852320). The harness check and Git diff check passed. All new Telegram interactions were simulated.
 - **Limits** — no live draw or real notification was sent. A crash between Telegram accepting a message and local acknowledgement can repeat that notice. The poller depends on Telegram retaining the updates. Startup readiness does not continuously monitor Telegram.
-- **Next step** — review the draft. The owner deferred paid backups for the current pilot data. Versions older than v5 cannot read the upgraded pilot database. Configure the new /readyz startup check at rollout. A live pilot with two consenting members needs separate authorization. No automatic deployment or merge.
+- **Next step** — review the draft. The owner deferred paid backups for the current pilot data. Binaries older than v7 cannot read the upgraded pilot database. Configure the new /readyz startup check at rollout. A live pilot with two consenting members needs separate authorization. No automatic deployment or merge.
 - **Open proposal** — optional GitHub handles, a project card and sequential project handoffs. Private repository invitations would remain with the owner. This workflow has not been implemented.
 
 ## Mini App design
@@ -64,3 +64,16 @@
 - All 41 Node 24 tests passed in a clean Git export. An independent Claude Opus 5.6 pass and a two-account local Chrome walkthrough covered announcement, signup, cutoff, cancellation, match and contact. No live pilot, deployment or merge.
 - Keep priority for in-person-only attendees. Revisit repeated sit-outs after the pilot. The current unmatched notice offers re-entry. An optional playful alternative is under discussion only.
 - Next step is to review draft PR #1. The avatar and English profile copy are prepared in the repository. No public Telegram changes. Real-client contact and privacy settings remain unverified, especially for participants without a public username.
+
+## Pilot and relay boundaries
+
+- Preserve signed Telegram identity, the single group, the Monday cutoff, existing preferences and in-person priority. Limit the dashboard to the verified group creator. Allow on-demand simulations without production writes or messages. Keep any published test results separate and opt-in.
+- Add an optional, persistent single-repository relay after a real unmatched draw. One keeper at a time, optional branches and notes, group-only history with no Telegram identities. No repository write credentials, third-party access grants or automated execution of contributions.
+- Use additive SQLite migrations. No deployment, live sends or paid services. The owner separately authorized public repository changes.
+
+## Owner console and The Stray
+
+- Implemented the [owner console](work/pilot-console.md) and [relay](work/the-stray.md). New SQLite v7 tables isolate opt-in tests and weekly handoffs. Admin access requires the configured group creator. The test draw never enqueues messages. The read-only weekly preview uses production pairing rules.
+- Transferred and renamed the public product to Pet-Project-Sitters/pet-project-sitters, preserved PR #1 and verified the two-cat organization avatar. Published the [MIT starter](https://github.com/Pet-Project-Sitters/the-stray) at `e7cc298`. The app uses that repository by default. The product and brand remain reserved.
+- All 54 tests passed in a clean Node 24 export. Three simulated Chrome users completed a manual test and an unmatched handoff. The two-user weekly regression passed. The [pilot script](../docs/pilot.md) covers a second pass with two incompatible users. No live draws or sends.
+- Next step is to review draft PR #1. Before an authorized rollout, check the hosting link after the GitHub transfer. The prior deployment, volume and backup choices are unchanged. No merge or deployment. Native Telegram and real volunteer handoffs remain untested.
