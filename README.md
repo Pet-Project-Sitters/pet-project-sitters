@@ -1,12 +1,12 @@
 # Pet Project Sitters
 
-A Telegram Mini App that pairs people in one group for a weekly one-to-one coffee chat. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
+A Telegram Mini App that pairs developers for a week of working on each other’s side projects. A small contribution gives both people a chance to see whether they want to team up, perhaps even as cofounders. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
 
 ## Use the bot
 
 1. In the configured group, send `/coffee@YourBotUsername` to post the sign-up link.
 2. Open the bot in a private chat and tap **Open Pet Project Sitters**. Its menu also opens the Mini App.
-3. On your first visit, read **How it works** and tap **Get started**. This opens the form without joining a round. You can reopen the guide at the bottom of the form without losing edits.
+3. On your first visit, explore the illustrated guide and tap **Get started**. This opens the form without joining a round. You can reopen the guide at the bottom of the form without losing edits.
 4. In the app, tap **Join next round** or **Leave round**. Once enrolled, tap **Edit** to change the meeting format or city. The latest match appears in the app and arrives in your private chat.
 
 Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Select **Online**, **In person**, or both. Selecting **In person** requires a city. With both formats selected, a participant can also match online. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.

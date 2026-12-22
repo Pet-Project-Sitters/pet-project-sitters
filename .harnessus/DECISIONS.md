@@ -127,3 +127,11 @@ Decided by: Project owner
 Words (translated from Russian): "How it works with a visualization (diagram). In the same style. A list is not great. And the idea for how to work: fork, experiment, give feedback."
 
 Decision: Illustrate how partners work on one another's projects in the shared onboarding and help view.
+
+## 2026-12-22 — Show how collaborators can become cofounders
+
+Decided by: Project owner
+
+Words (translated from Russian): "We can also partner up. Make it more interesting. Don't use my exact words. ... You can find founders. Cofounders."
+
+Decision: Show how a small contribution to a side project can help participants decide whether to build something together.

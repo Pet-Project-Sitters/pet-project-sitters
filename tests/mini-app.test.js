@@ -75,6 +75,7 @@ test('the Mini App serves enrollment and results for the signed participant only
   const steps = [...html.matchAll(/role="tab" id="([^"]+)" aria-controls="([^"]+)"/g)];
   assert.equal(steps.length, 3);
   for (const [, step, tip] of steps) {
+    assert.ok(html.includes(`data-scene="${step}"`));
     assert.ok(html.includes(`id="${tip}" role="tabpanel" aria-labelledby="${step}"`));
   }
   assert.equal((await request('/app.js', 'GET')).status, 200);

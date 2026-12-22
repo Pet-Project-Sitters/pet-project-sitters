@@ -257,8 +257,8 @@ input[type="checkbox"]:checked::before {
 #city-status, #city-help { text-align: left; margin-top: .5rem; }
 #city-help { display: flex; justify-content: space-between; }
 #city-help a { text-underline-offset: .15em; }
-#help-title { font-size: 1.85rem; }
-.lead { margin-top: .5rem; line-height: 1.45; }
+#help-title { font-size: clamp(1.7rem, 8.25vw, 2.25rem); letter-spacing: -.045em; }
+.lead { margin-top: .6rem; line-height: 1.45; text-wrap: pretty; }
 .workflow { position: relative; margin-block: clamp(1.25rem, 3.6vh, 2rem) 1.1rem; }
 .steps {
   display: grid;
@@ -279,8 +279,18 @@ input[type="checkbox"]:checked::before {
   height: auto;
   shape-rendering: crispEdges;
 }
-.steps button[aria-selected="true"] { color: var(--accent); }
-.steps button[aria-selected="true"] span { box-shadow: 0 .16rem var(--accent); }
+.steps button[aria-selected="true"] { color: var(--accent); font-weight: 730; }
+.steps button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  top: -.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: .75rem;
+  height: .5rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 66%, 60% 66%, 60% 100%, 40% 100%, 40% 66%, 20% 66%, 20% 33%, 0 33%);
+}
 .steps button:focus-visible { outline: none; }
 .steps button:focus-visible svg { outline: 2px solid var(--accent); outline-offset: .15rem; }
 .steps button + button::before {
@@ -346,7 +356,7 @@ input[type="checkbox"]:checked::before {
   .support { margin-bottom: .2rem; }
   #intro { padding-block: 0 .75rem; }
   .rules { margin-block: .5rem; padding-top: .75rem; }
-  .workflow { margin-block: 1rem; }
+  .workflow { margin-block: 1.6rem 1rem; }
 }
 @media (max-width: 350px) {
   header { gap: .45rem; }

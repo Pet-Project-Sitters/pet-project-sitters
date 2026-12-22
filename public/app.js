@@ -269,8 +269,12 @@ async function changeEnrollment(method, data) {
 }
 
 const steps = [...guide.querySelectorAll('[role="tab"]')];
+const scenes = intro.querySelectorAll('[data-scene]');
 
 function selectStep(active) {
+  for (const scene of scenes) {
+    scene.toggleAttribute('hidden', scene.dataset.scene !== active.id);
+  }
   for (const step of steps) {
     const selected = step === active;
     step.setAttribute('aria-selected', String(selected));
