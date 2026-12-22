@@ -1,6 +1,6 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `6884b16`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
+- **Revision** — `codex/pilot-readiness`, implementation through `45302ad`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — the earlier personal Railway deployment remains live. Read-only checks confirmed a successful deployment, one awake replica, a ready volume at /data, the intended supergroup, HTTP 200 on the Mini App and 401 for unsigned account requests. The reviewed changes are not live.
@@ -17,6 +17,12 @@
 
 ## Meeting formats
 
-- The [two-checkbox form](work/meeting-formats.md) preserves existing preferences and omits the city from online-only requests. The header now links to How it works.
+- The [two-checkbox form](work/meeting-formats.md) preserves existing preferences and omits the city from online-only requests. The guide is available from the footer.
 - All 27 Node 24 tests passed locally. Simulated signed enrollment, editing, discard, reload, city selection, cancellation and keyboard and touch dialog access passed in Chrome. Native Telegram remains unverified.
 - Next step is to review draft PR #1. No merge, hosting changes or live messages.
+
+## Introduction and help
+
+- [First-visit guide](work/introduction.md) completion is stored per Telegram ID in schema v4. Existing participants bypass the introduction. Help can be opened from the footer while editing without losing form state.
+- All 28 Node 24 tests passed. Local Chrome with simulated Telegram data verified the first visit, retry, reload, keyboard and touch help access, and preservation of unsaved formats and city. Native Telegram remains unverified.
+- Next step is to review draft PR #1. Confirm a pre-upgrade volume backup before any authorized release because previous builds reject v4. No live changes, merge or deployment.
