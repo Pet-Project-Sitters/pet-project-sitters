@@ -18,9 +18,7 @@
           <use href="/logo.svg#mark"/>
         </svg>
         <h1>Pet Project Sitters</h1>
-        <button id="help" type="button" aria-label="How it works" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.72 2.72 0 0 1 5.4.4c0 2.45-2.7 2.1-2.7 4M12 16.7v.05"/></svg>
-        </button>
+        <button id="help" type="button" aria-haspopup="dialog">How it works</button>
       </header>
 
       <section class="poster" aria-labelledby="round-title">
@@ -51,24 +49,20 @@
     <p id="welcome" role="status">Loading your round…</p>
     <form id="enrollment" hidden>
       <div class="section-title">
-        <h2 id="format-title" tabindex="-1">How would you like to meet?</h2>
+        <h2 id="format-title" tabindex="-1">Meeting formats</h2>
+        <span id="format-help" aria-live="polite">Pick one or both</span>
         <button id="edit" type="button" hidden>Edit</button>
       </div>
-      <fieldset aria-labelledby="format-title">
+      <fieldset aria-labelledby="format-title" aria-describedby="format-help">
         <label>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13.5" height="14" rx="3"/><path d="m15.5 10 5.3-3.3c.6-.4 1.2-.1 1.2.6v9.4c0 .7-.6 1-1.2.6L15.5 14"/></svg>
-          <span>Online only<small>Meet over a video call</small></span>
-          <input type="radio" name="mode" value="online" checked>
-        </label>
-        <label>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c1.8 0 3.2-1.2 4.5-2.9M14.4 8.8C15.6 7.1 16.6 6 18 6h3m-3-3 3 3-3 3"/></svg>
-          <span>Either works<small>Video call or coffee nearby</small></span>
-          <input type="radio" name="mode" value="open">
+          <span>Online</span>
+          <input type="checkbox" name="formats" value="online" checked>
         </label>
         <label>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-3v3m4-2v2"/></svg>
-          <span>In person only<small>Only match in your city</small></span>
-          <input type="radio" name="mode" value="in_person">
+          <span>In person</span>
+          <input type="checkbox" name="formats" value="in_person">
         </label>
       </fieldset>
       <p id="summary-city" hidden></p>
@@ -100,9 +94,9 @@
     <button id="reload" type="button" class="primary" hidden>Try again</button>
     <dialog aria-labelledby="help-title">
       <h2 id="help-title">How it works</h2>
-      <p>Join one round at a time. Every Monday at 10:00 Lisbon time, we pair developers from the group.</p>
-      <p>“Either works” lets you meet online or nearby. With “In person only”, you’ll sit out if there’s no match in your city.</p>
-      <p>We’ll send the result in Telegram. Pick a time with your match and show each other what you’re building.</p>
+      <p>Meet another developer from the group and show each other what you’re building.</p>
+      <p>Choose a video call, coffee in your city, or both. If you only want to meet in person, you’ll sit out when there’s no local match.</p>
+      <p>We draw pairs on Mondays at 10:00 Lisbon time and send the results in Telegram. Sign up again for each round.</p>
       <form method="dialog"><button class="primary">Got it</button></form>
     </dialog>
   </main>

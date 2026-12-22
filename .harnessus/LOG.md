@@ -17,3 +17,5 @@ Append a line with `harnessus.py log <kind> --unit <unit> "<note>"`.
 - 2026-12-22 | replan | mini-app-design | Replace the first rounded illustration panel with full-width color and replace the single cat mark with two offset faces per owner feedback. The first UI pass passed all 25 tests and local browser checks.
 - 2026-12-22 | correction | mini-app-design | A browser screenshot showed a clipped rear face when referencing a nested SVG mask. Replaced the mask with two explicit paths and checked both themes and the standalone mark.
 - 2026-12-22 | review | mini-app-design | Final local checks passed all 25 Node 24 tests, signed browser scenarios, twelve month widths and three automated accessibility checks. The simulated 503 displayed retry and recovered.
+- 2026-12-22 | replan | meeting-formats | The owner requested two independent format choices. Verified the proposed mapping against the accepted city, in-person and Telegram decisions.
+- 2026-12-22 | correction | meeting-formats | The owner requested descriptive text in place of the question mark. Keep the existing rules dialog. The first format pass passed 27 tests.

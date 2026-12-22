@@ -77,7 +77,7 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(policy, /font-src 'self'/);
   assert.match(policy, /img-src 'self'/);
   for (const [file, type] of [
-    ['inter.woff2', 'font/woff2'], ['inter-license.txt', 'text/plain'],
+    ['formats.js', 'text/javascript'], ['inter.woff2', 'font/woff2'], ['inter-license.txt', 'text/plain'],
     ['logo.svg', 'image/svg+xml'], ['sitter.svg', 'image/svg+xml'],
   ]) {
     const asset = await request('/' + file, 'GET');

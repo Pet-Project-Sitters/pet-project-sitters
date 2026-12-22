@@ -95,3 +95,19 @@ Decided by: Project owner
 Words (translated from Russian): "Can we remove all the rounded panels? Just use areas of background. And more interesting colors." "I want a logo made of two cat faces instead of one, like a collaboration." "They can face forward, like a shadow."
 
 Decision: Use flat areas of color and a pair of overlapping, offset cat faces.
+
+## 2026-12-22 — Select acceptable formats independently
+
+Decided by: Project owner
+
+Words (translated from Russian): "Can we make it more concise with two inputs? Acceptable formats, online and in person. Extensible and more concise."
+
+Decision: Let participants check Online, In person or both. Preserve the existing enrollment modes and same-city consent.
+
+## 2026-12-22 — Label the introduction
+
+Decided by: Project owner
+
+Words (translated from Russian): "I don't like the question mark. Maybe do something like find out about."
+
+Decision: Replace the question mark with text. The executor chose "How it works" to describe the existing dialog.

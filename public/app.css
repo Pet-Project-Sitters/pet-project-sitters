@@ -62,7 +62,7 @@ main {
   padding: max(.8rem, env(safe-area-inset-top)) var(--gutter) 0;
 }
 button, a, input { font: inherit; letter-spacing: inherit; color: inherit; }
-button, a, fieldset label, input[type="radio"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button, a, fieldset label, input[type="checkbox"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button {
   background: none;
   border: none;
@@ -80,7 +80,14 @@ header { margin-bottom: .95rem; }
 .logo { width: 2.8125rem; height: 2.375rem; shape-rendering: crispEdges; }
 h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-right: auto; line-height: 1.1; }
 #help:focus-visible { outline-color: var(--sky-ink); }
-#help { width: 2.75rem; margin-right: -.625rem; display: grid; place-items: center; flex: none; }
+#help {
+  flex: none;
+  font-size: .875rem;
+  font-weight: 570;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+  text-decoration-thickness: 1px;
+}
 
 .poster {
   position: relative;
@@ -139,37 +146,31 @@ fieldset label {
   align-items: center;
   gap: 1rem;
   padding: clamp(1rem, 2.45vh, 1.32rem) .125rem;
-  font-size: 1.06rem;
+  font-size: 1.1rem;
   font-weight: 640;
   line-height: 1.25;
   letter-spacing: -.025em;
 }
 fieldset label + label { border-top: 1px solid var(--line); }
-fieldset small {
-  display: block;
-  font-size: .885rem;
-  letter-spacing: -.012em;
-  color: var(--muted);
-  font-weight: 440;
-  margin-top: .2rem;
-}
+#format-help { font-size: .875rem; color: var(--muted); }
+#enrollment .section-title { flex-wrap: wrap; row-gap: .3rem; }
 fieldset label:has(:checked) { color: var(--accent); }
-input[type="radio"] {
+input[type="checkbox"] {
   appearance: none;
   flex: none;
   margin: 0 0 0 auto;
   height: 1.375rem;
   width: 1.375rem;
   border: 1.5px solid var(--control);
-  border-radius: 50%;
+  border-radius: 3px;
 }
-input[type="radio"]:checked {
+input[type="checkbox"]:checked {
   border: 0;
   background: var(--action);
   display: grid;
   place-items: center;
 }
-input[type="radio"]:checked::before {
+input[type="checkbox"]:checked::before {
   content: "";
   width: .57rem;
   height: .28rem;
@@ -178,7 +179,7 @@ input[type="radio"]:checked::before {
   border-bottom: 2px solid var(--on-action);
 }
 #enrollment.summary fieldset label { cursor: default; border: 0; color: var(--ink); padding-bottom: .4rem; }
-.summary input[type="radio"] { display: none; }
+.summary input[type="checkbox"] { display: none; }
 #summary-city { padding-left: 2.625rem; overflow-wrap: anywhere; }
 .primary {
   display: flex;
@@ -266,7 +267,10 @@ dialog::backdrop { background: rgb(11 10 24 / 60%); }
   #hint { margin-bottom: .6rem; }
 }
 @media (max-width: 350px) {
-  h1 { font-size: 1.115rem; }
+  header { gap: .45rem; }
+  .logo { width: 2.4rem; height: auto; }
+  h1 { font-size: 1.055rem; }
+  #help { font-size: .81rem; }
   fieldset label { gap: .72rem; }
   #summary-city { padding-left: 2.35rem; }
   h2 { font-size: 1.17rem; }

@@ -8,7 +8,7 @@ A Telegram Mini App that pairs people in one group for a weekly one-to-one coffe
 2. Open the bot in a private chat and tap **Open Pet Project Sitters**. Its menu also opens the Mini App.
 3. In the app, tap **Join next round** or **Leave round**. Once enrolled, tap **Edit** to change the meeting format or city. The latest match appears in the app and arrives in your private chat.
 
-Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Choose online only, open to in person, or in person only. The last two choices require a city. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
+Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Select **Online**, **In person**, or both. Selecting **In person** requires a city. With both formats selected, a participant can also match online. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
 
 ## Run locally
 

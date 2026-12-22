@@ -12,6 +12,7 @@ const assets = new Map([
   ['/logo.svg', ['logo.svg', 'image/svg+xml']],
   ['/sitter.svg', ['sitter.svg', 'image/svg+xml']],
   ['/app.css', ['app.css', 'text/css; charset=utf-8']],
+  ['/formats.js', ['formats.js', 'text/javascript; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
 ].map(([path, [file, type]]) => [path, { type, body: readFileSync(new URL('../public/' + file, import.meta.url)) }]));
 

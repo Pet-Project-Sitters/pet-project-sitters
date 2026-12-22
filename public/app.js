@@ -1,3 +1,5 @@
+import { enrollmentFor, formatsByMode } from './formats.js';
+
 const miniApp = window.Telegram?.WebApp;
 const round = document.querySelector('#round');
 const match = document.querySelector('#match');
@@ -14,6 +16,8 @@ const welcome = document.querySelector('#welcome');
 const reload = document.querySelector('#reload');
 const contact = document.querySelector('#contact');
 const format = form.querySelector('fieldset');
+const choices = [...format.querySelectorAll('input[name="formats"]')];
+const formatHelp = document.querySelector('#format-help');
 const formatTitle = document.querySelector('#format-title');
 const edit = document.querySelector('#edit');
 const discard = document.querySelector('#discard');
@@ -134,8 +138,15 @@ city.addEventListener('keydown', event => {
   }
 });
 
-function renderLocation() {
-  const inPerson = !form.classList.contains('summary') && form.elements.mode.value !== 'online';
+function selectedFormats() {
+  return choices.filter(choice => choice.checked).map(choice => choice.value);
+}
+
+function renderFormats() {
+  const selected = selectedFormats();
+  action.disabled = !selected.length;
+  formatHelp.textContent = selected.length ? 'Pick one or both' : 'Pick at least one';
+  const inPerson = !form.classList.contains('summary') && selected.includes('in_person');
   location.hidden = !inPerson;
   city.disabled = !inPerson;
   city.required = inPerson;
@@ -144,7 +155,7 @@ function renderLocation() {
 }
 
 function setBusy(busy) {
-  action.disabled = busy;
+  action.disabled = busy || !selectedFormats().length;
   cancel.disabled = busy;
   edit.disabled = busy;
   discard.disabled = busy;
@@ -158,16 +169,17 @@ function renderForm(editing = false) {
   form.hidden = false;
   form.classList.toggle('summary', summary);
   document.querySelector('#confirmation').hidden = !summary;
-  formatTitle.textContent = summary ? 'You’re in' : 'How would you like to meet?';
+  formatTitle.textContent = summary ? 'You’re in' : 'Meeting formats';
+  formatHelp.hidden = summary;
   action.querySelector('span').textContent = enrolled ? 'Save changes' : 'Join next round';
   action.hidden = summary;
   cancel.hidden = edit.hidden = !summary;
   discard.hidden = !editing;
   document.querySelector('#hint').hidden = enrolled;
-  form.elements.mode.value = preferences.mode;
   format.disabled = summary;
-  for (const option of form.elements.mode) {
-    option.closest('label').hidden = summary && !option.checked;
+  for (const choice of choices) {
+    choice.checked = formatsByMode[preferences.mode].includes(choice.value);
+    choice.closest('label').hidden = summary && !choice.checked;
   }
   const savedCity = document.querySelector('#summary-city');
   savedCity.hidden = !summary || !preferences.city;
@@ -175,7 +187,7 @@ function renderForm(editing = false) {
   hideSuggestions();
   placeId = preferences.placeId;
   city.value = preferences.city ?? '';
-  renderLocation();
+  renderFormats();
 }
 
 function render(data) {
@@ -258,12 +270,13 @@ discard.addEventListener('click', () => {
 });
 form.addEventListener('change', () => {
   feedback.textContent = '';
-  renderLocation();
+  renderFormats();
 });
 form.addEventListener('submit', event => {
   event.preventDefault();
   if (action.hidden || action.disabled) return;
-  void changeEnrollment('PUT', { mode: form.elements.mode.value, placeId });
+  const enrollment = enrollmentFor(selectedFormats(), placeId);
+  if (enrollment) void changeEnrollment('PUT', enrollment);
 });
 cancel.addEventListener('click', () => void changeEnrollment('DELETE'));
 
