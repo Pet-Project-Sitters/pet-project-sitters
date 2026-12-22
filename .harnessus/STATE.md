@@ -1,12 +1,12 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `bc1f371`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
+- **Revision** — `codex/pilot-readiness`, implementation through `d0f25a4`, based on `77ee6ab`. Public [draft PR #1](https://github.com/freele/random-coffee/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. No merge or deployment.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — the earlier personal Railway deployment remains live. Read-only checks confirmed a successful deployment, one awake replica, a ready volume at /data, the intended supergroup, HTTP 200 on the Mini App and 401 for unsigned account requests. The reviewed changes are not live.
 - **Earlier verification** — 25 tests passed on Node 24 in a clean Git export and the [GitHub Linux job](https://github.com/freele/random-coffee/actions/runs/51049852320). The harness check and Git diff check passed. All new Telegram interactions were simulated.
 - **Limits** — no live draw or real notification was sent. A crash between Telegram accepting a message and local acknowledgement can repeat that notice. The poller depends on Telegram retaining the updates. Startup readiness does not continuously monitor Telegram.
-- **Next step** — review the draft. The owner deferred paid backups for the current pilot data. Older versions cannot open v5. Configure the new /readyz startup check at rollout. A live pilot with two consenting members needs separate authorization. No automatic deployment or merge.
+- **Next step** — review the draft. The owner deferred paid backups for the current pilot data. Older versions cannot open v6. Configure the new /readyz startup check at rollout. A live pilot with two consenting members needs separate authorization. No automatic deployment or merge.
 - **Open proposal** — optional GitHub handles, a project card and sequential project handoffs. Private repository invitations would remain with the owner. This workflow has not been implemented.
 
 ## Mini App design
@@ -55,5 +55,12 @@
 
 - [Pilot journey and evidence](work/prelaunch-handoff.md). Re-entry requires confirmation, unmatched notices are neutral, introductions support editable drafts and demos, and SQLite v5 protects recent signups from delayed events. Four static Claude Opus 5.6 passes covered the handoff. No blocking regressions reported in the final pass.
 - All 37 tests passed on Node 24 locally and from a clean Git export. Two simulated accounts completed two draws, including the cutoff and a retry. The native Telegram experience and real notifications remain unverified.
-- Personal Railway remains on the earlier release, with no volume backups or schedules. Paid backups were left off. Do not assume rollback compatibility after the v5 upgrade.
+- Personal Railway remains on the earlier release, with no volume backups or schedules. Paid backups were left off. Do not assume rollback compatibility after a schema upgrade.
 - Next step is to review draft PR #1. The owner deferred the real two-person test until after an authorized release. No deployment, merge or messages. Participation counts and shared-project milestones are discussion only.
+
+## Opening roles and Telegram profile
+
+- [Opening roles](work/opening-roles.md) are stored with new matches in SQLite v6. The host writes first. Both people switch roles themselves midweek. The guide now offers a 30-minute example. Earlier results have no starting role.
+- A clean Node 24 installation passed all 40 tests and the [Linux PR job](https://github.com/freele/random-coffee/actions/runs/51099686294). Two local browser sessions verified complementary roles and drafts. No real introductions, merge or deployment. The live service still runs the earlier release.
+- The public bot had no photo or descriptions and a generic shared link. Profile assets and the new menu label are in the draft. Public edits require the owner's approval. Native Telegram verification remains deferred until release.
+- Next step is to review draft PR #1. Older builds cannot open a database upgraded to v6.
