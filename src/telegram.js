@@ -1,8 +1,9 @@
 export class TelegramError extends Error {
-  constructor(method, code, retryAfter = 0) {
+  constructor(method, code, retryAfter = 0, description = '') {
     super('Telegram ' + method + ' failed' + (code ? ' (code ' + code + ')' : ''));
     this.code = code;
     this.retryAfter = retryAfter;
+    this.memberMissing = code === 400 && /\b(?:user|member)(?:_| )not(?:_| )found\b/i.test(description);
   }
 }
 
@@ -24,7 +25,7 @@ export function createTelegram(token) {
         throw new TelegramError(method, response?.status);
       }
       if (!response.ok || !body?.ok) {
-        throw new TelegramError(method, body?.error_code ?? response.status, body?.parameters?.retry_after);
+        throw new TelegramError(method, body?.error_code ?? response.status, body?.parameters?.retry_after, body?.description);
       }
       return body.result;
     },
@@ -34,4 +35,14 @@ export function createTelegram(token) {
 export function isGroupMember(member) {
   return ['creator', 'administrator', 'member'].includes(member.status) ||
     (member.status === 'restricted' && member.is_member === true);
+}
+
+export async function checkMembership(telegram, groupId, userId, signal) {
+  try {
+    const member = await telegram.call('getChatMember', { chat_id: groupId, user_id: Number(userId) }, { signal });
+    return isGroupMember(member);
+  } catch (error) {
+    if (error.memberMissing) return false;
+    throw error;
+  }
 }

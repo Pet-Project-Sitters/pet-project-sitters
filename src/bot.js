@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { DRAW_TIME, matchMessage, roundDate, weeks } from './coffee.js';
-import { isGroupMember } from './telegram.js';
+import { checkMembership, isGroupMember } from './telegram.js';
 
 const labels = new Map([
   ['Join next round', 'join'],
@@ -35,12 +35,19 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
     let allowedToJoin = true;
 
     if (isPrivate && command === 'join') {
-      const member = await telegram.call('getChatMember', { chat_id: groupId, user_id: from.id }, { signal });
-      allowedToJoin = isGroupMember(member);
+      try {
+        allowedToJoin = await checkMembership(telegram, groupId, from.id, signal);
+      } catch (error) {
+        if (![400, 403].includes(error.code)) throw error;
+        // A group configuration error must not block other users' withdrawals.
+        allowedToJoin = null;
+      }
     }
 
     const time = now();
-    const { open } = weeks(new Date(time));
+    const mutating = command === 'join' || command === 'skip';
+    const sentAt = mutating && message.date ? message.date * 1000 : time;
+    const { open } = weeks(new Date(sentAt));
     db.applyUpdate(update.update_id, time, () => {
       if (change?.chat.id === groupId && !isGroupMember(change.new_chat_member)) {
         db.removeOpenEnrollments(String(change.new_chat_member.user.id));
@@ -60,6 +67,14 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
 
       if (!isPrivate || !commands.has(command)) return;
 
+      if (mutating && db.isDrawn(open)) {
+        db.enqueue(userId, { text: 'The draw for ' + roundDate(open) + ' has closed. Check /status.' }, time);
+        return;
+      }
+      if (allowedToJoin === null) {
+        db.enqueue(userId, { text: 'Could not verify group membership. Try again later.' }, time);
+        return;
+      }
       if (!allowedToJoin) {
         db.removeOpenEnrollments(userId);
         db.enqueue(userId, { text: 'Join the Random Coffee Telegram group to sign up.' }, time);
@@ -95,14 +110,32 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
   };
 }
 
-export async function pollTelegram({ telegram, handleUpdate, signal, log = console }) {
+export async function drawWhenCaughtUp({ db, telegram, groupId, now = Date.now, signal }) {
+  const time = now();
+  const { due } = weeks(new Date(time));
+  const members = db.dueMembers(due);
+  if (!members.length) return;
+
+  // Telegram may no longer have a leave event after a long outage.
+  // Never hold a SQLite transaction across a network request.
+  const departed = [];
+  for (const id of members) {
+    if (!await checkMembership(telegram, groupId, id, signal)) departed.push(id);
+  }
+  signal?.throwIfAborted();
+  for (const id of departed) db.removeOpenEnrollments(id);
+  db.drawDueRounds(due, time);
+}
+
+export async function pollTelegram({ telegram, handleUpdate, onCaughtUp, signal, log = console }) {
+  let caughtUp = false;
   let offset;
   let delay = 1000;
   while (!signal.aborted) {
     try {
       const updates = await telegram.call('getUpdates', {
         offset,
-        timeout: 25,
+        timeout: caughtUp ? 25 : 0,
         allowed_updates: ['message', 'chat_member'],
       }, { signal, timeout: 35000 });
       // The completed request confirmed the previous batch. Clear the offset while idle
@@ -113,8 +146,12 @@ export async function pollTelegram({ telegram, handleUpdate, signal, log = conso
         await handleUpdate(update, signal);
         offset = update.update_id + 1;
       }
+      // Drain the backlog before closing any round, including on restart.
+      caughtUp = updates.length === 0;
+      if (caughtUp && !signal.aborted) await onCaughtUp?.();
       delay = 1000;
     } catch (error) {
+      caughtUp = false;
       if (signal.aborted) return;
       if ([401, 409].includes(error.code)) throw error;
       log.warn('Telegram polling will retry:', error.message);
@@ -152,7 +189,7 @@ export async function deliverPending({ db, telegram, now = Date.now, signal, log
   return 0;
 }
 
-export async function runScheduledWork({ db, telegram, now = Date.now, signal }) {
+export async function runDelivery({ db, telegram, now = Date.now, signal }) {
   let nextPrune = 0;
   let nextDelivery = 0;
   while (!signal.aborted) {
@@ -162,7 +199,6 @@ export async function runScheduledWork({ db, telegram, now = Date.now, signal })
       nextPrune = time + 60 * 60 * 1000;
     }
 
-    db.drawDueRounds(weeks(new Date(time)).due, time);
     if (time >= nextDelivery) {
       const pause = await deliverPending({ db, telegram, now, signal });
       if (pause) nextDelivery = now() + pause;

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { matchLink, meetingNote, roundDate, weeks } from './coffee.js';
 import { placeById, searchPlaces } from './places.js';
-import { isGroupMember } from './telegram.js';
+import { checkMembership } from './telegram.js';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -122,8 +122,9 @@ export function createMiniApp({ db, telegram, token, groupId, now = Date.now, si
         if (!preferences) {
           return json(response, 400, { error: 'Choose a city suggestion for in-person coffee.' });
         }
-        const member = await telegram.call('getChatMember', { chat_id: groupId, user_id: user.id }, { signal });
-        if (!isGroupMember(member)) return json(response, 403, { error: 'Join the Pet Project Sitters Telegram group to sign up.' });
+        if (!await checkMembership(telegram, groupId, user.id, signal)) {
+          return json(response, 403, { error: 'Join the Pet Project Sitters Telegram group to sign up.' });
+        }
       }
 
       const { open } = weeks(new Date(now()));

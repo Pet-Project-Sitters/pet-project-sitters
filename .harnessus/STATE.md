@@ -1,8 +1,15 @@
 # State
 
-- **Revision** — the initial commit on `main` contains this baseline.
-- **Accepted decisions** — Telegram is the MVP interface. The harness and the existing DEV deployment policy are in place.
-- **Current work** — the source tree is a Cloudflare Worker prototype with a website. The Telegram-only Node.js service has yet to be implemented.
-- **Open proposal** — one Node.js service on Railway Hobby, using Telegram long polling and SQLite on a persistent volume.
-- **Checks** — `npm test` built the prototype and found zero tests. `harnessus.py check` reported zero errors and zero warnings. The first commit establishes the Git baseline for future metrics.
-- **Next step** — confirm the production host when implementation needs it. Define acceptance criteria for the Telegram-only bot and verify enrollment, repeated draws, and persistence locally.
+- **Revision** — local changes on `main`, based on `77ee6ab`.
+- **Accepted decisions** — a Telegram Mini App is the main interface. SQLite is the shared source of truth. Enrollment supports online, open to in person, and in person only. The latter requires a willing same-city match. Hosting is limited to the owner's personal Railway workspace.
+- **Current work** — the Mini App, signed Telegram launch authentication, and in-person preferences work locally. The personal Railway project and Telegram bot exist. The Railway CLI is authenticated and linked to the personal project. The Pet Project Sitters private group contains the owner and the bot. Railway deployment `88ddc18f-54d5-4995-b629-a6a0ab1bca42` is live on the personal service with the same SQLite volume mounted at `/data`. The current bot is `@PetProjectSittersBot`. The previous bot was removed from the group. The Mini App is named Pet Project Sitters. New in-person enrollments select a canonical city from the local GeoNames catalog and store its ID and label. Legacy free-text enrollments remain in the database with their earlier matching behavior.
+- **Open proposal** — optional GitHub handles and a project card shared with the current match. A private-repository invitation would remain an action taken by the repository owner.
+- **Checks** — 16 Node.js 24 tests passed, including SQLite migration, participant isolation, same-city pairing, draw idempotency, and restart persistence. The local browser preview verified city entry, enrollment, and cancellation using signed test data. Harness and diff checks passed. The deployed service returned HTTP 200 for the Mini App and HTTP 401 for unsigned account requests. Telegram group onboarding and in-client enrollment and cancellation passed. The test enrollment was cancelled. The new bot responded in the group and launched the authenticated Mini App. After the rename deployment, Telegram displayed Pet Project Sitters as the Mini App heading. In the deployed city picker, keyboard and pointer selection worked for Lisbon, Portugal and Paris, Texas.
+- **Unverified** — A live scheduled draw awaits eligible participants. The sequential project handoff workflow is not part of this deployment.
+- **Next step** — run the pilot with participants. Define the sequential project handoff workflow before implementing it.
+
+## 2026-12-22 review boundaries (executor proposal)
+
+- Preserve per-round enrollment and the Lisbon cutoff. Validate eligibility before a scheduled draw, including catch-up. Do not disclose a new partner when membership is unknown. A failed check must leave the draw retryable.
+- Keep one SQLite owner, stable identity by Telegram ID, durable outbox and atomic finalization. Retain historical data, catalog IDs and legacy city handling. No schema rewrite, live messaging, deployment, merge or project relay work.
+- Check commands against the same round as the Mini App. Keep the bot and Mini App in English with consistent naming. Verify a clean checkout and report deployment gaps.

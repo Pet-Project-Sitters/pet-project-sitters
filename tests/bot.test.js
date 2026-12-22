@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { promisify } from 'node:util';
-import { createBot, deliverPending, pollTelegram, runScheduledWork } from '../src/bot.js';
+import { createBot, deliverPending, drawWhenCaughtUp, pollTelegram, runDelivery } from '../src/bot.js';
 import { pairMembers, weeks } from '../src/coffee.js';
 import { readConfig } from '../src/config.js';
 import { CoffeeDatabase } from '../src/database.js';
@@ -211,7 +211,8 @@ test('scheduler entry point draws a due round and sends its notification', async
       controller.abort();
     },
   };
-  await assert.rejects(runScheduledWork({ db: f.db, telegram, now: f.now, signal: controller.signal }), {
+  await drawWhenCaughtUp({ db: f.db, telegram: f.telegram, groupId: GROUP, now: f.now });
+  await assert.rejects(runDelivery({ db: f.db, telegram, now: f.now, signal: controller.signal }), {
     name: 'AbortError',
   });
   assert.equal(f.db.status('11', DATE).latest.round, DATE);
@@ -337,4 +338,88 @@ test('different place IDs with the same city name are not in-person matches', ()
   assert.deepEqual(pairMembers([...preferences.keys()], [], () => 0.99, preferences), [
     ['11', '33'], ['33', '11'], ['22', null],
   ]);
+});
+
+test('restart drains pre-cutoff commands across multiple batches before drawing', async t => {
+  const f = fixture(t);
+  await f.handle(message(1, user(11), '/join'));
+  await f.handle(message(2, user(22), '/join'));
+  f.reopen();
+  f.setTime(DUE + 60000);
+  const dated = (updateId, id, command, date = BEFORE) => {
+    const update = message(updateId, user(id), command);
+    update.message.date = date / 1000;
+    return update;
+  };
+  const cancel = dated(3, 11, '/skip');
+  const batches = [[cancel], [cancel, dated(4, 33, '/join'), dated(5, 44, '/join', DUE)], []];
+  const controller = new AbortController();
+  const telegram = {
+    async call(method, params) {
+      if (method !== 'getUpdates') return f.telegram.call(method, params);
+      assert.equal(params.timeout, 0);
+      assert.equal(f.db.isDrawn(DATE), false);
+      return batches.shift();
+    },
+  };
+  await pollTelegram({
+    telegram, signal: controller.signal, handleUpdate: f.handle,
+    async onCaughtUp() {
+      assert.equal(batches.length, 0);
+      await drawWhenCaughtUp({ db: f.db, groupId: GROUP, telegram, now: f.now });
+      controller.abort();
+    },
+  });
+  assert.equal(f.db.status('11', DATE).latest, undefined);
+  assert.equal(f.db.status('22', DATE).latest.partner_id, '33');
+  const next = weeks(new Date(DUE)).open;
+  assert.equal(f.db.status('33', next).enrolled, false);
+  assert.equal(f.db.status('44', next).enrolled, true);
+  await f.handle(dated(6, 44, '/skip'));
+  assert.equal(f.db.status('44', next).enrolled, true);
+  await f.deliver();
+  assert.match(f.sent.at(-1).text, /closed/);
+});
+
+test('draw retries unknown membership and excludes a departure missed while offline', async t => {
+  const f = fixture(t);
+  for (const id of [11, 22, 33]) await f.handle(message(id, user(id), '/join'));
+  await f.deliver();
+  f.sent.length = 0;
+  f.setTime(DUE);
+  let offline = true;
+  const telegram = {
+    async call(method, params) {
+      if (params.user_id === 11) return { status: 'left' };
+      if (offline) throw new TelegramError(method, 503);
+      return { status: 'member' };
+    },
+  };
+  const run = () => drawWhenCaughtUp({ db: f.db, groupId: GROUP, telegram, now: f.now });
+  await assert.rejects(run(), { code: 503 });
+  assert.equal(f.db.isDrawn(DATE), false);
+  assert.equal(f.db.nextMessage(DUE), undefined);
+  f.reopen();
+  offline = false;
+  await run();
+  await run();
+  assert.equal(f.db.status('11', DATE).latest, undefined);
+  assert.equal(f.db.status('22', DATE).latest.partner_id, '33');
+  await f.deliver();
+  assert.deepEqual(f.sent.map(m => m.chat_id).sort(), [22, 33]);
+});
+
+test('permanent membership errors do not block later commands or erase unverified signups', async t => {
+  const f = fixture(t);
+  await f.handle(message(1, user(11), '/join'));
+  await f.handle(message(2, user(22), '/join'));
+  f.telegram.call = async (method, { user_id }) => {
+    throw new TelegramError(method, 400, 0, user_id === 11 ? 'Bad Request: chat not found' : 'Bad Request: USER_NOT_FOUND');
+  };
+  await f.handle(message(3, user(11), '/join'));
+  await f.handle(message(4, user(22), '/join'));
+  assert.equal(f.db.status('11', DATE).enrolled, true);
+  assert.equal(f.db.status('22', DATE).enrolled, false);
+  await f.handle(message(5, user(11), '/skip'));
+  assert.equal(f.db.status('11', DATE).enrolled, false);
 });

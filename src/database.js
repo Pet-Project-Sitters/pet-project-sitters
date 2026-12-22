@@ -175,6 +175,17 @@ export class CoffeeDatabase {
       .run(nextAttempt, id);
   }
 
+  isDrawn(round) {
+    return Boolean(this.db.prepare('SELECT 1 FROM rounds WHERE id = ?').get(round));
+  }
+
+  dueMembers(due) {
+    return this.db.prepare(`
+      SELECT DISTINCT member_id FROM enrollments
+      WHERE round <= ? AND NOT EXISTS (SELECT 1 FROM rounds WHERE rounds.id = enrollments.round)
+    `).all(due).map(row => row.member_id);
+  }
+
   drawDueRounds(due, now, random = Math.random) {
     const rounds = this.db.prepare(`
       SELECT DISTINCT enrollments.round FROM enrollments

@@ -4,3 +4,7 @@ Append a line with `harnessus.py log <kind> --unit <unit> "<note>"`.
 
 - 2026-12-04 | correction | mvp-scope | Backfilled at init. The user clarified the MVP runs entirely in Telegram after work on a web cabinet had begun.
 - 2026-12-04 | init | harness | rev=unavailable (workspace has no Git repository); owner approved the initial harness; check: 0 errors, 0 warnings
+- 2026-12-04 | replan | telegram-mini-app | The owner requested in-person coffee preferences after the main Mini App was implemented.
+- 2026-12-22 | review | pilot-readiness | Started a requested Opus 5.6 review of the uncommitted MVP. Checked the proposed draw, identity, persistence and UI boundaries against the accepted decisions. Baseline passed 16 tests.
+- 2026-12-22 | interruption | pilot-readiness | Requested permission to publish the complete MVP as a draft PR in the public repository. Local work can continue.
+- 2026-12-22 | review | pilot-readiness | Opus 5.6 flagged pre-cutoff updates lost on restart, permanent membership errors stalling polling, privacy-restricted buttons dropping notices and forced repeat pairs. Pass 1 fixed backlog and membership handling. Node 24 passed 19 tests.

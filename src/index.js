@@ -1,4 +1,4 @@
-import { createBot, pollTelegram, runScheduledWork } from './bot.js';
+import { createBot, drawWhenCaughtUp, pollTelegram, runDelivery } from './bot.js';
 import { readConfig } from './config.js';
 import { CoffeeDatabase } from './database.js';
 import { once } from 'node:events';
@@ -35,7 +35,13 @@ async function start() {
     server.listen(Number(process.env.PORT || 3000), '0.0.0.0');
     await listening;
     const handleUpdate = createBot({ db, telegram, groupId, username: me.username, miniAppUrl });
-    workers.push(pollTelegram({ telegram, handleUpdate, signal }), runScheduledWork({ db, telegram, signal }));
+    workers.push(
+      pollTelegram({
+        telegram, handleUpdate, signal,
+        onCaughtUp: () => drawWhenCaughtUp({ db, telegram, groupId, signal }),
+      }),
+      runDelivery({ db, telegram, signal }),
+    );
     console.log('Random Coffee is serving the Mini App and polling Telegram.');
     await Promise.race(workers);
   } finally {
