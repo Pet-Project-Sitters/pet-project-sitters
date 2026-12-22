@@ -11,6 +11,10 @@ A Telegram Mini App that pairs people in one group for a weekly one-to-one coffe
 
 Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled for that round. Once the cutoff passes, new enrollments and cancellations apply to the following Monday. The bot favors people who have not met recently and rotates who sits out when the headcount is odd. Enrollment is per round. Select **Online**, **In person**, or both. Selecting **In person** requires a city. With both formats selected, a participant can also match online. An in-person-only participant is matched only with someone who opted into an in-person meeting in the same city. A participant can update their preference until the draw.
 
+## Working on each other’s projects
+
+Share repo links privately with your match. In **How it works**, tap **Fork**, **Experiment** or **Give feedback** to see a suggestion. Try a small change, share a diff or screenshot, then switch roles. For private repos, agree on access with the owner first. The bot does not access repositories or grant permissions.
+
 ## Run locally
 
 Requires Node.js 24 and a bot token from [BotFather](https://t.me/BotFather). Add the bot as an administrator in the target group so it can reliably check membership and receive membership changes.

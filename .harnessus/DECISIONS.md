@@ -119,3 +119,11 @@ Decided by: Project owner
 Words (translated from Russian): "We can show this during onboarding, and keep it as help after that."
 
 Decision: Present the explanation during onboarding and keep it accessible as help. Executor choice: remember completion per signed account and keep How it works at the bottom of the form.
+
+## 2026-12-22 — Illustrate the project exchange
+
+Decided by: Project owner
+
+Words (translated from Russian): "How it works with a visualization (diagram). In the same style. A list is not great. And the idea for how to work: fork, experiment, give feedback."
+
+Decision: Illustrate how partners work on one another's projects in the shared onboarding and help view.

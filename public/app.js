@@ -268,7 +268,35 @@ async function changeEnrollment(method, data) {
   }
 }
 
+const steps = [...guide.querySelectorAll('[role="tab"]')];
+
+function selectStep(active) {
+  for (const step of steps) {
+    const selected = step === active;
+    step.setAttribute('aria-selected', String(selected));
+    step.tabIndex = selected ? 0 : -1;
+    document.getElementById(step.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+
+steps.forEach((step, index) => {
+  step.addEventListener('click', () => selectStep(step));
+  step.addEventListener('keydown', event => {
+    const target = {
+      ArrowRight: (index + 1) % steps.length,
+      ArrowLeft: (index + steps.length - 1) % steps.length,
+      Home: 0,
+      End: steps.length - 1,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    selectStep(steps[target]);
+    steps[target].focus();
+  });
+});
+
 function showGuide() {
+  selectStep(steps[0]);
   welcome.hidden = round.hidden = match.hidden = form.hidden = true;
   intro.hidden = guide.hidden = false;
   proceed.querySelector('span').textContent = state ? 'Back' : 'Get started';

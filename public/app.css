@@ -74,7 +74,7 @@ button:disabled { opacity: .6; cursor: wait; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 button:active:not(:disabled), a:active { opacity: .75; }
 svg { width: 1.5rem; height: 1.5rem; flex: none; }
-svg:not(.logo) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+fieldset svg, .search svg, .primary svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 header, .section-title, .match-details { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
 header { min-height: 2.75rem; margin-bottom: .95rem; }
 .logo { width: 2.8125rem; height: 2.375rem; shape-rendering: crispEdges; }
@@ -102,7 +102,7 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
   right: -2%;
   bottom: 10%;
 }
-#round, #intro { width: 52%; }
+.schedule { width: 52%; }
 .eyebrow {
   font-size: .73rem;
   font-weight: 730;
@@ -121,7 +121,9 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
   margin: .22em 0;
 }
 #round p { font-size: .925rem; line-height: 1.4; font-weight: 525; }
-#intro { font-size: clamp(2rem, 10.1vw, 3rem); font-weight: 730; line-height: .99; letter-spacing: -.045em; }
+#intro { padding: .3rem 0 1.45rem; }
+#intro svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+.peer { --fur: #ffba68; --shade: #f58755; --blush: #f87272; --terminal: 0; }
 
 #enrollment, #match, #guide { margin-top: clamp(1.6rem, 7vw, 2rem); }
 #enrollment, #guide { flex: 1; display: flex; flex-direction: column; }
@@ -255,27 +257,84 @@ input[type="checkbox"]:checked::before {
 #city-status, #city-help { text-align: left; margin-top: .5rem; }
 #city-help { display: flex; justify-content: space-between; }
 #city-help a { text-underline-offset: .15em; }
-#guide ol { padding: 0; margin-block: .6rem 0; list-style: none; counter-reset: step; }
-#guide li {
-  counter-increment: step;
+#help-title { font-size: 1.85rem; }
+.lead { margin-top: .5rem; line-height: 1.45; }
+.workflow { position: relative; margin-block: clamp(1.25rem, 3.6vh, 2rem) 1.1rem; }
+.steps {
   display: grid;
-  grid-template-columns: 2.45rem 1fr;
-  row-gap: .3rem;
-  padding-block: 1.15rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
 }
-#guide li + li { border-top: 1px solid var(--line); }
-#guide li::before {
-  content: counter(step, decimal-leading-zero);
+.steps button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .6rem;
+  font-size: clamp(.83rem, 3.8vw, 1rem);
+  line-height: 1.2;
+  letter-spacing: -.028em;
+}
+.steps svg {
+  width: min(16vw, 4.5rem);
+  height: auto;
+  shape-rendering: crispEdges;
+}
+.steps button[aria-selected="true"] { color: var(--accent); }
+.steps button[aria-selected="true"] span { box-shadow: 0 .16rem var(--accent); }
+.steps button:focus-visible { outline: none; }
+.steps button:focus-visible svg { outline: 2px solid var(--accent); outline-offset: .15rem; }
+.steps button + button::before {
+  content: "";
+  position: absolute;
+  top: min(8vw, 2.25rem);
+  left: 0;
+  transform: translate(-50%, -50%);
+  width: 25%;
+  height: .8rem;
+  background: var(--ink);
+  clip-path: polygon(0 42%, 75% 42%, 75% 25%, 62% 25%, 62% 0, 75% 0, 75% 20%, 88% 20%, 88% 40%, 100% 40%, 100% 60%, 88% 60%, 88% 80%, 75% 80%, 75% 100%, 62% 100%, 62% 75%, 75% 75%, 75% 58%, 0 58%);
+}
+.workflow figcaption {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 1.35rem calc(100% / 6) 0;
+  font-size: .8rem;
+  color: var(--muted);
+  font-weight: 550;
+}
+.workflow figcaption::before, .workflow figcaption::after {
+  content: "";
+  flex: 1;
+  height: 1rem;
+  margin-top: -1rem;
+  border-bottom: 1.5px dashed currentColor;
+}
+.workflow figcaption::before { border-left: 1.5px dashed currentColor; }
+.workflow figcaption::after { border-right: 1.5px dashed currentColor; }
+.workflow::after {
+  content: "";
+  position: absolute;
+  bottom: 1.15rem;
+  left: calc(100% / 6);
+  width: .42rem;
+  height: .42rem;
+  border-top: 2px solid var(--muted);
+  border-left: 2px solid var(--muted);
+  transform: translateX(-45%) rotate(45deg);
+}
+.tips { min-height: 4.5em; font-size: .97rem; line-height: 1.5; text-align: center; text-wrap: balance; }
+.rules {
+  margin-top: 1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
   font-size: .88rem;
-  font-weight: 680;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-  align-self: center;
+  line-height: 1.5;
 }
-#guide h3 { font-weight: 660; font-size: 1.075rem; letter-spacing: -.025em; }
-#guide p { grid-column: 2; font-size: .95rem; line-height: 1.45; }
-#guide li p { color: var(--muted); }
-
+@media (max-width: 22rem) {
+  .steps button { font-size: .8rem; }
+}
 @media (max-height: 680px) {
   header { margin-bottom: .55rem; }
   .poster { padding-block: .5rem 1.25rem; min-height: 9.35rem; }
@@ -285,7 +344,9 @@ input[type="checkbox"]:checked::before {
   .actions { padding-top: .45rem; }
   :is(#enroll, #continue) { min-height: 3.75rem; padding-block: .85rem calc(.85rem + env(safe-area-inset-bottom)); }
   .support { margin-bottom: .2rem; }
-  #guide li { padding-block: .75rem; }
+  #intro { padding-block: 0 .75rem; }
+  .rules { margin-block: .5rem; padding-top: .75rem; }
+  .workflow { margin-block: 1rem; }
 }
 @media (max-width: 350px) {
   header { gap: .45rem; }

@@ -72,6 +72,11 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /telegram-web-app\.js/);
   assert.match(html, /<title>Pet Project Sitters<\/title>/);
   assert.match(html, /<h1>Pet Project Sitters<\/h1>/);
+  const steps = [...html.matchAll(/role="tab" id="([^"]+)" aria-controls="([^"]+)"/g)];
+  assert.equal(steps.length, 3);
+  for (const [, step, tip] of steps) {
+    assert.ok(html.includes(`id="${tip}" role="tabpanel" aria-labelledby="${step}"`));
+  }
   assert.equal((await request('/app.js', 'GET')).status, 200);
   const policy = shell.headers.get('content-security-policy');
   assert.match(policy, /font-src 'self'/);
