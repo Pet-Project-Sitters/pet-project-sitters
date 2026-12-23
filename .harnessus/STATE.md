@@ -1,6 +1,6 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `9486fd2`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. Release authorization covered the previous build only.
+- **Revision** — `codex/pilot-readiness`, implementation through `ad8005a`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. Release authorization covered the previous build only.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `5484330`. One replica, same public domain and /data volume. The illustrated introduction is live.
@@ -119,3 +119,9 @@
 - 2026-12-23 on `codex/pilot-readiness` at `9486fd2`. [City search](work/compact-city.md) uses one field and prioritizes exact displayed names. [How it works](work/project-intro.md) credits GeoNames and shows the exchange without the disclaimer or cofounder pitch. The forward action appears only during onboarding. Returning visitors use Telegram BackButton or a header fallback.
 - All 57 offline tests passed in a clean Node 24 export. Signed local simulations verified the two help paths, Escape, keyboard and touch selection, city retention, focus restoration and pilot flows. Native Telegram navigation remains unverified.
 - Next step is to review draft PR #1. No merge or deployment. Railway remains at `5484330`. Public profile and pinned copy are separate from the drafts in this branch and remain unchanged.
+
+## The Stray discovery
+
+- 2026-12-23 on `codex/pilot-readiness` at `ad8005a`. [The Stray](work/stray-visibility.md) appears in the participant UI only with an eligible unmatched result. The sample invitation focuses on testing signup and pairing. Owner controls and server rules are unchanged.
+- All 58 tests passed in a clean Node 24 export. Local weekly and three-person pilot simulations verified discovery, returning to a turn, handoff and clearing expired invitations. No native Telegram test, real messages or deployment.
+- Next step is to review draft PR #1 before an authorized rollout. Railway remains at `5484330`.
