@@ -1,12 +1,12 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `8480996`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized deployment of draft revision `7623000` without a merge.
+- **Revision** — `codex/pilot-readiness`, implementation through `e6cda00`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized deployment of draft revision `7623000` without a merge.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
-- **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `7623000`. One replica, same public domain and /data volume. The first-chat changes are in the draft only.
+- **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `7623000`. One replica, same public domain and /data volume. The illustrated introduction is in the draft only.
 - **Earlier verification** — 25 tests passed on Node 24 in a clean Git export and the [GitHub Linux job](https://github.com/Pet-Project-Sitters/pet-project-sitters/actions/runs/51049852320). The harness check and Git diff check passed. All new Telegram interactions were simulated.
 - **Limits** — no live draw or real notification was sent. A crash between Telegram accepting a message and local acknowledgement can repeat that notice. The poller depends on Telegram retaining the updates. Startup readiness does not continuously monitor Telegram.
-- **Next step** — review the first-chat changes in the draft PR. The owner can test the existing pilot through Admin. No automatic deployment or merge.
+- **Next step** — review the illustrated match notice in the draft PR. The owner can test the existing pilot through Admin. No automatic deployment or merge.
 - **Open proposal** — optional GitHub handles, a project card and sequential project handoffs. Private repository invitations would remain with the owner. This workflow has not been implemented.
 
 ## Mini App design
@@ -83,3 +83,9 @@
 - 2026-12-23 on `codex/pilot-readiness` at implementation revision `8480996`. The [static first-chat comic](work/first-chat.md) is optional and available with a weekly or test partner. The short introduction still opens once and remains available through help. No messaging, role, enrollment, scheduling or data changes.
 - Two product reviews and one static implementation review with Opus 5.5. All 54 tests passed in a clean Node 24 export. Signed local Chrome simulations verified private contacts, draft targets, test isolation, narrow screens, both themes, keyboard and simulated Telegram back navigation.
 - Next step is to review the draft PR checks. The new guide has not been deployed. Real Telegram webviews and first conversations remain unverified.
+
+## Illustrated match notice
+
+- 2026-12-23 on `codex/pilot-readiness` at implementation revision `e6cda00`. The [vertical diagram](work/match-format.md) replaces the separate first-chat comic. One bundled GIF introduces weekly partners with their agreed format and contact button. How it works uses the same static scenes. Pilot draws remain in the app.
+- All 57 tests passed on Node 24 in a clean export. Simulated multipart uploads, retries, restarts, contact privacy, two-account matching and an isolated three-account pilot passed. Checked motion, both themes, small screens and back navigation.
+- Next step is to review the draft PR checks. No live messaging or deployment. Telegram rendering, autoplay and contact privacy on real devices remain unverified.
