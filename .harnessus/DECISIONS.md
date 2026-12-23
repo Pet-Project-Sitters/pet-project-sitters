@@ -287,3 +287,11 @@ Decided by: Project owner
 Words (translated from Russian): "We exchange projects, but then it tells you that you don't need one. That's confusing." "It's a side benefit, not something we write up front."
 
 Decision (executor wording): Make the project exchange the focus of the introduction. Let the final illustration suggest future collaboration. Do not promise a cofounder or add a required project field.
+
+## 2026-12-23 — Reveal The Stray after an unmatched draw
+
+Decided by: Project owner
+
+Words (translated from Russian): "I'd remove it from the menu. I'd only introduce it if you actually ended up without a partner." "We need to test the main flow."
+
+Decision (executor wording): Keep signup and paired results focused on meeting a partner. Introduce the optional project with the unmatched result in the relevant round.

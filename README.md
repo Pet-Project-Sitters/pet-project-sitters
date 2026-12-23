@@ -23,7 +23,7 @@ The bot uploads the bundled GIF directly to Telegram. If Telegram rejects the an
 
 ## The Stray
 
-After an unmatched weekly draw, open **The Stray** to take an optional turn on [the shared project](https://github.com/Pet-Project-Sitters/the-stray). Continue any branch or try an unrelated idea. One person holds the turn until they pass it on or the next Monday draw opens. A short note and branch name are optional. Group members can read handoffs. Leave personal information out of notes. The app records the trail without verifying GitHub branches or granting access.
+If you don’t get a partner, **The Stray** appears below your result until the next draw. You can take an optional turn on [the shared project](https://github.com/Pet-Project-Sitters/the-stray). Continue any branch or try an unrelated idea. One person holds the turn until they pass it on or the next Monday draw opens. A short note and branch name are optional. Group members can read handoffs. Leave personal information out of notes. The app records the trail without verifying GitHub branches or granting access.
 
 ## Owner tools
 

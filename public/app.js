@@ -1,4 +1,4 @@
-import { mountStray } from './stray.js';
+import { clearStray, mountStray } from './stray.js';
 import { setupAdmin } from './pilot.js';
 import { enrollmentFor, formatsByMode } from './formats.js';
 
@@ -46,23 +46,16 @@ const testStatus = document.querySelector('#test-status');
 const backWeekly = document.querySelector('#back-weekly');
 const refreshTest = document.querySelector('#refresh-test');
 const stray = document.querySelector('#stray');
-const openStray = document.querySelector('#open-stray');
 let inTest = false;
 let generation = 0;
 
-async function showStray(manual = false) {
+async function showStray() {
   const view = generation;
   try {
     const data = await request('/api/stray' + (inTest ? '?pilot=1' : ''));
-    if (view !== generation || (!manual && !data.eligible)) return;
-    mountStray(stray, request, data);
-    stray.hidden = false;
-    if (manual) stray.scrollIntoView({ block: 'nearest' });
-  } catch (error) {
-    if (manual && view === generation) {
-      stray.hidden = false;
-      stray.textContent = error.message;
-    }
+    if (view === generation) mountStray(stray, request, data);
+  } catch {
+    // The optional invitation must not block the result or next signup.
   }
 }
 
@@ -71,7 +64,7 @@ async function loadCommunity() {
   try {
     const { owner, pilot } = await request('/api/community');
     if (view !== generation) return;
-    community.hidden = false;
+    community.hidden = !owner && !pilot;
     document.querySelector('#open-admin').hidden = !owner;
     openTest.hidden = !pilot;
     openTest.textContent = pilot?.drawn ? 'Test result' : 'Test round';
@@ -93,8 +86,7 @@ function renderTest(pilot) {
   document.querySelector('#match-title').textContent = 'Test result';
   match.hidden = !pilot.drawn;
   form.hidden = pilot.drawn;
-  stray.hidden = true;
-  stray.replaceChildren();
+  clearStray(stray);
   feedback.textContent = '';
   if (pilot.drawn) {
     const result = pilot.match;
@@ -131,8 +123,8 @@ async function testRound(method = 'GET', data) {
 async function returnWeekly() {
   ++generation;
   inTest = false;
-  testBanner.hidden = match.hidden = stray.hidden = form.hidden = true;
-  stray.replaceChildren();
+  testBanner.hidden = match.hidden = form.hidden = true;
+  clearStray(stray);
   document.querySelector('#match-title').textContent = 'Latest match';
   feedback.textContent = '';
   welcome.hidden = false;
@@ -141,10 +133,6 @@ async function returnWeekly() {
 
 backWeekly.onclick = returnWeekly;
 openTest.onclick = refreshTest.onclick = () => testRound();
-openStray.onclick = () => {
-  if (stray.hidden) void showStray(true);
-  else stray.hidden = true;
-};
 setupAdmin(request, loadCommunity);
 
 function syncTheme() {
@@ -314,6 +302,7 @@ function renderForm(editing = false, draft = null) {
 }
 
 function render(data, draft = null) {
+  if (state?.round !== data.round || data.lastMatch?.name !== null) clearStray(stray);
   state = data;
   intro.hidden = welcome.hidden = guide.hidden = true;
   round.hidden = false;

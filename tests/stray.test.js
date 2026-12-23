@@ -8,6 +8,7 @@ import test from 'node:test';
 import { CoffeeDatabase } from '../src/database.js';
 import { createMiniApp } from '../src/mini-app.js';
 import { getStray, StrayError, updateStray } from '../src/stray.js';
+import { mountStray } from '../public/stray.js';
 
 const today = { due: '2026-12-07', open: '2026-12-14', repoUrl: 'https://github.com/example/the-stray' };
 const next = { ...today, due: today.open, open: '2026-12-21' };
@@ -56,6 +57,20 @@ test('the relay is optional and available only for the current sit-out', t => {
   assert.equal(getStray(db, sam, next).status, 'watching');
   assert.equal(db.db.prepare('SELECT count(*) AS n FROM outbox').get().n, 3);
   assert.equal(db.db.prepare('SELECT count(*) AS n FROM results').get().n, 3);
+});
+
+test('refreshing an expired invitation removes the previous turn instead of showing the trail', t => {
+  const db = setup(t);
+  draw(db, today, [sam]);
+  move(db, sam, 'take');
+  const root = {
+    hidden: false,
+    children: ['previous turn'],
+    replaceChildren(...children) { this.children = children; },
+  };
+  mountStray(root, assert.fail, getStray(db, sam, next));
+  assert.equal(root.hidden, true);
+  assert.deepEqual(root.children, []);
 });
 
 test('two connections see one keeper, with release on pass or at the weekly cutoff', t => {

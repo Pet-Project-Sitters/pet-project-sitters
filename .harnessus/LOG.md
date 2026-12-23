@@ -65,3 +65,4 @@ Append a line with `harnessus.py log <kind> --unit <unit> "<note>"`.
 - 2026-12-23 | replan | project-intro | The owner identified a contradiction between the three steps and the aside. Remove the aside and review the draft introduction text while keeping participation voluntary.
 - 2026-12-23 | review | project-intro | The owner pointed out that Back shared the bright onboarding action and its forward arrow. Separate help navigation from first-time signup.
 - 2026-12-23 | review | project-intro | The fallback Back label looked attached to the title at 320 pixels. Separated the controls across the header and checked both themes and navigation paths again.
+- 2026-12-23 | replan | stray-visibility | The owner wants to test pairing without promoting the relay in advance. Remove the menu link and the advance teaser in the sample pilot invitation. Keep the existing unmatched result and owner tools.

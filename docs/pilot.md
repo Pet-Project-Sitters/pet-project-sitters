@@ -10,7 +10,7 @@ Open the Mini App as the owner of the configured Telegram group. Complete the in
 
 Suggested invitation
 
-> Want to try Pet Project Sitters for 15 minutes? We’ll test matching and a slightly ridiculous shared coding project. Join the group, open @PetProjectSittersBot, tap Open Sitters, then Test round. Please use Join test round only. You can leave before we draw. No code or GitHub account required.
+> Want to try Pet Project Sitters for 15 minutes? We’ll test signing up, getting paired and finding each other in Telegram. Join the group, open @PetProjectSittersBot, tap Open Sitters, then Test round. Please use Join test round only. You can leave before we draw. No code or GitHub account required.
 >
 > I’ll see your Telegram profile, chosen formats, city if selected, signup time and test result. Your partner sees your name, public contact if available and any agreed meeting city. The service keeps the test record after the test closes. Tell me privately if you’d prefer to skip.
 
@@ -20,7 +20,7 @@ Suggested invitation
 2. Have A select **In person** with Lisbon, Portugal. B selects both formats and the same city. C selects **Online**. Use a test city everyone agrees on.
 3. Have C leave the test. Refresh **Admin** and verify two test signups. C rejoins, bringing the count back to three. Review the names and city. Confirm the weekly count has stayed the same.
 4. Tap **Draw test pairs now**, then **Confirm draw**. A changed roster invalidates an old confirmation. Refresh and review it again. The server verifies membership and saves one result for the session.
-5. Ask everyone to tap **Refresh result** or reopen the app and tap **Test result**. A and B should see each other with an in-person meeting. Check the contact opens the correct draft, then dismiss it. A private profile may need a lookup in the group. C should see **The Stray · Test**. No bot notification goes out for this draw.
+5. Ask everyone to tap **Refresh result** or reopen the app and tap **Test result**. A and B should see each other with an in-person meeting. Check the contact opens the correct draft, then dismiss it. A private profile may need a lookup in the group. Only C should see **The Stray · Test**, directly below the unmatched result. No bot notification goes out for this draw.
 6. C can take a turn, choose **A completely new idea**, enter `moon-radio`, add a one-line group note and pass it on. The test branch stays in the test. It creates no GitHub content.
 7. Refresh the owner panel. Verify the pair, one unmatched person, relay status and unchanged weekly results. Reload twice to confirm nobody gets a different partner. Wait until everyone has checked their outcome, then **Close test** and **End test**. Reopening the app hides the results. Closing the test retains its database records.
 

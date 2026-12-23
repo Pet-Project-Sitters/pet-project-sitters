@@ -83,7 +83,14 @@ function showTurn(root, history, button, send) {
   root.append(form, button('Pass without changes', () => send({ action: 'pass' })));
 }
 
+export function clearStray(root) {
+  root.hidden = true;
+  root.replaceChildren();
+}
+
 export function mountStray(root, request, state) {
+  // A refresh can cross the weekly cutoff while the Mini App is still open.
+  if (!state.eligible) return clearStray(root);
   const { history, pilot, status, due, scope } = state;
   const repo = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[\w-][\w.-]*$/.test(state.repoUrl) ? state.repoUrl : null;
   const path = pilot ? '/api/stray?pilot=1' : '/api/stray';
@@ -105,7 +112,7 @@ export function mountStray(root, request, state) {
       const next = await (data ? request(path, 'POST', { due, scope, ...data }) : request(path));
       if (panel.parentNode !== root) return;
       mountStray(root, request, next);
-      root.querySelector('h2').focus({ preventScroll: true });
+      root.querySelector('h2')?.focus({ preventScroll: true });
     } catch (error) {
       alert.textContent = error.message;
       for (const node of panel.querySelectorAll('button, input, select')) node.disabled = false;
@@ -125,7 +132,6 @@ export function mountStray(root, request, state) {
       : 'Your turn. Try a tiny change or a wild idea. Pass it on by Monday at 10:00 Lisbon time.',
     declined: 'Maybe next time. You can still follow the project here.',
     passed: 'Passed on. The next sitter can pick up any branch.',
-    watching: 'One shared project. Anyone without a match can take a turn, continue a branch or start fresh.',
   };
   panel.append(element('p', copy[status]));
   if (pilot) panel.append(element('small', 'Practice only. No need to publish anything on GitHub.'));
@@ -144,4 +150,5 @@ export function mountStray(root, request, state) {
   }
   panel.append(alert);
   root.replaceChildren(panel);
+  root.hidden = false;
 }
