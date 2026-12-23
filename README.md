@@ -17,7 +17,7 @@ Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled
 
 Either person can say hello. **Say hello** opens an editable [Telegram draft](https://core.telegram.org/api/links#public-username-links). You decide what to send. The draft includes no name, city or project information. Without a public username, try the profile button or look for the participant in the group.
 
-What happens next is up to you. You might grab coffee, talk through a demo or try a change in a fork. The **How it works** guide offers ideas for getting started. There is no deadline. The bot does not access repositories or grant permissions.
+What happens next is up to you. You might grab coffee, talk through a demo or try a change in a fork. With a partner, tap **Ideas for your first chat** to see a short illustrated conversation starter. The same optional guide is available with a test match. It shows how to swap demos, try a change in a fork or a sketch and meet again if you both want to. It never sends a message or tracks your progress. There is no deadline. The bot does not access repositories or grant permissions.
 
 ## The Stray
 

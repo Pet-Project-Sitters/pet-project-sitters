@@ -215,3 +215,11 @@ Decided by: Project owner
 Words (translated from Russian): "You can put the icon there too."
 
 Decision (executor wording): Use the existing two-cat avatar on the GitHub organization profile.
+
+## 2026-12-23 — Illustrate a possible first meeting
+
+Decided by: Project owner
+
+Words (translated from Russian): "Think the idea through again, evaluate it with Opus, and if everything is OK, take it on." "It can be an infographic instead of an animation." "What do you think about guiding someone when they already have a partner?"
+
+Decision (executor wording): Use the existing pixel cats in a static infographic. Offer the detailed story with a match. Keep the introduction, help and ability to reach a partner directly. Meeting ideas are voluntary.

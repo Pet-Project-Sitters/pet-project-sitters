@@ -73,14 +73,20 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /<title>Pet Project Sitters<\/title>/);
   assert.match(html, /<h1>Pet Project Sitters<\/h1>/);
   assert.match(html, /No project needed/);
-  assert.match(html, /Feel like building together/);
+  assert.match(html, /Mondays at 10:00 Lisbon time/);
   assert.match(html, /id="contact">Say hello/);
   assert.doesNotMatch(html, /midweek|switch roles|writes first|for a week|match-instruction/i);
-  const steps = [...html.matchAll(/role="tab" id="([^"]+)" aria-controls="([^"]+)"/g)];
-  assert.equal(steps.length, 3);
-  for (const [, step, tip] of steps) {
-    assert.ok(html.includes(`data-scene="${step}"`));
-    assert.ok(html.includes(`id="${tip}" role="tabpanel" aria-labelledby="${step}"`));
+  assert.doesNotMatch(html, /role="tab"|role="tabpanel"/);
+  assert.match(html, /id="chat-ideas"[^>]+aria-controls="story" hidden/);
+  const story = html.match(/<dialog id="story"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+  assert.match(story, /coffee or a call is plenty/);
+  assert.match(story, /If you both want to/);
+  assert.match(story, /id="story-contact" hidden/);
+  assert.match(story, /id="story-lookup" hidden/);
+  const art = await (await request('/sitter.svg', 'GET')).text();
+  for (const scene of ['coffee', 'exchange', 'reunion']) {
+    assert.ok(story.includes('href="/sitter.svg#' + scene + '"'));
+    assert.ok(art.includes('id="' + scene + '"'));
   }
   assert.equal((await request('/app.js', 'GET')).status, 200);
   const policy = shell.headers.get('content-security-policy');
@@ -181,7 +187,8 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(otherWithoutLink.note, /What’s caught your interest/);
   const draft = new URL(latest.url);
   assert.equal(draft.origin + draft.pathname, 'https://t.me/coffee_77');
-  assert.match(draft.searchParams.get('text'), /What’s caught your interest/);
+  const question = story.match(/<p class="opener">“([^”]+)”<\/p>/)[1];
+  assert.ok(draft.searchParams.get('text').endsWith(question));
   assert.doesNotMatch(draft.searchParams.get('text'), /Lisbon|June|coffee_77/);
   assert.match(latest.note, /^In person · Lisbon, Portugal$/);
   db.saveMember({ id: 77, first_name: 'June' });
