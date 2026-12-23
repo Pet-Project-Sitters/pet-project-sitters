@@ -1,4 +1,5 @@
 {
-  "short_description": "Meet other developers over coffee or a side project. Maybe you fix a bug. Maybe you meet your cofounder.",
-  "description": "It starts with hello.\n\nSign up for Monday’s draw to meet another developer from the group. Talk about what you’re building, try a demo or just grab coffee. Where it goes is up to you.\n\nTap Start to see the next draw."
+  "short_description": "Meet another developer over coffee or a call. Swap side projects. You might meet your cofounder.",
+  "description": "Meet another developer from the Pet Project Sitters group.\n\nSchedule a coffee or a call. Swap projects and experiment. Set a date to wrap up in a week. No project needed. A chat is enough.\n\nWe draw pairs on Mondays at 10:00 Lisbon time. Tap Start to open the Mini App and sign up.",
+  "group_description": "Meet a fellow developer over coffee or a call. Swap side projects, try an idea and compare notes a week later. Just a chat is fine too.\n\nSign up with @PetProjectSittersBot. We draw pairs on Mondays at 10:00 Lisbon time."
 }

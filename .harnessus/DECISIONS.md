@@ -263,3 +263,11 @@ Decided by: Project owner
 Words (translated from Russian): "Go ahead. And a final review of whether it’s ready to share with friends."
 
 Decision (executor wording): Remove decorative stars and the arrows between scenes. Use slightly smaller cats and more space while preserving the stars in their eyes, the project swap and subtle animation. Review the pilot before sharing.
+
+## 2026-12-23 — Release the illustrated guide and prepare Telegram
+
+Decided by: Project owner
+
+Words (translated from Russian): "Go ahead and style the bot, update the group description, deploy the latest version and check that the bot responds. Do the group too."
+
+Decision (executor wording): Use the existing bot, private group and personal Railway service. Apply the two-cat identity and English descriptions, deploy the reviewed draft and check the response privately.
