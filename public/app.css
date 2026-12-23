@@ -291,7 +291,8 @@ input[type="checkbox"]:checked::before {
 }
 #help-title { font-size: clamp(1.7rem, 8.25vw, 2.25rem); letter-spacing: -.045em; }
 .lead { margin-top: .6rem; line-height: 1.45; text-wrap: pretty; }
-.credits { color: var(--muted); font-size: .78rem; }
+.visibility, .credits { color: var(--muted); font-size: .78rem; }
+.visibility { margin: 0 var(--gutter) .35rem; }
 .credits a { text-underline-offset: .15em; white-space: nowrap; }
 @media (max-height: 680px) {
   header { margin-bottom: .55rem; }

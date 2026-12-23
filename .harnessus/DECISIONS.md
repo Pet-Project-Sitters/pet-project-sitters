@@ -303,3 +303,11 @@ Decided by: Project owner
 Words (translated from Russian): "I think How it works should be at the top. How we pair people, and then the flow below."
 
 Decision (executor wording): Start the Mini App guide with the title and when and how matching works. Follow with the existing three illustrated steps.
+
+## 2026-12-23 — Final review and guide release
+
+Decided by: Project owner
+
+Words (translated from Russian): "Do one final review of everything Opus 5.6 hasn't reviewed yet, then upload and publish."
+
+Decision (executor wording): Review changes since the last documented Opus 5.6 pass, verify the release candidate and publish to the existing personal service. Keep the draft PR open.

@@ -138,12 +138,9 @@ export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
   const note = meetingNote(result);
   if (!result.partner_id) {
     const text = title + '\n' + (note ?? 'No match this round.');
-    if (enrolled) return { text: miniAppUrl ? text + ' You can try The Stray, our shared project, in the app.' : text };
-    if (!miniAppUrl) return { text: text + ' Use /join to sign up online for the next round.' };
-    return {
-      text: text + ' Take a turn on The Stray, our shared project, or choose formats to try again next round.',
-      reply_markup: { inline_keyboard: [[{ text: 'The Stray & next round', web_app: { url: miniAppUrl } }]] },
-    };
+    if (!miniAppUrl) return { text: enrolled ? text : text + ' Use /join to sign up online for the next round.' };
+    // Queue the dated result separately from the time-limited invitation.
+    return { text, stray: { round: result.round, enrolled, miniAppUrl } };
   }
   const profile = publicProfile(result);
   const contact = profile

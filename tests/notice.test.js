@@ -53,14 +53,15 @@ test('the paired introduction is one multipart GIF with a short caption and one 
 test('rejected media falls back to one complete introduction and old notices stay text', async t => {
   const calls = [];
   const context = setup(t, {
-    async call(method, payload) {
-      calls.push({ method, payload });
+    async call(method, payload, { timeout }) {
+      calls.push({ method, payload, timeout });
       if (method === 'sendAnimation') throw new TelegramError(method, 413);
     },
   });
   context.db.enqueue(22, { text: 'Already queued' }, 0);
   await deliverPending(context);
   assert.deepEqual(calls.map(c => c.method), ['sendAnimation', 'sendMessage', 'sendMessage']);
+  assert.deepEqual(calls.map(c => c.timeout), [30000, undefined, undefined]);
   const { payload } = calls[1];
   assert.doesNotMatch(payload.text, /No project needed|cofounder/i);
   assert.ok(payload.text.includes([

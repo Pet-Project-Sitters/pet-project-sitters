@@ -24,10 +24,16 @@ function cat(changes) {
   return frame;
 }
 
+export function branchUrl(repoUrl, branch) {
+  if (branch === 'main') return repoUrl + '/tree/main';
+  // Fork branches need not exist in the upstream repository.
+  return repoUrl + '/pulls?q=' + encodeURIComponent('is:pr head:' + branch);
+}
+
 function link(text, repoUrl, branch) {
   if (!repoUrl) return element('strong', text);
   const anchor = element('a', text + ' ↗');
-  anchor.href = branch ? repoUrl + '/tree/' + encodeURIComponent(branch) : repoUrl;
+  anchor.href = branch ? branchUrl(repoUrl, branch) : repoUrl;
   anchor.target = '_blank';
   anchor.rel = 'noopener noreferrer';
   return anchor;
@@ -138,7 +144,7 @@ export function mountStray(root, request, state) {
   else if (repo) panel.append(link('404 as a Service', repo));
   else panel.append(element('small', 'The repository is coming soon. You can share an idea here.'));
   if (status === 'holding' && repo && !pilot) {
-    panel.append(element('small', 'Fork on GitHub and submit your changes there. This form only records the handoff.'));
+    panel.append(element('small', 'To share code, open a pull request from your fork on GitHub. Enter the branch name here so the next person can find it.'));
   }
   showTrail(panel, history, pilot ? null : repo);
   if (status === 'holding') showTurn(panel, history, button, send);

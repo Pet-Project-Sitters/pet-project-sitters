@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { createBot, deliverPending, drawWhenCaughtUp, pollTelegram, runDelivery } from '../src/bot.js';
-import { pairMembers, weeks } from '../src/coffee.js';
+import { matchMessage, pairMembers, weeks } from '../src/coffee.js';
 import { readConfig } from '../src/config.js';
 import { CoffeeDatabase } from '../src/database.js';
 import { TelegramError } from '../src/telegram.js';
@@ -725,6 +725,40 @@ test('private blocks respect newer confirmations and win same-second ties', asyn
     });
     assert.equal(f.db.status('11', DATE).enrolled, offset < 0);
   }
+});
+
+test('only current unmatched results offer The Stray, including status and delayed retries', async t => {
+  const f = fixture(t);
+  const miniAppUrl = 'https://example.com/';
+  const next = Date.parse('2026-12-14T10:00:00Z');
+  f.db.saveMember(user(11));
+  f.db.enroll('11', DATE);
+  f.db.drawDueRounds(DATE, DUE, { miniAppUrl });
+  f.setTime(next - 1000);
+  await f.deliver();
+  assert.match(f.sent[0].text, /The Stray/);
+  assert.match(f.sent[0].reply_markup.inline_keyboard[0][0].text, /The Stray/);
+  assert.equal(f.sent[0].stray, undefined);
+  const status = async id => {
+    const handle = createBot({ db: f.db, telegram: f.telegram, groupId: GROUP, username: 'CoffeeBot', miniAppUrl, now: f.now });
+    await handle(message(id, user(11), '/status'));
+    await f.deliver();
+  };
+  await status(1);
+  assert.match(f.sent.at(-1).text, /The Stray/);
+  f.db.enqueue(11, matchMessage(f.db.status('11', DATE).latest, { miniAppUrl }), next - 1000);
+  f.failNext(new TelegramError('sendMessage', 429, 1));
+  await f.deliver();
+  f.reopen();
+  f.setTime(next);
+  await f.deliver();
+  assert.equal(f.sent.length, 4);
+  const delayed = f.sent.at(-1);
+  assert.match(delayed.text, /No match this round/);
+  assert.doesNotMatch(JSON.stringify(delayed), /stray/i);
+  await status(2);
+  assert.match(f.sent.at(-1).text, /7 December 2026/);
+  assert.doesNotMatch(JSON.stringify(f.sent.at(-1)), /stray/i);
 });
 
 test('a late sit-out notice accounts for an existing next-round signup', async t => {

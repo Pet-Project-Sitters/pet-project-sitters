@@ -83,6 +83,7 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(form, /id="city" role="combobox"[^>]+aria-label="Search for a city"[^>]+placeholder="Search for a city"/);
   assert.doesNotMatch(form, /city-help|City or town|Pick a suggestion|GeoNames/i);
   const guide = html.split('<section id="guide"')[1].split('</section>')[0];
+  assert.match(guide, /The group owner can see your signup and match\./);
   assert.ok(guide.includes('href="https://www.geonames.org/export/"'));
   assert.ok(guide.includes('href="https://creativecommons.org/licenses/by/4.0/"'));
   assert.doesNotMatch(html, /midweek|switch roles|writes first|mandatory|deadline|match-instruction/i);

@@ -8,7 +8,7 @@ import test from 'node:test';
 import { CoffeeDatabase } from '../src/database.js';
 import { createMiniApp } from '../src/mini-app.js';
 import { getStray, StrayError, updateStray } from '../src/stray.js';
-import { mountStray } from '../public/stray.js';
+import { branchUrl, mountStray } from '../public/stray.js';
 
 const today = { due: '2026-12-07', open: '2026-12-14', repoUrl: 'https://github.com/example/the-stray' };
 const next = { ...today, due: today.open, open: '2026-12-21' };
@@ -57,6 +57,13 @@ test('the relay is optional and available only for the current sit-out', t => {
   assert.equal(getStray(db, sam, next).status, 'watching');
   assert.equal(db.db.prepare('SELECT count(*) AS n FROM outbox').get().n, 3);
   assert.equal(db.db.prepare('SELECT count(*) AS n FROM results').get().n, 3);
+});
+
+test('handoffs find pull requests from forks without assuming an upstream branch exists', () => {
+  assert.equal(branchUrl(today.repoUrl, 'main'), today.repoUrl + '/tree/main');
+  const search = new URL(branchUrl(today.repoUrl, 'moon-radio'));
+  assert.equal(search.pathname, '/example/the-stray/pulls');
+  assert.equal(search.searchParams.get('q'), 'is:pr head:moon-radio');
 });
 
 test('refreshing an expired invitation removes the previous turn instead of showing the trail', t => {

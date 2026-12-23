@@ -331,12 +331,21 @@ function renderMatch(latest) {
 async function request(path, method = 'GET', data, signal) {
   const headers = { authorization: 'tma ' + miniApp.initData };
   if (data) headers['content-type'] = 'application/json';
-  const response = await fetch(path, { method, headers, body: JSON.stringify(data), signal });
-  const result = await response.json();
-  if (response.status === 409 && result.account) {
-    throw Object.assign(new Error(result.error), { currentRound: result.account });
+  const unavailable = 'Pet Project Sitters is temporarily unavailable. Try again.';
+  let response, result;
+  try {
+    response = await fetch(path, { method, headers, body: JSON.stringify(data), signal });
+    result = await response.json();
+  } catch {
+    signal?.throwIfAborted();
+    throw new Error(unavailable);
   }
-  if (!response.ok) throw new Error(result.error);
+  if (!response.ok) {
+    const message = typeof result?.error === 'string' && result.error.trim() ? result.error : unavailable;
+    const error = new Error(message);
+    if (response.status === 409 && result?.account) error.currentRound = result.account;
+    throw error;
+  }
   return result;
 }
 

@@ -189,7 +189,16 @@ export async function pollTelegram({ telegram, handleUpdate, onCaughtUp, signal,
 // caption and a self-contained text version for older clients and retries.
 const exchange = new Blob([readFileSync(new URL('./data/exchange.gif', import.meta.url))], { type: 'image/gif' });
 
-async function sendNotice(telegram, { caption, ...payload }, signal) {
+async function sendNotice(telegram, { caption, stray, ...payload }, signal, time) {
+  // A retry or a /status reply can refer to an earlier draw.
+  if (stray && stray.round === weeks(new Date(time)).due) {
+    if (stray.enrolled) {
+      payload.text += ' You can try The Stray, our shared project, in the app.';
+    } else {
+      payload.text += ' Take a turn on The Stray, our shared project, or choose formats to try again next round.';
+      payload.reply_markup = { inline_keyboard: [[{ text: 'The Stray & next round', web_app: { url: stray.miniAppUrl } }]] };
+    }
+  }
   if (caption && caption.length <= 1024) {
     const form = new FormData();
     form.set('chat_id', String(payload.chat_id));
@@ -198,7 +207,7 @@ async function sendNotice(telegram, { caption, ...payload }, signal) {
     form.set('caption_entities', JSON.stringify(payload.entities));
     form.set('reply_markup', JSON.stringify(payload.reply_markup));
     try {
-      await telegram.call('sendAnimation', form, { signal });
+      await telegram.call('sendAnimation', form, { signal, timeout: 30000 });
       return;
     } catch (error) {
       // Only a definitive rejection can safely fall through to a text introduction.
@@ -227,7 +236,7 @@ export async function deliverPending({ db, telegram, now = Date.now, signal, log
     if (!item) return 0;
 
     try {
-      await sendNotice(telegram, item.payload, signal);
+      await sendNotice(telegram, item.payload, signal, now());
     } catch (error) {
       if (signal?.aborted || error.code === 401) throw error;
       if ([400, 403, 404].includes(error.code)) {
