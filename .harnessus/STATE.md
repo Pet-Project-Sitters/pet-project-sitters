@@ -1,12 +1,12 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `6fd9632`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized deployment of draft revision `7623000` without a merge.
+- **Revision** — `codex/pilot-readiness`, implementation through `aea5da0`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized deployment of draft revision `7623000` without a merge.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `7623000`. One replica, same public domain and /data volume. The illustrated introduction is in the draft only.
 - **Earlier verification** — 25 tests passed on Node 24 in a clean Git export and the [GitHub Linux job](https://github.com/Pet-Project-Sitters/pet-project-sitters/actions/runs/51049852320). The harness check and Git diff check passed. All new Telegram interactions were simulated.
 - **Limits** — no live draw or real notification was sent. A crash between Telegram accepting a message and local acknowledgement can repeat that notice. The poller depends on Telegram retaining the updates. Startup readiness does not continuously monitor Telegram.
-- **Next step** — review the illustrated match notice in the draft PR. The owner can test the existing pilot through Admin. No automatic deployment or merge.
+- **Next step** — start with a small opt-in group pilot. Refresh the Telegram profile and group description before wider sharing. No automatic deployment or merge.
 - **Open proposal** — optional GitHub handles, a project card and sequential project handoffs. Private repository invitations would remain with the owner. This workflow has not been implemented.
 
 ## Mini App design
@@ -101,3 +101,9 @@
 - 2026-12-23 on `codex/pilot-readiness` at implementation revision `6fd9632`. The [short guide](work/short-guide.md) uses three sentences with no scene headings in the Telegram GIF, static Mini App and text fallback.
 - All 57 tests passed on Node 24 in a clean export. Checked the GIF at chat width, both Mini App themes, six viewport widths, back navigation and draft preservation. No live Telegram playback, deployment or merge.
 - Next step is to review the updated draft PR checks. Real client playback remains unverified.
+
+## Friends review
+
+- 2026-12-23 on `codex/pilot-readiness` at implementation revision `aea5da0`. The [review](work/friends-review.md) covers the simplified Mini App and GIF, the deployed build and invitation prerequisites.
+- All 57 Node tests passed in a clean export. Simulated pilot draws and recovery after polling errors passed on both versions. Live readiness and asset parity passed for 7623000. The draft is undeployed.
+- Next step is a small group pilot. Check real bot responsiveness and native contact behavior before wider sharing. The updated GIF requires a separate authorized release and a weekly introduction. No real messages or live draws.
