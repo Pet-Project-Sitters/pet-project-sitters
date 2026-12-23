@@ -23,20 +23,6 @@
         <h1>Pet Project Sitters</h1>
       </header>
 
-      <div id="intro" hidden>
-        <div>
-          <p>Schedule a coffee or a call.</p>
-          <svg viewBox="0 0 160 60" aria-hidden="true"><use href="/sitter.svg#coffee"/></svg>
-        </div>
-        <div>
-          <p>Swap projects and experiment.</p>
-          <svg viewBox="0 0 180 64" aria-hidden="true"><use href="/sitter.svg#exchange"/></svg>
-        </div>
-        <div>
-          <p>Set a date to wrap&nbsp;up in a week.</p>
-          <svg viewBox="0 0 120 80" aria-hidden="true"><use href="/sitter.svg#reunion"/></svg>
-        </div>
-      </div>
       <div class="poster" id="round" hidden>
         <img src="/sitter.svg" alt="" width="198" height="168">
         <div class="schedule">
@@ -130,8 +116,24 @@
     </section>
     <button id="reload" type="button" class="primary" hidden>Try again</button>
     <section id="guide" aria-labelledby="help-title" hidden>
-      <h2 id="help-title" tabindex="-1">How it works</h2>
-      <p class="lead">Sign up weekly. We draw pairs on Mondays at 10:00 Lisbon time.</p>
+      <div class="guide-heading">
+        <h2 id="help-title" tabindex="-1">How it works</h2>
+        <p class="lead">Sign up each week. On Mondays at 10:00 Lisbon time, we pair people who can meet online or in the same city.</p>
+      </div>
+      <ol id="intro">
+        <li>
+          <p>Schedule a coffee or a call.</p>
+          <svg viewBox="0 0 160 60" aria-hidden="true"><use href="/sitter.svg#coffee"/></svg>
+        </li>
+        <li>
+          <p>Swap projects and experiment.</p>
+          <svg viewBox="0 0 180 64" aria-hidden="true"><use href="/sitter.svg#exchange"/></svg>
+        </li>
+        <li>
+          <p>Set a date to wrap&nbsp;up in a week.</p>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><use href="/sitter.svg#reunion"/></svg>
+        </li>
+      </ol>
       <p class="credits">City data adapted from <a href="https://www.geonames.org/export/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       <div class="actions">
         <p id="guide-error" role="alert"></p>

@@ -126,10 +126,13 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
 #round p { font-size: .925rem; line-height: 1.4; font-weight: 525; }
 #intro {
   display: grid;
-  padding-block: .4rem 1.5rem;
-  gap: clamp(2rem, 5.2vh, 3rem);
+  list-style: none;
+  padding: clamp(1.75rem, 5vh, 3rem) 0;
+  margin-block: auto;
+  gap: clamp(2rem, 7.5vh, 4.5rem);
+  --route: var(--ink);
 }
-#intro > div {
+#intro > li {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -148,11 +151,13 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
   justify-self: center;
   shape-rendering: crispEdges;
 }
-#intro > div:last-child svg { width: 75%; }
-#enrollment, #match, #guide { margin-top: clamp(1.6rem, 7vw, 2rem); }
+#intro > li:last-child svg { width: 75%; }
+#enrollment, #match { margin-top: clamp(1.6rem, 7vw, 2rem); }
 #enrollment, #guide { flex: 1; display: flex; flex-direction: column; }
-#enrollment > :not(.actions), #guide > :not(.actions), #match, #welcome, #feedback, #guide-error { margin-inline: var(--gutter); }
-.actions { margin-top: auto; padding-top: 1.25rem; }
+#enrollment > :not(.actions), #intro, .credits, #match, #welcome, #feedback, #guide-error { margin-inline: var(--gutter); }
+.actions { padding-top: 1.25rem; }
+#enrollment .actions { margin-top: auto; }
+#guide .actions:has(#continue[hidden]) { padding-bottom: env(safe-area-inset-bottom); }
 #enrollment.summary #format-title { font-size: 1.85rem; }
 #confirmation { color: var(--muted); margin-top: 1rem; }
 
@@ -279,24 +284,29 @@ input[type="checkbox"]:checked::before {
 #city-status { text-align: left; margin-top: .5rem; }
 /* Announce the count without adding another row below the results. */
 #city-options:not([hidden]) + #city-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.guide-heading {
+  background: var(--sky);
+  color: var(--sky-ink);
+  padding: .5rem var(--gutter) 1.75rem;
+}
 #help-title { font-size: clamp(1.7rem, 8.25vw, 2.25rem); letter-spacing: -.045em; }
 .lead { margin-top: .6rem; line-height: 1.45; text-wrap: pretty; }
-.credits { color: var(--muted); font-size: .78rem; margin-top: 1rem; }
+.credits { color: var(--muted); font-size: .78rem; }
 .credits a { text-underline-offset: .15em; white-space: nowrap; }
 @media (max-height: 680px) {
   header { margin-bottom: .55rem; }
   .poster { padding-block: .5rem 1.25rem; min-height: 9.35rem; }
   .poster img { max-height: 95%; object-fit: contain; bottom: 1%; }
-  #match, #guide { margin-top: 1.25rem; }
+  #match { margin-top: 1.25rem; }
   #enrollment { margin-top: .8rem; }
   fieldset label { padding-block: .76rem; }
   .actions { padding-top: .45rem; }
   :is(#enroll, #continue) { min-height: 3.75rem; padding-block: .85rem calc(.85rem + env(safe-area-inset-bottom)); }
   .support { margin-bottom: .2rem; }
-  #intro { gap: 2rem; padding-block: .1rem .8rem; }
-  #intro > div:last-child svg { max-height: 4.5rem; }
+  .guide-heading { padding-block: .25rem 1rem; }
+  #intro { gap: 1.65rem; padding-block: 1.25rem; }
+  #intro > li:last-child svg { max-height: 4.5rem; }
   .lead { font-size: .88rem; }
-  .credits { margin-top: .55rem; }
 }
 @media (max-width: 350px) {
   header { gap: .45rem; }

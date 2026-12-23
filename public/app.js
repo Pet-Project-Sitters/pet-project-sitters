@@ -26,7 +26,6 @@ const guideBack = document.querySelector('#guide-back');
 const guideError = document.querySelector('#guide-error');
 const help = document.querySelector('#help');
 const proceed = document.querySelector('#continue');
-const intro = document.querySelector('#intro');
 const edit = document.querySelector('#edit');
 const discard = document.querySelector('#discard');
 const date = document.querySelector('#date');
@@ -304,7 +303,7 @@ function renderForm(editing = false, draft = null) {
 function render(data, draft = null) {
   if (state?.round !== data.round || data.lastMatch?.name !== null) clearStray(stray);
   state = data;
-  intro.hidden = welcome.hidden = guide.hidden = true;
+  welcome.hidden = guide.hidden = true;
   round.hidden = false;
   date.dateTime = data.round;
   const day = new Date(data.round);
@@ -400,7 +399,7 @@ function showGuide() {
     nativeBack?.show();
   }
   welcome.hidden = round.hidden = match.hidden = form.hidden = true;
-  intro.hidden = guide.hidden = false;
+  guide.hidden = false;
   window.scrollTo(0, 0);
   const focusTarget = guideBack.hidden ? document.querySelector('#help-title') : guideBack;
   focusTarget.focus({ preventScroll: true });
@@ -409,7 +408,7 @@ function showGuide() {
 function closeHelp() {
   nativeBack?.offClick(closeHelp);
   nativeBack?.hide();
-  guideBack.hidden = guide.hidden = intro.hidden = true;
+  guideBack.hidden = guide.hidden = true;
   round.hidden = form.hidden = false;
   match.hidden = !state.lastMatch;
   help.focus();

@@ -78,7 +78,6 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /<section id="stray" hidden>/);
   assert.match(html, /id="guide-back"[^>]*hidden>.*←.*Back<\/button>/);
   assert.match(html, /id="continue"[^>]*>\s*Get started/);
-  assert.match(html, /Sign up weekly\. We draw pairs on Mondays at 10:00 Lisbon time\./);
   assert.match(html, /id="contact">Say hello/);
   const form = html.split('<form id="enrollment"')[1].split('</form>')[0];
   assert.match(form, /id="city" role="combobox"[^>]+aria-label="Search for a city"[^>]+placeholder="Search for a city"/);
@@ -88,7 +87,10 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.ok(guide.includes('href="https://creativecommons.org/licenses/by/4.0/"'));
   assert.doesNotMatch(html, /midweek|switch roles|writes first|mandatory|deadline|match-instruction/i);
   assert.doesNotMatch(html, /chat-ideas|id="story"|role="tab"|role="tabpanel"/);
-  const intro = html.split('<div id="intro" hidden>')[1].split('<div class="poster"')[0];
+  const [overview, steps] = guide.split('<ol id="intro">');
+  assert.match(overview, /How it works<\/h2>[\s\S]*Sign up each week\./);
+  assert.match(overview, /On Mondays at 10:00 Lisbon time, we pair people who can meet online or in the same city\./);
+  const intro = steps.split('</ol>')[0];
   assert.doesNotMatch(intro, /<h[1-6]\b/);
   const sentences = [...intro.matchAll(/<p>([^<]+)<\/p>/g)].map(match => match[1].replaceAll('&nbsp;', ' '));
   assert.deepEqual(sentences, EXCHANGE.map(lines => lines.join(' ')));

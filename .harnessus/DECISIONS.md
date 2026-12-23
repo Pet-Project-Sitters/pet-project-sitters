@@ -295,3 +295,11 @@ Decided by: Project owner
 Words (translated from Russian): "I'd remove it from the menu. I'd only introduce it if you actually ended up without a partner." "We need to test the main flow."
 
 Decision (executor wording): Keep signup and paired results focused on meeting a partner. Introduce the optional project with the unmatched result in the relevant round.
+
+## 2026-12-23 — Explain pairing before the illustrated steps
+
+Decided by: Project owner
+
+Words (translated from Russian): "I think How it works should be at the top. How we pair people, and then the flow below."
+
+Decision (executor wording): Start the Mini App guide with the title and when and how matching works. Follow with the existing three illustrated steps.
