@@ -22,6 +22,7 @@ const choices = [...format.querySelectorAll('input[name="formats"]')];
 const formatHelp = document.querySelector('#format-help');
 const formatTitle = document.querySelector('#format-title');
 const guide = document.querySelector('#guide');
+const guideBack = document.querySelector('#guide-back');
 const guideError = document.querySelector('#guide-error');
 const help = document.querySelector('#help');
 const proceed = document.querySelector('#continue');
@@ -403,32 +404,34 @@ async function changeEnrollment(method, data) {
 const nativeBack = miniApp?.isVersionAtLeast?.('6.1') ? miniApp.BackButton : null;
 
 function showGuide() {
+  proceed.hidden = Boolean(state);
+  guideBack.hidden = !state || Boolean(nativeBack);
   if (state) {
     nativeBack?.onClick(closeHelp);
     nativeBack?.show();
   }
   welcome.hidden = round.hidden = match.hidden = form.hidden = true;
   intro.hidden = guide.hidden = false;
-  proceed.querySelector('span').textContent = state ? 'Back' : 'Get started';
   window.scrollTo(0, 0);
-  document.querySelector('#help-title').focus({ preventScroll: true });
+  const focusTarget = guideBack.hidden ? document.querySelector('#help-title') : guideBack;
+  focusTarget.focus({ preventScroll: true });
 }
 
 function closeHelp() {
   nativeBack?.offClick(closeHelp);
   nativeBack?.hide();
-  guide.hidden = intro.hidden = true;
+  guideBack.hidden = guide.hidden = intro.hidden = true;
   round.hidden = form.hidden = false;
   match.hidden = !state.lastMatch;
   help.focus();
 }
 
 help.addEventListener('click', showGuide);
+guideBack.addEventListener('click', closeHelp);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !guide.hidden && state) closeHelp();
 });
 proceed.addEventListener('click', async () => {
-  if (state) return closeHelp();
   proceed.disabled = true;
   guideError.textContent = '';
   try {

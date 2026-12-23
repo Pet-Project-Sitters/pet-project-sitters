@@ -151,11 +151,11 @@ export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
     : { text: 'View profile', url: 'tg://user?id=' + result.partner_id };
   const heading = 'You matched with ' + result.name + '!';
   const details = heading + '\n' + note + ' · ' + roundDate(result.round);
-  const footer = 'No project needed. A chat is enough.' + (profile ? '' : '\n\nTry saying “' + opener(result.meeting) + '”');
+  const hint = profile ? '' : '\n\nTry saying “' + opener(result.meeting) + '”';
   const flow = EXCHANGE.map(lines => lines.join(' ')).join('\n');
   return {
-    caption: details + '\n\n' + footer,
-    text: details + '\n\n' + flow + '\n\n' + footer,
+    caption: details + hint,
+    text: details + '\n\n' + flow + hint,
     // Telegram offsets and JS string lengths both use UTF-16 code units.
     entities: [{ type: 'bold', offset: 0, length: heading.length }],
     reply_markup: { inline_keyboard: [[contact]] },

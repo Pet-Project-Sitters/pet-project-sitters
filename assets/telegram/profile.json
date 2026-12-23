@@ -1,5 +1,13 @@
 {
-  "short_description": "Meet another developer over coffee or a call. Swap side projects. You might meet your cofounder.",
-  "description": "Meet another developer from the Pet Project Sitters group.\n\nSchedule a coffee or a call. Swap projects and experiment. Set a date to wrap up in a week. No project needed. A chat is enough.\n\nWe draw pairs on Mondays at 10:00 Lisbon time. Tap Start to open the Mini App and sign up.",
-  "group_description": "Meet a fellow developer over coffee or a call. Swap side projects, try an idea and compare notes a week later. Just a chat is fine too.\n\nSign up with @PetProjectSittersBot. We draw pairs on Mondays at 10:00 Lisbon time."
+  "short_description": "Meet another developer over coffee or a call. Swap side projects.",
+  "description": "Meet another developer from the Pet Project Sitters group.\n\nSchedule a coffee or a call. Swap projects and experiment. Set a date to wrap up in a week.\n\nWe draw pairs on Mondays at 10:00 Lisbon time. Tap Start to open the Mini App and sign up.",
+  "group_description": "Random coffee for developers, with a twist. Swap side projects, experiment with someone else's code and compare notes a week later.\n\nStart here → @PetProjectSittersBot",
+  "group_welcome": {
+    "title": "Welcome to Pet Project Sitters 🐈",
+    "body": "Someone else's unfinished project might be exactly the thing you feel like working on.\n\nEvery Monday, we pair you with another developer. Meet over coffee or a call, swap projects and see what happens.",
+    "button": {
+      "text": "Join the next round ↗",
+      "url": "https://t.me/PetProjectSittersBot?start=coffee"
+    }
+  }
 }

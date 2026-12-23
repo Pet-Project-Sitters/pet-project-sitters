@@ -271,3 +271,19 @@ Decided by: Project owner
 Words (translated from Russian): "Go ahead and style the bot, update the group description, deploy the latest version and check that the bot responds. Do the group too."
 
 Decision (executor wording): Use the existing bot, private group and personal Railway service. Apply the two-cat identity and English descriptions, deploy the reviewed draft and check the response privately.
+
+## 2026-12-23 — Simplify city search
+
+Decided by: Project owner
+
+Words (translated from Russian): "Move GeoNames to How it works and leave the city selection on one line."
+
+Decision (executor wording): Keep one search field with its icon. Show the data credit in the guide, remove the visible field title and persistent instructions, and retain autocomplete and validation.
+
+## 2026-12-23 — Lead with the exchange
+
+Decided by: Project owner
+
+Words (translated from Russian): "We exchange projects, but then it tells you that you don't need one. That's confusing." "It's a side benefit, not something we write up front."
+
+Decision (executor wording): Make the project exchange the focus of the introduction. Let the final illustration suggest future collaboration. Do not promise a cofounder or add a required project field.

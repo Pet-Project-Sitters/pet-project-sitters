@@ -73,7 +73,9 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /telegram-web-app\.js/);
   assert.match(html, /<title>Pet Project Sitters<\/title>/);
   assert.match(html, /<h1>Pet Project Sitters<\/h1>/);
-  assert.match(html, /No project needed/);
+  assert.doesNotMatch(html, /No project needed|cofounder/i);
+  assert.match(html, /id="guide-back"[^>]*hidden>.*←.*Back<\/button>/);
+  assert.match(html, /id="continue"[^>]*>\s*Get started/);
   assert.match(html, /Mondays at 10:00 Lisbon time/);
   assert.match(html, /id="contact">Say hello/);
   const form = html.split('<form id="enrollment"')[1].split('</form>')[0];

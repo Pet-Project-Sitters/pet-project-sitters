@@ -608,10 +608,10 @@ test('group invitation, welcome and match let either developer start the convers
   await f.deliver();
   const [group, welcome] = f.sent;
   assert.equal(group.chat_id, GROUP);
-  assert.match(group.text, /cofounder.*commit/);
+  assert.doesNotMatch(group.text, /cofounder/i);
   assert.match(group.text, /Meet another developer/);
   assert.equal(group.reply_markup.inline_keyboard[0][0].url, 'https://t.me/CoffeeBot?start=coffee');
-  assert.match(welcome.text, /conversation starter/);
+  assert.match(welcome.text, /swap projects/);
   assert.equal(welcome.reply_markup.inline_keyboard[0][0].web_app.url, miniAppUrl);
   for (const id of [11, 22]) {
     f.db.saveMember(user(id));

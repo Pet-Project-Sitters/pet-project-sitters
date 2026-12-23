@@ -39,7 +39,7 @@ test('the paired introduction is one multipart GIF with a short caption and one 
   assert.deepEqual(bytes, readFileSync(new URL('../src/data/exchange.gif', import.meta.url)));
   assert.equal(form.get('chat_id'), '11');
   const heading = 'You matched with Jo 🐈 <3!';
-  assert.equal(form.get('caption').replaceAll('\r\n', '\n'), heading + '\nOnline or in person · Lisbon · 7 December 2026\n\nNo project needed. A chat is enough.');
+  assert.equal(form.get('caption').replaceAll('\r\n', '\n'), heading + '\nOnline or in person · Lisbon · 7 December 2026');
   assert.deepEqual(JSON.parse(form.get('caption_entities')), [{ type: 'bold', offset: 0, length: heading.length }]);
   const actions = JSON.parse(form.get('reply_markup')).inline_keyboard.flat();
   assert.equal(actions.length, 1);
@@ -62,6 +62,7 @@ test('rejected media falls back to one complete introduction and old notices sta
   await deliverPending(context);
   assert.deepEqual(calls.map(c => c.method), ['sendAnimation', 'sendMessage', 'sendMessage']);
   const { payload } = calls[1];
+  assert.doesNotMatch(payload.text, /No project needed|cofounder/i);
   assert.ok(payload.text.includes([
     'Schedule a coffee or a call.',
     'Swap projects and experiment.',

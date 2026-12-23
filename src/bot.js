@@ -10,6 +10,7 @@ const labels = new Map([
 ]);
 const keyboard = { keyboard: [[...labels.keys()]], resize_keyboard: true };
 const commands = new Set(['start', 'join', 'skip', 'status']);
+const introduction = 'Meet another developer over coffee or a call. Show each other what you’re building, then swap projects.';
 
 function readCommand(text, username) {
   const button = labels.get(text);
@@ -62,9 +63,7 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
 
       if (message?.chat.id === groupId && command === 'coffee') {
         db.enqueue(groupId, {
-          text: 'Your next cofounder might be one commit away.\n\n' +
-            'Meet another developer in this group over a side project or a coffee. ' +
-            'We draw pairs on ' + DRAW_TIME + '.',
+          text: introduction + '\n\nWe draw pairs on ' + DRAW_TIME + '.',
           reply_markup: { inline_keyboard: [[{
             text: 'Open Pet Project Sitters',
             url: 'https://t.me/' + username + '?start=coffee',
@@ -112,7 +111,7 @@ export function createBot({ db, telegram, groupId, username, miniAppUrl, now = D
       } else {
         const status = db.status(userId, open);
         text = 'Pet Project Sitters\n' +
-          (command === 'start' ? 'Meet another developer, online or over coffee. A side project makes a great conversation starter.\n\n' : '') +
+          (command === 'start' ? introduction + '\n\n' : '') +
           'The next draw is ' + date + '. Draws run on ' + DRAW_TIME + '.\n' +
           (status.enrolled ? 'You are on the list.' :
             miniAppUrl ? 'Open the app to choose how to meet and join.' : 'Tap “Join next round” to sign up.');

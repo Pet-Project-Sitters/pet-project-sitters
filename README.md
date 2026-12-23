@@ -1,6 +1,6 @@
 # Pet Project Sitters
 
-A Telegram Mini App that introduces developers through their side projects. Each Monday brings a chance to meet someone, share an idea or find a cofounder. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
+A Telegram Mini App that introduces developers through their side projects. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
 
 ## Use the bot
 
@@ -17,7 +17,7 @@ Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled
 
 Either person can say hello. **Say hello** opens an editable [Telegram draft](https://core.telegram.org/api/links#public-username-links). You decide what to send. The draft asks when your partner is free for the agreed format. It includes no name, city or project information. Without a public username, try the profile button or look for the participant in the group.
 
-Each paired participant receives one introduction with a three-step GIF, their partner's name, the meeting format and a contact button. The same diagram appears in **How it works**. Schedule a coffee or a call. Swap projects and experiment. Set a date to wrap up in a week. A chat alone is fine too. You manage the dates yourselves. The bot never schedules meetings, tracks progress or grants repository access.
+Each paired participant receives one introduction with a three-step GIF, their partner's name, the meeting format and a contact button. The same diagram appears in **How it works**. Schedule a coffee or a call. Swap projects and experiment. Set a date to wrap up in a week. You manage the dates yourselves. The bot never schedules meetings, tracks progress or grants repository access.
 
 The bot uploads the bundled GIF directly to Telegram. If Telegram rejects the animation as invalid, the bot tries a text introduction with the same contact. Temporary failures stay in the delivery queue. Test draws stay inside the app.
 
@@ -79,7 +79,7 @@ The local gazetteer uses the worldwide populated-place and administrative-region
 
 ## Telegram profile
 
-The [avatar](assets/telegram/avatar.jpg) uses the same two cats as the Mini App. The [profile copy](assets/telegram/profile.json) includes the short text for shared links and the introduction shown before Start. The server configures the menu button at startup. It does not update the avatar or descriptions.
+The [group avatar](assets/telegram/avatar.jpg) uses the same two cats as the Mini App. The [draft Telegram copy](assets/telegram/profile.json) includes the bot and group descriptions and the pinned welcome. The server configures the menu button at startup. Profile copy, avatars and existing messages are updated separately.
 
 ## Mini App assets
 

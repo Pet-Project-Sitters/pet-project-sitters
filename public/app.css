@@ -77,6 +77,9 @@ svg { width: 1.5rem; height: 1.5rem; flex: none; }
 fieldset svg, .search svg, .primary svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 header, .section-title, .match-details { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
 header { min-height: 2.75rem; margin-bottom: .95rem; }
+#guide-back { font-size: .95rem; flex: none; margin-right: auto; }
+#guide-back:focus-visible { outline-color: currentColor; }
+#guide-back:not([hidden]) ~ h1 { margin-right: 0; }
 .logo { width: 2.8125rem; height: 2.375rem; shape-rendering: crispEdges; }
 h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-right: auto; line-height: 1.1; }
 #help {
@@ -278,23 +281,21 @@ input[type="checkbox"]:checked::before {
 #city-options:not([hidden]) + #city-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 #help-title { font-size: clamp(1.7rem, 8.25vw, 2.25rem); letter-spacing: -.045em; }
 .lead { margin-top: .6rem; line-height: 1.45; text-wrap: pretty; }
-.aside { color: var(--muted); font-size: .93rem; margin-top: .75rem; }
-.aside strong { color: var(--ink); }
 .credits { color: var(--muted); font-size: .78rem; margin-top: 1rem; }
 .credits a { text-underline-offset: .15em; white-space: nowrap; }
 @media (max-height: 680px) {
   header { margin-bottom: .55rem; }
   .poster { padding-block: .5rem 1.25rem; min-height: 9.35rem; }
   .poster img { max-height: 95%; object-fit: contain; bottom: 1%; }
-  #enrollment, #match, #guide { margin-top: 1.25rem; }
+  #match, #guide { margin-top: 1.25rem; }
+  #enrollment { margin-top: .8rem; }
   fieldset label { padding-block: .76rem; }
   .actions { padding-top: .45rem; }
   :is(#enroll, #continue) { min-height: 3.75rem; padding-block: .85rem calc(.85rem + env(safe-area-inset-bottom)); }
   .support { margin-bottom: .2rem; }
   #intro { gap: 2rem; padding-block: .1rem .8rem; }
   #intro > div:last-child svg { max-height: 4.5rem; }
-  .lead, .aside { font-size: .88rem; }
-  .aside { margin-top: .45rem; }
+  .lead { font-size: .88rem; }
   .credits { margin-top: .55rem; }
 }
 @media (max-width: 350px) {
