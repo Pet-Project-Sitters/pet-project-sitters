@@ -22,7 +22,9 @@ async function openCatalog() {
       JOIN places ON places.id = place_names.place_id
       WHERE place_names.key >= ? AND place_names.key < ? AND instr(places.key, ?)
       GROUP BY places.id
-      ORDER BY MAX(place_names.key = ?) DESC, places.population DESC, places.id
+      -- Within exact matches, prefer the displayed city name over an alias.
+      ORDER BY MAX(place_names.key = ?) DESC, instr(places.key, ? || ', ') = 1 DESC,
+               places.population DESC, places.id
       LIMIT 8
     `);
     process.once('exit', () => {
@@ -59,5 +61,5 @@ export async function searchPlaces(text) {
   const [query, ...qualifiers] = normalize(text).split(',').map(part => part.trim());
   if (query.length < 2) return [];
   const { search } = await catalog();
-  return search.all(query, query + '\u{10ffff}', qualifiers.filter(Boolean).join(', '), query);
+  return search.all(query, query + '\u{10ffff}', qualifiers.filter(Boolean).join(', '), query, query);
 }

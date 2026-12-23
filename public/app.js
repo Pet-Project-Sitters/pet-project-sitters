@@ -167,7 +167,6 @@ function hideSuggestions() {
 }
 
 function updateCityValidity() {
-  document.querySelector('#city-help span').textContent = placeId ? 'City selected.' : 'Pick a suggestion.';
   city.setCustomValidity(!city.disabled && !placeId && city.value ? 'Select a city from the suggestions.' : '');
 }
 

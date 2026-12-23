@@ -229,7 +229,7 @@ input[type="checkbox"]:checked::before {
 :is(#enroll, #continue):focus-visible { outline-offset: -6px; outline-color: var(--on-action); }
 :is(#enroll, #continue) svg { width: 1.6rem; height: 1.6rem; }
 .primary svg { width: 1.32rem; height: 1.32rem; stroke-width: 2.1; }
-#hint, #feedback, #welcome, #city-help, #city-status { color: var(--muted); font-size: .84rem; text-align: center; margin-top: .95rem; }
+#hint, #feedback, #welcome, #city-status { color: var(--muted); font-size: .84rem; text-align: center; margin-top: .95rem; }
 .support {
   display: flex;
   align-items: center;
@@ -249,16 +249,14 @@ input[type="checkbox"]:checked::before {
 #cancel { border-top: 1px solid var(--line); padding-block: 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
 #discard { margin: 0 auto .5rem; }
 
-#location { margin-top: .7rem; }
-#location label { font-weight: 620; }
-.search { position: relative; margin-top: .55rem; }
-.search svg { position: absolute; top: 50%; left: .95rem; transform: translateY(-50%); color: var(--muted); width: 1.25rem; }
+.search { position: relative; }
+.search svg { position: absolute; top: 50%; left: .25rem; transform: translateY(-50%); color: var(--muted); width: 1.25rem; pointer-events: none; }
 #city {
   width: 100%;
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--control);
-  padding: .8rem .95rem .8rem 2.8rem;
+  padding: .8rem .125rem .8rem 2.625rem;
   min-height: 3.1rem;
   font-size: 1rem;
 }
@@ -275,13 +273,15 @@ input[type="checkbox"]:checked::before {
 }
 #city-options button { width: 100%; text-align: left; padding: .65rem; font-weight: 520; }
 #city-options button:is(:hover, [aria-selected="true"]) { background: var(--tint); }
-#city-status, #city-help { text-align: left; margin-top: .5rem; }
-#city-help { display: flex; justify-content: space-between; }
-#city-help a { text-underline-offset: .15em; }
+#city-status { text-align: left; margin-top: .5rem; }
+/* Announce the count without adding another row below the results. */
+#city-options:not([hidden]) + #city-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 #help-title { font-size: clamp(1.7rem, 8.25vw, 2.25rem); letter-spacing: -.045em; }
 .lead { margin-top: .6rem; line-height: 1.45; text-wrap: pretty; }
 .aside { color: var(--muted); font-size: .93rem; margin-top: .75rem; }
 .aside strong { color: var(--ink); }
+.credits { color: var(--muted); font-size: .78rem; margin-top: 1rem; }
+.credits a { text-underline-offset: .15em; white-space: nowrap; }
 @media (max-height: 680px) {
   header { margin-bottom: .55rem; }
   .poster { padding-block: .5rem 1.25rem; min-height: 9.35rem; }
@@ -295,6 +295,7 @@ input[type="checkbox"]:checked::before {
   #intro > div:last-child svg { max-height: 4.5rem; }
   .lead, .aside { font-size: .88rem; }
   .aside { margin-top: .45rem; }
+  .credits { margin-top: .55rem; }
 }
 @media (max-width: 350px) {
   header { gap: .45rem; }
@@ -303,5 +304,6 @@ input[type="checkbox"]:checked::before {
   #help { font-size: .81rem; }
   fieldset label { gap: .72rem; }
   #summary-city { padding-left: 2.35rem; }
+  #city { padding-left: 2.35rem; }
   h2 { font-size: 1.17rem; }
 }

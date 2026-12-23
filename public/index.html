@@ -95,16 +95,14 @@
       <p id="summary-city" hidden></p>
       <p id="confirmation" hidden>We’ll send the result in Telegram.</p>
       <div id="location" hidden>
-        <label for="city">City or town</label>
         <div class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
           <input id="city" role="combobox" aria-autocomplete="list" aria-expanded="false"
-            aria-controls="city-options" aria-describedby="city-help" placeholder="Search for a city"
+            aria-controls="city-options" aria-label="Search for a city" placeholder="Search for a city"
             maxlength="100" autocomplete="off" spellcheck="false" disabled>
         </div>
         <ul id="city-options" role="listbox" aria-label="City suggestions" hidden></ul>
         <p id="city-status" role="status"></p>
-        <p id="city-help"><span>Pick a suggestion.</span> <a href="https://www.geonames.org/export/" target="_blank" rel="noopener">GeoNames</a></p>
       </div>
       <div class="actions">
         <p id="feedback" role="status"></p>
@@ -135,6 +133,7 @@
       <h2 id="help-title" tabindex="-1">How it works</h2>
       <p class="lead">Sign up weekly. We pair developers on Mondays at 10:00 Lisbon time.</p>
       <p class="aside"><strong>No project needed.</strong> You might meet a cofounder.</p>
+      <p class="credits">City data adapted from <a href="https://www.geonames.org/export/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       <div class="actions">
         <p id="guide-error" role="alert"></p>
         <button id="continue" type="button" class="primary">

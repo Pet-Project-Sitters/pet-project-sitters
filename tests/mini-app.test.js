@@ -76,6 +76,12 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /No project needed/);
   assert.match(html, /Mondays at 10:00 Lisbon time/);
   assert.match(html, /id="contact">Say hello/);
+  const form = html.split('<form id="enrollment"')[1].split('</form>')[0];
+  assert.match(form, /id="city" role="combobox"[^>]+aria-label="Search for a city"[^>]+placeholder="Search for a city"/);
+  assert.doesNotMatch(form, /city-help|City or town|Pick a suggestion|GeoNames/i);
+  const guide = html.split('<section id="guide"')[1].split('</section>')[0];
+  assert.ok(guide.includes('href="https://www.geonames.org/export/"'));
+  assert.ok(guide.includes('href="https://creativecommons.org/licenses/by/4.0/"'));
   assert.doesNotMatch(html, /midweek|switch roles|writes first|mandatory|deadline|match-instruction/i);
   assert.doesNotMatch(html, /chat-ideas|id="story"|role="tab"|role="tabpanel"/);
   const intro = html.split('<div id="intro" hidden>')[1].split('<div class="poster"')[0];
@@ -133,6 +139,8 @@ test('the Mini App serves enrollment and results for the signed participant only
   const [lisbon] = await suggest('Lisbon');
   assert.deepEqual((await suggest('Lisboa'))[0], lisbon);
   assert.deepEqual((await suggest('Лиссабон'))[0], lisbon);
+  assert.equal((await suggest('Porto'))[0].label, 'Porto, Portugal');
+  assert.match((await suggest('Porto, France'))[0].label, /^Bordeaux,/);
   const [parisFrance] = await suggest('Paris, France');
   const [parisTexas] = await suggest('Paris, Texas');
   assert.notEqual(parisFrance.id, parisTexas.id);
