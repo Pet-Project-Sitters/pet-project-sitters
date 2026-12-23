@@ -40,7 +40,15 @@ function fixture(t) {
         assert.equal(params.chat_id, GROUP);
         return { status: params.user_id === 99 ? 'left' : 'member' };
       }
-      assert.equal(method, 'sendMessage');
+      if (method === 'sendAnimation') {
+        assert.ok(params instanceof FormData);
+        params = {
+          chat_id: Number(params.get('chat_id')),
+          caption: params.get('caption'),
+          caption_entities: JSON.parse(params.get('caption_entities')),
+          reply_markup: JSON.parse(params.get('reply_markup')),
+        };
+      } else assert.equal(method, 'sendMessage');
       if (nextFailure) {
         const error = nextFailure;
         nextFailure = undefined;
@@ -148,7 +156,7 @@ test('a late scheduler run draws a missed round once and persists results and no
   assert.deepEqual(['11', '22', '33'].map(result), firstResults);
   await f.deliver();
   assert.equal(f.sent.length, 3);
-  assert.match(f.sent.find(item => item.chat_id === 22).text, /Casey/);
+  assert.match(f.sent.find(item => item.chat_id === 22).caption, /Casey/);
   assert.match(f.sent.find(item => item.chat_id === 11).text, /No match this round/);
 
   f.reopen();
@@ -300,7 +308,7 @@ test('in-person-only attendees get a willing same-city match or sit out', async 
   assert.equal(results('55').city, null);
   await f.deliver();
   assert.match(f.sent.find(item => item.chat_id === 44).text, /No compatible in-person match/);
-  assert.doesNotMatch(f.sent.find(item => item.chat_id === 22).text, /Barcelona/);
+  assert.doesNotMatch(f.sent.find(item => item.chat_id === 22).caption, /Barcelona/);
 });
 
 test('existing enrollments migrate to online without losing previous results', t => {
@@ -435,6 +443,9 @@ test('a rejected profile button falls back to text and retries after a restart',
   const original = f.telegram.call;
   let limited = true;
   f.telegram.call = async (method, params) => {
+    if (method === 'sendAnimation' && params.get('chat_id') === '11') {
+      throw new TelegramError(method, 400, 0, 'BUTTON_USER_PRIVACY_RESTRICTED');
+    }
     if (params.chat_id === 11) {
       if (params.reply_markup) {
         assert.equal(params.reply_markup.inline_keyboard[0][0].url, 'tg://user?id=22');
@@ -450,7 +461,7 @@ test('a rejected profile button falls back to text and retries after a restart',
   limited = false;
   await f.deliver();
   const fallback = f.sent.find(item => item.chat_id === 11);
-  assert.match(fallback.text, /Meet Sam!/);
+  assert.match(fallback.text, /You matched with Sam!/);
   assert.match(fallback.text, /Try saying “Hey!/);
   assert.match(fallback.text, /group member list/);
   assert.equal(fallback.reply_markup, undefined);
@@ -612,8 +623,8 @@ test('group invitation, welcome and match let either developer start the convers
   assert.equal(f.sent.length, 4);
   for (const notice of f.sent.slice(2)) {
     const partner = notice.chat_id === 11 ? 22 : 11;
-    assert.match(notice.text, /In person · Porto/);
-    assert.doesNotMatch(notice.text, /the host|the sitter|midweek|first|switch roles/i);
+    assert.match(notice.caption, /In person · Porto/);
+    assert.doesNotMatch(notice.caption, /Meet —|Swap|Reconnect|the host|the sitter|midweek|first|switch roles/i);
     const buttons = notice.reply_markup.inline_keyboard.flat();
     assert.equal(buttons.length, 1);
     assert.equal(buttons[0].text, 'Say hello');
@@ -781,8 +792,8 @@ test('the v6 draft database keeps old results without exposing or assigning role
   assert.equal(previous.partner_id, '22');
   await f.handle(message(1, user(11), '/status'));
   await f.deliver();
-  assert.match(f.sent.at(-1).text, /Meet Member 22/);
-  assert.doesNotMatch(f.sent.at(-1).text, /the host|midweek/i);
+  assert.match(f.sent.at(-1).caption, /You matched with Member 22!/);
+  assert.doesNotMatch(f.sent.at(-1).caption, /the host|midweek/i);
   for (const id of ['11','22']) f.db.enroll(id, DATE, { mode: 'online' });
   f.db.drawDueRounds(DATE, DUE);
   const db = new DatabaseSync(f.filename, { readOnly: true });

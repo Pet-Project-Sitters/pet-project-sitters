@@ -14,10 +14,11 @@ export function createTelegram(token) {
       const deadline = AbortSignal.timeout(timeout);
       let response, body;
       try {
+        const multipart = params instanceof FormData;
         response = await fetch('https://api.telegram.org/bot' + token + '/' + method, {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(params),
+          headers: multipart ? undefined : { 'content-type': 'application/json' },
+          body: multipart ? params : JSON.stringify(params),
           signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
         });
         body = await response.json();

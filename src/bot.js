@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { DRAW_TIME, matchMessage, roundDate, weeks } from './coffee.js';
 import { getGroupMember, isGroupMember } from './telegram.js';
@@ -185,7 +186,28 @@ export async function pollTelegram({ telegram, handleUpdate, onCaughtUp, signal,
   }
 }
 
-async function sendNotice(telegram, payload, signal) {
+// Keep a single copy of the artwork in memory. The outbox holds the short
+// caption and a self-contained text version for older clients and retries.
+const exchange = new Blob([readFileSync(new URL('./data/exchange.gif', import.meta.url))], { type: 'image/gif' });
+
+async function sendNotice(telegram, { caption, ...payload }, signal) {
+  if (caption && caption.length <= 1024) {
+    const form = new FormData();
+    form.set('chat_id', String(payload.chat_id));
+    form.set('animation', exchange, 'exchange.gif');
+    form.set('caption', caption);
+    form.set('caption_entities', JSON.stringify(payload.entities));
+    form.set('reply_markup', JSON.stringify(payload.reply_markup));
+    try {
+      await telegram.call('sendAnimation', form, { signal });
+      return;
+    } catch (error) {
+      // Only a definitive rejection can safely fall through to a text introduction.
+      // Unknown outcomes, rate limits and outages stay on the normal retry path.
+      if (error.code !== 400 && error.code !== 413) throw error;
+      signal?.throwIfAborted();
+    }
+  }
   try {
     await telegram.call('sendMessage', payload, { signal });
   } catch (error) {

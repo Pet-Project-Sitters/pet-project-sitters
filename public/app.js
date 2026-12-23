@@ -17,9 +17,6 @@ const feedback = document.querySelector('#feedback');
 const welcome = document.querySelector('#welcome');
 const reload = document.querySelector('#reload');
 const contact = document.querySelector('#contact');
-const ideas = document.querySelector('#chat-ideas');
-const story = document.querySelector('#story');
-const storyContact = document.querySelector('#story-contact');
 const format = form.querySelector('fieldset');
 const choices = [...format.querySelectorAll('input[name="formats"]')];
 const formatHelp = document.querySelector('#format-help');
@@ -274,7 +271,7 @@ function renderFormats() {
 function setBusy(busy) {
   action.disabled = busy || !selectedFormats().length;
   cancel.disabled = busy;
-  help.disabled = ideas.disabled = busy;
+  help.disabled = busy;
   openTest.disabled = backWeekly.disabled = refreshTest.disabled = busy;
   document.querySelector('#open-admin').disabled = busy;
   edit.disabled = busy;
@@ -332,7 +329,6 @@ function render(data, draft = null) {
 
 function renderMatch(latest) {
   match.hidden = !latest;
-  ideas.hidden = !latest?.name;
   if (latest) {
     document.querySelector('#match-name').textContent = latest.name ?? 'No match this round';
     document.querySelector('#match-date').textContent = latest.date;
@@ -405,7 +401,13 @@ async function changeEnrollment(method, data) {
   }
 }
 
+const nativeBack = miniApp?.isVersionAtLeast?.('6.1') ? miniApp.BackButton : null;
+
 function showGuide() {
+  if (state) {
+    nativeBack?.onClick(closeHelp);
+    nativeBack?.show();
+  }
   welcome.hidden = round.hidden = match.hidden = form.hidden = true;
   intro.hidden = guide.hidden = false;
   proceed.querySelector('span').textContent = state ? 'Back' : 'Get started';
@@ -414,6 +416,8 @@ function showGuide() {
 }
 
 function closeHelp() {
+  nativeBack?.offClick(closeHelp);
+  nativeBack?.hide();
   guide.hidden = intro.hidden = true;
   round.hidden = form.hidden = false;
   match.hidden = !state.lastMatch;
@@ -460,31 +464,6 @@ form.addEventListener('submit', event => {
 });
 cancel.addEventListener('click', () => void changeEnrollment('DELETE'));
 
-const nativeBack = miniApp?.isVersionAtLeast?.('6.1') ? miniApp.BackButton : null;
-function closeStory() {
-  story.close();
-}
-
-ideas.addEventListener('click', () => {
-  const partner = inTest ? state?.match : state?.lastMatch;
-  if (!partner?.name || story.open) return;
-  document.querySelector('#story-name').textContent = partner.name;
-  storyContact.hidden = !partner.url;
-  if (partner.url) storyContact.href = partner.url;
-  else storyContact.removeAttribute('href');
-  document.querySelector('#story-lookup').hidden = Boolean(partner.url);
-  story.showModal();
-  story.scrollTop = 0;
-  nativeBack?.onClick(closeStory);
-  nativeBack?.show();
-});
-document.querySelector('#story-back').addEventListener('click', closeStory);
-story.addEventListener('close', () => {
-  nativeBack?.offClick(closeStory);
-  nativeBack?.hide();
-  ideas.focus({ preventScroll: true });
-});
-
 function openContact(event) {
   const { href } = event.currentTarget;
   if (href.startsWith('https://t.me/') && miniApp.openTelegramLink) {
@@ -493,7 +472,6 @@ function openContact(event) {
   }
 }
 contact.addEventListener('click', openContact);
-storyContact.addEventListener('click', openContact);
 reload.addEventListener('click', load);
 
 syncTheme();

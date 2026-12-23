@@ -22,8 +22,22 @@
         <h1>Pet Project Sitters</h1>
       </header>
 
-      <div id="intro">
-        <svg viewBox="0 0 180 64" aria-hidden="true"><use href="/sitter.svg#exchange"/></svg>
+      <div id="intro" hidden>
+        <div>
+          <h2>Meet</h2>
+          <p>Chat over coffee or on a call.</p>
+          <svg viewBox="0 0 160 60" aria-hidden="true"><use href="/sitter.svg#coffee"/></svg>
+        </div>
+        <div>
+          <h2>Swap</h2>
+          <p>Take each other’s projects for a spin.</p>
+          <svg viewBox="0 0 180 64" aria-hidden="true"><use href="/sitter.svg#exchange"/></svg>
+        </div>
+        <div>
+          <h2>Reconnect</h2>
+          <p>If you both want to, share what changed.</p>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><use href="/sitter.svg#reunion"/></svg>
+        </div>
       </div>
       <div class="poster" id="round" hidden>
         <img src="/sitter.svg" alt="" width="198" height="168">
@@ -59,13 +73,6 @@
         <a id="contact">Say hello <span aria-hidden="true">↗</span></a>
       </div>
       <p id="match-note" hidden></p>
-      <button id="chat-ideas" type="button" aria-haspopup="dialog" aria-controls="story" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M2 3h20v14H11v2H9v2H5v-4H2z"/>
-          <path fill="var(--paper)" d="M6 9h2v2H6zM11 9h2v2h-2zM16 9h2v2h-2z"/>
-        </svg>
-        Ideas for your first chat
-      </button>
     </section>
 
     <section id="stray" hidden></section>
@@ -128,12 +135,9 @@
     </section>
     <button id="reload" type="button" class="primary" hidden>Try again</button>
     <section id="guide" aria-labelledby="help-title" hidden>
-      <h2 id="help-title" tabindex="-1">It starts with hello.</h2>
-      <p class="lead">Get a fresh pair of eyes on your side project. Meet another developer, swap demos, maybe find a cofounder.</p>
-      <div class="rules">
-        <p><strong>No project needed.</strong> Coffee or a call is enough. You can meet online, in your city, or both.</p>
-        <p><strong>Sign up each week.</strong> We draw pairs on Mondays at 10:00 Lisbon time and send results in Telegram.</p>
-      </div>
+      <h2 id="help-title" tabindex="-1">How it works</h2>
+      <p class="lead">Sign up weekly. We pair developers on Mondays at 10:00 Lisbon time.</p>
+      <p class="aside"><strong>No project needed.</strong> You might meet a cofounder.</p>
       <div class="actions">
         <p id="guide-error" role="alert"></p>
         <button id="continue" type="button" class="primary">
@@ -143,32 +147,5 @@
       </div>
     </section>
   </main>
-  <dialog id="story" aria-labelledby="story-title">
-    <div class="story-top">
-      <div class="story-nav">
-        <button id="story-back" type="button" autofocus><span aria-hidden="true">←</span> Back</button>
-        <h2 id="story-title">First chat with <bdi id="story-name"></bdi></h2>
-      </div>
-      <svg viewBox="0 0 160 60" aria-hidden="true"><use href="/sitter.svg#coffee"/></svg>
-      <p class="opener">“What’s caught your interest lately?”</p>
-      <p>A coffee or a call is plenty.</p>
-    </div>
-    <section class="story-swap">
-      <svg viewBox="0 0 180 64" aria-hidden="true"><use href="/sitter.svg#exchange"/></svg>
-      <div>
-        <h3>Swap demos</h3>
-        <p>Pick one thing you’d add to each other’s projects. Sketch it or try it in a fork.</p>
-      </div>
-    </section>
-    <section class="story-again">
-      <div>
-        <h3>Meet again?</h3>
-        <p>If you both want to, show what you tried. What could you build together?</p>
-      </div>
-      <svg viewBox="0 0 120 80" aria-hidden="true"><use href="/sitter.svg#reunion"/></svg>
-    </section>
-    <a class="primary" id="story-contact" hidden>Say hello <span aria-hidden="true">↗</span></a>
-    <p id="story-lookup" hidden>Find your match in the Telegram group’s member list.</p>
-  </dialog>
 </body>
 </html>

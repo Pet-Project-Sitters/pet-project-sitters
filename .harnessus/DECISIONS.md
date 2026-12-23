@@ -223,3 +223,19 @@ Decided by: Project owner
 Words (translated from Russian): "Think the idea through again, evaluate it with Opus, and if everything is OK, take it on." "It can be an infographic instead of an animation." "What do you think about guiding someone when they already have a partner?"
 
 Decision (executor wording): Use the existing pixel cats in a static infographic. Offer the detailed story with a match. Keep the introduction, help and ability to reach a partner directly. Meeting ideas are voluntary.
+
+## 2026-12-23 — Put the project exchange in the match itself
+
+Decided by: Project owner
+
+Words (translated from Russian): "Describe the main flow itself, instead of an interactive set of ideas." "Exactly."
+
+Decision (executor wording): Supersede the separate first-chat entry. Use one horizontal cat illustration, Meet, Swap and Reconnect in the paired Telegram notification, one contact action and the same format in How it works. Keep follow-up optional and a conversation sufficient.
+
+## 2026-12-23 — Simplify the illustrated introduction
+
+Decided by: Project owner
+
+Words (translated from Russian): "Can we send a GIF there? I’d like barely noticeable animation." "It still feels overloaded. A vertical diagram."
+
+Decision (executor wording): Use a single vertical diagram in the match notification. Minimize the caption and movement. Keep the three beats readable without playback.

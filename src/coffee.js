@@ -123,6 +123,13 @@ export function publicProfile(result) {
     : null;
 }
 
+// These line breaks also set the type in the bundled Telegram illustration.
+export const EXCHANGE = [
+  ['Meet', 'Chat over coffee', 'or on a call.'],
+  ['Swap', 'Take each other’s', 'projects for a spin.'],
+  ['Reconnect', 'If you both want to,', 'share what changed.'],
+];
+
 export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
   const title = 'Pet Project Sitters · ' + roundDate(result.round);
   const note = meetingNote(result);
@@ -139,13 +146,15 @@ export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
   const contact = profile
     ? { text: 'Say hello', url: draftLink(profile) }
     : { text: 'View profile', url: 'tg://user?id=' + result.partner_id };
+  const heading = 'You matched with ' + result.name + '!';
+  const details = heading + '\n' + note + ' · ' + roundDate(result.round);
+  const footer = 'No project needed. A chat is enough.' + (profile ? '' : '\n\nTry saying “' + OPENER + '”');
+  const flow = EXCHANGE.map(([label, ...lines]) => label + ' — ' + lines.join(' ')).join('\n');
   return {
-    text: [
-      title,
-      'Meet ' + result.name + '!\n' + note,
-      'Talk projects, grab coffee or see where the conversation goes.',
-      profile ? null : 'Try saying “' + OPENER + '”',
-    ].filter(Boolean).join('\n\n'),
+    caption: details + '\n\n' + footer,
+    text: details + '\n\n' + flow + '\n\n' + footer,
+    // Telegram offsets and JS string lengths both use UTF-16 code units.
+    entities: [{ type: 'bold', offset: 0, length: heading.length }],
     reply_markup: { inline_keyboard: [[contact]] },
   };
 }

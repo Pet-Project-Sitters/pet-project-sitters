@@ -7,6 +7,12 @@ globalThis.fetch = async (url, { body, signal }) => {
   const { pathname, origin } = new URL(url);
   assert.equal(origin, 'https://api.telegram.org');
   const method = pathname.split('/').at(-1);
+  if (method === 'sendAnimation') {
+    assert.ok(body instanceof FormData);
+    assert.ok(body.get('animation') instanceof Blob);
+    console.log('Delivered to', body.get('chat_id'));
+    return Response.json({ ok: true, result: true });
+  }
   const params = JSON.parse(body);
   const ok = result => Response.json({ ok: true, result });
   switch (method) {

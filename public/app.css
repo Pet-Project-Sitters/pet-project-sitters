@@ -121,8 +121,40 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
   margin: .22em 0;
 }
 #round p { font-size: .925rem; line-height: 1.4; font-weight: 525; }
-#intro { padding: .3rem 0 1.45rem; }
-#intro svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+#intro {
+  display: grid;
+  padding-block: .4rem 1.5rem;
+  gap: clamp(1.5rem, 3.8vh, 2.2rem);
+}
+#intro > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  column-gap: .8rem;
+  row-gap: .28rem;
+}
+#intro h2 { font-size: clamp(1.3rem, 6.7vw, 1.85rem); font-weight: 760; letter-spacing: -.05em; }
+#intro p { font-size: clamp(.9rem, 4.2vw, 1.06rem); line-height: 1.3; font-weight: 510; text-wrap: balance; }
+#intro svg {
+  grid-area: 1 / 2 / 3;
+  width: 100%;
+  height: auto;
+  align-self: center;
+  justify-self: center;
+  shape-rendering: crispEdges;
+}
+#intro > div:last-child svg { width: 83%; }
+#intro > div + div::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + .35rem);
+  right: calc(25% - .65rem);
+  width: .9rem;
+  height: 1.15rem;
+  background: #6025d8;
+  clip-path: polygon(40% 0,60% 0,60% 55%,80% 55%,80% 40%,100% 40%,100% 65%,80% 65%,80% 80%,60% 80%,60% 95%,40% 95%,40% 80%,20% 80%,20% 65%,0 65%,0 40%,20% 40%,20% 55%,40% 55%);
+}
 #enrollment, #match, #guide { margin-top: clamp(1.6rem, 7vw, 2rem); }
 #enrollment, #guide { flex: 1; display: flex; flex-direction: column; }
 #enrollment > :not(.actions), #guide > :not(.actions), #match, #welcome, #feedback, #guide-error { margin-inline: var(--gutter); }
@@ -257,118 +289,8 @@ input[type="checkbox"]:checked::before {
 #city-help a { text-underline-offset: .15em; }
 #help-title { font-size: clamp(1.7rem, 8.25vw, 2.25rem); letter-spacing: -.045em; }
 .lead { margin-top: .6rem; line-height: 1.45; text-wrap: pretty; }
-.rules {
-  margin-top: 1.35rem;
-  padding-top: 1.3rem;
-  border-top: 1px solid var(--line);
-  display: grid;
-  gap: 1.1rem;
-  color: var(--muted);
-  font-size: .96rem;
-  line-height: 1.45;
-}
-.rules strong { color: var(--ink); font-size: 1rem; }
-main:has(#match:not([hidden]) #chat-ideas:not([hidden])) .poster {
-  min-height: clamp(8rem, 38vw, 11rem);
-  padding-block: .2rem 1rem;
-}
-main:has(#match:not([hidden]) #chat-ideas:not([hidden])) .poster img {
-  max-height: 100%;
-  object-fit: contain;
-  bottom: 3%;
-}
-#chat-ideas {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-  margin-block: .35rem -.7rem;
-  color: var(--accent);
-  font-size: .92rem;
-}
-#chat-ideas svg { width: 1.25rem; height: auto; }
-html:has(#story[open]) { overflow: hidden; }
-#story {
-  margin: 0;
-  border: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  background: var(--paper);
-  color: var(--ink);
-  overscroll-behavior: contain;
-  overflow-wrap: anywhere;
-}
-#story[open] {
-  display: grid;
-  grid-template-rows: minmax(max-content, 1.65fr) minmax(max-content, 1.2fr) minmax(max-content, 1fr) auto;
-}
-#story svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
-.story-top {
-  background: var(--sky);
-  color: var(--sky-ink);
-  text-align: center;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: center;
-  padding: max(.45rem, env(safe-area-inset-top)) var(--gutter) 1.3rem;
-}
-.story-nav {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: auto;
-  padding-bottom: .65rem;
-}
-#story-back { white-space: nowrap; font-size: .92rem; }
-#story-back:focus-visible { outline-color: var(--sky-ink); }
-#story-title { font-size: 1rem; letter-spacing: -.02em; text-align: end; }
-.story-top svg { max-width: min(20rem, 42vh); }
-.opener {
-  font-size: clamp(1.55rem, 7.3vw, 2.15rem);
-  font-weight: 740;
-  line-height: 1.08;
-  letter-spacing: -.047em;
-  text-wrap: balance;
-  margin: .45em 0 .28em;
-}
-.story-top p:last-child { margin-bottom: auto; font-size: .94rem; }
-#story section {
-  display: grid;
-  align-items: center;
-  align-content: center;
-  padding: 1.1rem var(--gutter);
-  gap: 1rem;
-}
-#story .story-swap { text-align: center; text-wrap: balance; gap: .45rem; }
-.story-swap svg { max-width: min(16rem, 32vh); margin-inline: auto; --route: var(--ink); }
-.story-again { grid-template-columns: 3fr 2fr; background: var(--tint); }
-#story h3 { font-size: clamp(1.17rem, 5.3vw, 1.55rem); letter-spacing: -.045em; line-height: 1.12; }
-#story section p { font-size: .94rem; margin-top: .45rem; line-height: 1.4; }
-#story-contact {
-  text-decoration: none;
-  margin: 0;
-  min-height: 4.25rem;
-  padding: 1.15rem var(--gutter) calc(1.15rem + env(safe-area-inset-bottom));
-  justify-content: space-between;
-  font-size: 1.2rem;
-}
-#story-contact:focus-visible { outline-offset: -6px; outline-color: var(--on-action); }
-#story-lookup { padding: 1rem var(--gutter) calc(1rem + env(safe-area-inset-bottom)); }
-@media (max-width: 350px), (max-height: 700px) {
-  #story section { padding-block: .7rem; gap: .7rem; }
-  .story-top { padding-bottom: .9rem; }
-  .story-top svg { max-width: 32vh; }
-  .story-swap svg { max-width: 27vh; }
-  #story .story-swap { gap: .25rem; }
-  .story-nav { padding-bottom: .25rem; }
-  #story section p, .story-top p:last-child { font-size: .87rem; }
-  #story-contact { min-height: 3.65rem; padding-block: .8rem calc(.8rem + env(safe-area-inset-bottom)); }
-}
+.aside { color: var(--muted); font-size: .93rem; margin-top: .75rem; }
+.aside strong { color: var(--ink); }
 @media (max-height: 680px) {
   header { margin-bottom: .55rem; }
   .poster { padding-block: .5rem 1.25rem; min-height: 9.35rem; }
@@ -378,8 +300,13 @@ html:has(#story[open]) { overflow: hidden; }
   .actions { padding-top: .45rem; }
   :is(#enroll, #continue) { min-height: 3.75rem; padding-block: .85rem calc(.85rem + env(safe-area-inset-bottom)); }
   .support { margin-bottom: .2rem; }
-  #intro { padding-block: 0 .75rem; }
-  .rules { margin-block: .5rem; padding-top: .75rem; font-size: .88rem; gap: .7rem; }
+  #intro { gap: 1.35rem; padding-block: .1rem .8rem; }
+  #intro > div + div::before { bottom: calc(100% + .15rem); height: 1rem; }
+  #intro h2 { font-size: 1.3rem; }
+  #intro p { font-size: .88rem; }
+  #intro > div:last-child svg { max-height: 4.5rem; }
+  .lead, .aside { font-size: .88rem; }
+  .aside { margin-top: .45rem; }
 }
 @media (max-width: 350px) {
   header { gap: .45rem; }

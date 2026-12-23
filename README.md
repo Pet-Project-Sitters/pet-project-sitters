@@ -17,7 +17,9 @@ Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled
 
 Either person can say hello. **Say hello** opens an editable [Telegram draft](https://core.telegram.org/api/links#public-username-links). You decide what to send. The draft includes no name, city or project information. Without a public username, try the profile button or look for the participant in the group.
 
-What happens next is up to you. You might grab coffee, talk through a demo or try a change in a fork. With a partner, tap **Ideas for your first chat** to see a short illustrated conversation starter. The same optional guide is available with a test match. It shows how to swap demos, try a change in a fork or a sketch and meet again if you both want to. It never sends a message or tracks your progress. There is no deadline. The bot does not access repositories or grant permissions.
+Each paired participant receives one introduction with an illustrated **Meet → Swap → Reconnect** GIF, their partner's name, the meeting format and a contact button. The same diagram appears in **How it works**. Chat over coffee or on a call, try each other’s projects if you like and meet again if you both want to. No deadlines, progress tracking or repository permissions.
+
+The bot uploads the bundled GIF directly to Telegram. If Telegram rejects the animation as invalid, the bot tries a text introduction with the same contact. Temporary failures stay in the delivery queue. Test draws stay inside the app.
 
 ## The Stray
 
@@ -88,3 +90,5 @@ The app serves its artwork and the Latin variable font locally. [Inter](https://
 The Pet Project Sitters application code, name, two-cat logo, illustrations and other original brand assets remain reserved to their respective owners. This repository grants no general license to reuse them. Third-party fonts and geographic data retain the licenses listed above.
 
 The separate [The Stray starter](https://github.com/Pet-Project-Sitters/the-stray) has its own [MIT License](https://github.com/Pet-Project-Sitters/the-stray/blob/main/LICENSE). That license applies to the starter repository only.
+
+To rebuild the Telegram illustration after editing the cats or the exchange copy, run `node scripts/render-exchange.mjs` with FFmpeg and Chromium installed. Set `CHROME_BIN` if Chromium uses a different executable name. Commit the generated `src/data/exchange.gif`. The deployed service only needs the asset.

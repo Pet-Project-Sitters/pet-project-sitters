@@ -38,7 +38,7 @@
     </style>
     <g id="spark">
       <path fill="#41186b" d="M4 0h3v2h1v1h1v1h2v3H9v1H8v1H7v2H4V9H3V8H2V7H0V4h2V3h1V2h1z"/>
-      <path fill="#ffbe24" d="M5 1h1v2h1v1h1v1h2v1H8v1H7v1H6v2H5V8H4V7H3V6H1V5h2V4h1V3h1z"/>
+      <path class="spark-light" fill="#ffbe24" d="M5 1h1v2h1v1h1v1h2v1H8v1H7v1H6v2H5V8H4V7H3V6H1V5h2V4h1V3h1z"/>
       <path fill="#fffdf3" d="M5 3h1v2h2v1H6v2H5V6H3V5h2z"/>
     </g>
     <g id="exchange">
@@ -77,7 +77,7 @@
       <path fill="#fffdf3" d="M2 2h11v6h-2v3H4V9H3V7H2zM15 4h2v3h-2z"/>
       <path fill="#bba7ff" d="M4 9h6V7h1V2h2v6h-2v3H4z"/>
       <path fill="#7b3b40" d="M2 2h11v2H2z"/>
-      <path fill="#6735cf" d="M4 -2v-3h2v-2H4v-3h2v2h2v4H6v2zM9 -3v-3h2v-3h2v4h-2v2z"/>
+      <path class="steam" fill="#6735cf" d="M4 -2v-3h2v-2H4v-3h2v2h2v4H6v2zM9 -3v-3h2v-3h2v4h-2v2z"/>
     </g>
     <g id="coffee" fill="#21172f">
       <use href="#cat" transform="translate(67 7) scale(-1 1)" class="ginger"/>
@@ -108,7 +108,7 @@
       <path d="M87 21h6v2h2v7h-2v2h-6v-2h-2v-7h2z"/>
       <path fill="#ac93ff" d="M87 24h6v5h-6z"/>
       <path fill="#fff" d="M87 24h3v2h-3z"/>
-      <path fill="#ff7850" d="M86 49h8v4h-2v3h-1v3h-2v-3h-1v-3h-2z"/>
+      <path class="flame" fill="#ff7850" d="M86 49h8v4h-2v3h-1v3h-2v-3h-1v-3h-2z"/>
       <path fill="#fff4b6" d="M89 49h2v5h-2z"/>
       <path fill="#6230ce" d="M70 20h2v3h3v2h-3v3h-2v-3h-3v-2h3zM106 10h2v3h3v2h-3v3h-2v-3h-3v-2h3zM110 30h2v2h-2zM68 40h2v2h-2z"/>
     </g>
