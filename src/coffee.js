@@ -128,9 +128,9 @@ export function publicProfile(result) {
 
 // These line breaks also set the type in the bundled Telegram illustration.
 export const EXCHANGE = [
-  ['Make plans', 'Set a time for', 'coffee or a call.'],
-  ['Meet', 'Swap projects and', 'pick a change to try.'],
-  ['Before you go', 'Book a wrap-up', 'for a week later.'],
+  ['Schedule a', 'coffee or a call.'],
+  ['Swap projects', 'and experiment.'],
+  ['Set a date to', 'wrap up in a week.'],
 ];
 
 export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
@@ -152,7 +152,7 @@ export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
   const heading = 'You matched with ' + result.name + '!';
   const details = heading + '\n' + note + ' · ' + roundDate(result.round);
   const footer = 'No project needed. A chat is enough.' + (profile ? '' : '\n\nTry saying “' + opener(result.meeting) + '”');
-  const flow = EXCHANGE.map(([label, ...lines]) => label + ' — ' + lines.join(' ')).join('\n');
+  const flow = EXCHANGE.map(lines => lines.join(' ')).join('\n');
   return {
     caption: details + '\n\n' + footer,
     text: details + '\n\n' + flow + '\n\n' + footer,

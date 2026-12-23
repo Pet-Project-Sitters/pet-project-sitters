@@ -78,10 +78,10 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /id="contact">Say hello/);
   assert.doesNotMatch(html, /midweek|switch roles|writes first|mandatory|deadline|match-instruction/i);
   assert.doesNotMatch(html, /chat-ideas|id="story"|role="tab"|role="tabpanel"/);
-  for (const [title, ...lines] of EXCHANGE) {
-    assert.ok(html.includes('<h2>' + title + '</h2>'));
-    assert.ok(html.includes('<p>' + lines.join(' ') + '</p>'));
-  }
+  const intro = html.split('<div id="intro" hidden>')[1].split('<div class="poster"')[0];
+  assert.doesNotMatch(intro, /<h[1-6]\b/);
+  const sentences = [...intro.matchAll(/<p>([^<]+)<\/p>/g)].map(match => match[1].replaceAll('&nbsp;', ' '));
+  assert.deepEqual(sentences, EXCHANGE.map(lines => lines.join(' ')));
   const art = await (await request('/sitter.svg', 'GET')).text();
   for (const scene of ['coffee', 'exchange', 'reunion']) {
     assert.ok(html.includes('href="/sitter.svg#' + scene + '"'));

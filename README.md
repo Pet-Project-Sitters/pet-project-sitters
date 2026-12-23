@@ -17,7 +17,7 @@ Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled
 
 Either person can say hello. **Say hello** opens an editable [Telegram draft](https://core.telegram.org/api/links#public-username-links). You decide what to send. The draft asks when your partner is free for the agreed format. It includes no name, city or project information. Without a public username, try the profile button or look for the participant in the group.
 
-Each paired participant receives one introduction with an illustrated **Make plans → Meet → Before you go** GIF, their partner's name, the meeting format and a contact button. The same diagram appears in **How it works**. Set a time for coffee or a call. At the meeting, swap projects and each pick one change to try. Before you leave, schedule a wrap-up for a week later to show each other what you tried. A chat alone is fine too. You manage the dates yourselves. The bot never schedules meetings, tracks progress or grants repository access.
+Each paired participant receives one introduction with a three-step GIF, their partner's name, the meeting format and a contact button. The same diagram appears in **How it works**. Schedule a coffee or a call. Swap projects and experiment. Set a date to wrap up in a week. A chat alone is fine too. You manage the dates yourselves. The bot never schedules meetings, tracks progress or grants repository access.
 
 The bot uploads the bundled GIF directly to Telegram. If Telegram rejects the animation as invalid, the bot tries a text introduction with the same contact. Temporary failures stay in the delivery queue. Test draws stay inside the app.
 

@@ -27,18 +27,16 @@ function frame(i) {
 }
 
 try {
-  const copy = EXCHANGE.map(([title, first, second], i) => `
-    <g transform="translate(20 ${i * 112 + 45})">
-      <text class="title">${title}</text>
-      <text y="25">${first}</text><text y="46">${second}</text>
+  const copy = EXCHANGE.map(([first, second], i) => `
+    <g transform="translate(20 ${i * 112 + 54})">
+      <text>${first}</text><text y="23">${second}</text>
     </g>`).join('');
   writeFileSync(page, `<!doctype html><meta charset="utf-8">
     <style>
       @font-face { font-family: Inter; src: url(data:font/woff2;base64,${font}); font-weight: 100 900; }
       body { margin: 0; }
       svg { display: block; }
-      text { font: 500 16px Inter; letter-spacing: -.4px; fill: #21172f; }
-      .title { font-weight: 770; font-size: 25px; letter-spacing: -1.1px; }
+      text { font: 680 19.5px Inter; letter-spacing: -.68px; fill: #21172f; }
       .steam { transform: translateY(var(--lift)); }
       .spark-light { fill: var(--light); }
       .flame { transform-origin: 90px 49px; transform: scaleY(var(--flame)); }

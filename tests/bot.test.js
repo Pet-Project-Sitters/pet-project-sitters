@@ -624,7 +624,7 @@ test('group invitation, welcome and match let either developer start the convers
   for (const notice of f.sent.slice(2)) {
     const partner = notice.chat_id === 11 ? 22 : 11;
     assert.match(notice.caption, /In person · Porto/);
-    assert.doesNotMatch(notice.caption, /Make plans|Swap projects|Before you go|the host|the sitter|midweek|first|switch roles/i);
+    assert.doesNotMatch(notice.caption, /Schedule a coffee|Swap projects|Set a date|the host|the sitter|midweek|first|switch roles/i);
     const buttons = notice.reply_markup.inline_keyboard.flat();
     assert.equal(buttons.length, 1);
     assert.equal(buttons[0].text, 'Say hello');

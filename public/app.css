@@ -130,17 +130,19 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  align-content: center;
+  align-items: center;
   column-gap: .8rem;
-  row-gap: .28rem;
 }
-#intro h2 { font-size: clamp(1.3rem, 6.7vw, 1.85rem); font-weight: 760; letter-spacing: -.05em; }
-#intro p { font-size: clamp(.9rem, 4.2vw, 1.06rem); line-height: 1.3; font-weight: 510; text-wrap: balance; }
+#intro p {
+  font-size: clamp(1rem, 5.05vw, 1.45rem);
+  line-height: 1.18;
+  font-weight: 680;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
 #intro svg {
-  grid-area: 1 / 2 / 3;
   width: 100%;
   height: auto;
-  align-self: center;
   justify-self: center;
   shape-rendering: crispEdges;
 }
@@ -302,8 +304,6 @@ input[type="checkbox"]:checked::before {
   .support { margin-bottom: .2rem; }
   #intro { gap: 1.35rem; padding-block: .1rem .8rem; }
   #intro > div + div::before { bottom: calc(100% + .15rem); height: 1rem; }
-  #intro h2 { font-size: 1.3rem; }
-  #intro p { font-size: .88rem; }
   #intro > div:last-child svg { max-height: 4.5rem; }
   .lead, .aside { font-size: .88rem; }
   .aside { margin-top: .45rem; }

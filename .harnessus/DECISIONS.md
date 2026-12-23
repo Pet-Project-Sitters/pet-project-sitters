@@ -247,3 +247,11 @@ Decided by: Project owner
 Words (translated from Russian): "More direct, more informative. Set up coffee or a call. Get on the call, swap projects. Set a date to wrap up a week later."
 
 Decision (executor wording): Tell partners how to book their first chat, exchange projects during it and schedule a wrap-up for a week later. Keep the suggested timing in the introduction. The two people manage their own plans.
+
+## 2026-12-23 — One sentence per scene
+
+Decided by: Project owner
+
+Words (translated from Russian): "The content and the title of each paragraph feel redundant. One phrase is enough." "Go ahead, do that in both the GIF and the Mini App."
+
+Decision (executor wording): Use the three approved sentences without headings. Keep the vertical order and put one larger sentence beside each scene.

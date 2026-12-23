@@ -63,9 +63,9 @@ test('rejected media falls back to one complete introduction and old notices sta
   assert.deepEqual(calls.map(c => c.method), ['sendAnimation', 'sendMessage', 'sendMessage']);
   const { payload } = calls[1];
   assert.ok(payload.text.includes([
-    'Make plans — Set a time for coffee or a call.',
-    'Meet — Swap projects and pick a change to try.',
-    'Before you go — Book a wrap-up for a week later.',
+    'Schedule a coffee or a call.',
+    'Swap projects and experiment.',
+    'Set a date to wrap up in a week.',
   ].join('\n')));
   assert.equal(payload.caption, undefined);
   assert.deepEqual(payload.reply_markup, JSON.parse(calls[0].payload.get('reply_markup')));
