@@ -599,7 +599,7 @@ test('incompatible members can retry in the app without a silent online signup',
   assert.deepEqual({ ...f.db.status('11', next).preferences }, local);
 });
 
-test('group invitation, welcome and match let either developer start the conversation', async t => {
+test('group invitation, welcome and match let either person start the conversation', async t => {
   const f = fixture(t);
   const miniAppUrl = 'https://example.com/';
   const handle = createBot({ db: f.db, telegram: f.telegram, groupId: GROUP, username: 'CoffeeBot', miniAppUrl, now: f.now });
@@ -608,10 +608,12 @@ test('group invitation, welcome and match let either developer start the convers
   await f.deliver();
   const [group, welcome] = f.sent;
   assert.equal(group.chat_id, GROUP);
-  assert.doesNotMatch(group.text, /cofounder/i);
-  assert.match(group.text, /Meet another developer/);
+  for (const { text } of [group, welcome]) {
+    assert.match(text, /Meet someone who's building something of their own\./);
+    assert.match(text, /swap projects/);
+    assert.doesNotMatch(text, /developer|side project|cofounder/i);
+  }
   assert.equal(group.reply_markup.inline_keyboard[0][0].url, 'https://t.me/CoffeeBot?start=coffee');
-  assert.match(welcome.text, /swap projects/);
   assert.equal(welcome.reply_markup.inline_keyboard[0][0].web_app.url, miniAppUrl);
   for (const id of [11, 22]) {
     f.db.saveMember(user(id));

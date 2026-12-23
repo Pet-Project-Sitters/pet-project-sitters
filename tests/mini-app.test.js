@@ -78,7 +78,7 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /<section id="stray" hidden>/);
   assert.match(html, /id="guide-back"[^>]*hidden>.*←.*Back<\/button>/);
   assert.match(html, /id="continue"[^>]*>\s*Get started/);
-  assert.match(html, /Mondays at 10:00 Lisbon time/);
+  assert.match(html, /Sign up weekly\. We draw pairs on Mondays at 10:00 Lisbon time\./);
   assert.match(html, /id="contact">Say hello/);
   const form = html.split('<form id="enrollment"')[1].split('</form>')[0];
   assert.match(form, /id="city" role="combobox"[^>]+aria-label="Search for a city"[^>]+placeholder="Search for a city"/);

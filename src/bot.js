@@ -10,7 +10,7 @@ const labels = new Map([
 ]);
 const keyboard = { keyboard: [[...labels.keys()]], resize_keyboard: true };
 const commands = new Set(['start', 'join', 'skip', 'status']);
-const introduction = 'Meet another developer over coffee or a call. Show each other what you’re building, then swap projects.';
+const introduction = "Meet someone who's building something of their own. Grab coffee or hop on a call, show each other what you're working on and swap projects.";
 
 function readCommand(text, username) {
   const button = labels.get(text);

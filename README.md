@@ -1,6 +1,6 @@
 # Pet Project Sitters
 
-A Telegram Mini App that introduces developers through their side projects. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
+A Telegram Mini App that pairs people to meet over coffee or a call, swap projects and compare notes a week later. One Node.js process polls the Telegram Bot API, runs the draw, and sends messages. SQLite stores participants, enrollments, results, and pending notifications.
 
 ## Use the bot
 
