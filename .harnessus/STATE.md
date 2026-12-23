@@ -1,9 +1,9 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `ad8005a`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. Release authorization covered the previous build only.
+- **Revision** — `codex/pilot-readiness`, implementation through `f0f557d`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. Release authorization covered the previous build only.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
-- **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `5484330`. One replica, same public domain and /data volume. The illustrated introduction is live.
+- **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `35f1726`. One replica, same public domain and /data volume. The illustrated introduction is live.
 - **Earlier verification** — 25 tests passed on Node 24 in a clean Git export and the [GitHub Linux job](https://github.com/Pet-Project-Sitters/pet-project-sitters/actions/runs/51049852320). The harness check and Git diff check passed. All new Telegram interactions were simulated.
 - **Limits** — no live draw or real notification was sent. A crash between Telegram accepting a message and local acknowledgement can repeat that notice. The poller depends on Telegram retaining the updates. Startup readiness does not continuously monitor Telegram.
 - **Next step** — review the latest draft before the small opt-in pilot. No automatic deployment or merge.
@@ -125,3 +125,9 @@
 - 2026-12-23 on `codex/pilot-readiness` at `ad8005a`. [The Stray](work/stray-visibility.md) appears in the participant UI only with an eligible unmatched result. The sample invitation focuses on testing signup and pairing. Owner controls and server rules are unchanged.
 - All 58 tests passed in a clean Node 24 export. Local weekly and three-person pilot simulations verified discovery, returning to a turn, handoff and clearing expired invitations. No native Telegram test, real messages or deployment.
 - Next step is to review draft PR #1 before an authorized rollout. Railway remains at `5484330`.
+
+## Guide order
+
+- 2026-12-23 on `codex/pilot-readiness` at `f0f557d`. [How it works](work/guide-order.md) now explains the weekly draw and compatible meetings above the three illustrated steps.
+- All 58 tests passed in a clean Node 24 export. Simulated Telegram navigation, draft retention and the guide layout passed in both themes across six mobile sizes. No native Telegram test, messages, merge or deployment.
+- Next step is to review draft PR #1. The previous production release remains at 35f1726.
