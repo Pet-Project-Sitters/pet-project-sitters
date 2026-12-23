@@ -1,6 +1,6 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `e6cda00`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized deployment of draft revision `7623000` without a merge.
+- **Revision** — `codex/pilot-readiness`, implementation through `e1dc89a`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized deployment of draft revision `7623000` without a merge.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `7623000`. One replica, same public domain and /data volume. The illustrated introduction is in the draft only.
@@ -89,3 +89,9 @@
 - 2026-12-23 on `codex/pilot-readiness` at implementation revision `e6cda00`. The [vertical diagram](work/match-format.md) replaces the separate first-chat comic. One bundled GIF introduces weekly partners with their agreed format and contact button. How it works uses the same static scenes. Pilot draws remain in the app.
 - All 57 tests passed on Node 24 in a clean export. Simulated multipart uploads, retries, restarts, contact privacy, two-account matching and an isolated three-account pilot passed. Checked motion, both themes, small screens and back navigation.
 - Next step is to review the draft PR checks. No live messaging or deployment. Telegram rendering, autoplay and contact privacy on real devices remain unverified.
+
+## Exchange timing
+
+- 2026-12-23 on `codex/pilot-readiness` at implementation revision `e1dc89a`. The [meeting guide](work/exchange-timing.md) asks partners to choose a time for coffee or a call, swap projects and book a wrap-up one week after meeting. Editable drafts reflect the agreed meeting format. Participants manage their own plans.
+- All 57 tests passed in a clean Node 24 export. Verified the GIF preview, narrow mobile layouts, two simulated weekly participants and three pilot accounts. No deployment, merge or live delivery.
+- Next step is to review the draft PR checks. Real Telegram playback and conversations remain unverified.
