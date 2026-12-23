@@ -1,6 +1,6 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `e1dc89a`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized deployment of draft revision `7623000` without a merge.
+- **Revision** — `codex/pilot-readiness`, implementation through `6fd9632`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized deployment of draft revision `7623000` without a merge.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `7623000`. One replica, same public domain and /data volume. The illustrated introduction is in the draft only.
@@ -95,3 +95,9 @@
 - 2026-12-23 on `codex/pilot-readiness` at implementation revision `e1dc89a`. The [meeting guide](work/exchange-timing.md) asks partners to choose a time for coffee or a call, swap projects and book a wrap-up one week after meeting. Editable drafts reflect the agreed meeting format. Participants manage their own plans.
 - All 57 tests passed in a clean Node 24 export. Verified the GIF preview, narrow mobile layouts, two simulated weekly participants and three pilot accounts. No deployment, merge or live delivery.
 - Next step is to review the draft PR checks. Real Telegram playback and conversations remain unverified.
+
+## One sentence per scene
+
+- 2026-12-23 on `codex/pilot-readiness` at implementation revision `6fd9632`. The [short guide](work/short-guide.md) uses three sentences with no scene headings in the Telegram GIF, static Mini App and text fallback.
+- All 57 tests passed on Node 24 in a clean export. Checked the GIF at chat width, both Mini App themes, six viewport widths, back navigation and draft preservation. No live Telegram playback, deployment or merge.
+- Next step is to review the updated draft PR checks. Real client playback remains unverified.
