@@ -111,10 +111,13 @@ export function pairMembers(ids, history, random = Math.random, preferences = ne
   return results;
 }
 
-export const OPENER = 'Hey! We matched on Pet Project Sitters. What’s caught your interest lately?';
+export function opener(meeting) {
+  const format = meeting === 'required' ? 'coffee' : meeting === 'possible' ? 'coffee or a call' : 'a call';
+  return 'Hey! We matched on Pet Project Sitters. When are you free for ' + format + ' this week?';
+}
 
-export function draftLink(profile) {
-  return profile + '?text=' + encodeURIComponent(OPENER);
+export function draftLink(profile, meeting) {
+  return profile + '?text=' + encodeURIComponent(opener(meeting));
 }
 
 export function publicProfile(result) {
@@ -125,9 +128,9 @@ export function publicProfile(result) {
 
 // These line breaks also set the type in the bundled Telegram illustration.
 export const EXCHANGE = [
-  ['Meet', 'Chat over coffee', 'or on a call.'],
-  ['Swap', 'Take each other’s', 'projects for a spin.'],
-  ['Reconnect', 'If you both want to,', 'share what changed.'],
+  ['Make plans', 'Set a time for', 'coffee or a call.'],
+  ['Meet', 'Swap projects and', 'pick a change to try.'],
+  ['Before you go', 'Book a wrap-up', 'for a week later.'],
 ];
 
 export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
@@ -144,11 +147,11 @@ export function matchMessage(result, { miniAppUrl, enrolled = false } = {}) {
   }
   const profile = publicProfile(result);
   const contact = profile
-    ? { text: 'Say hello', url: draftLink(profile) }
+    ? { text: 'Say hello', url: draftLink(profile, result.meeting) }
     : { text: 'View profile', url: 'tg://user?id=' + result.partner_id };
   const heading = 'You matched with ' + result.name + '!';
   const details = heading + '\n' + note + ' · ' + roundDate(result.round);
-  const footer = 'No project needed. A chat is enough.' + (profile ? '' : '\n\nTry saying “' + OPENER + '”');
+  const footer = 'No project needed. A chat is enough.' + (profile ? '' : '\n\nTry saying “' + opener(result.meeting) + '”');
   const flow = EXCHANGE.map(([label, ...lines]) => label + ' — ' + lines.join(' ')).join('\n');
   return {
     caption: details + '\n\n' + footer,

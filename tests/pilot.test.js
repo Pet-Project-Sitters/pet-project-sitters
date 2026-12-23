@@ -141,6 +141,7 @@ test('opt-in pilot survives restart, publishes private results once and isolates
     const test = (await f.api(id, 'community')).pilot;
     assert.equal(test.match.name, 'Guest ' + (5-id));
     assert.match(test.match.note, /In person · Lisbon/);
+    assert.match(new URL(test.match.url).searchParams.get('text'), /When are you free for coffee this week/);
     assert.ok(!JSON.stringify(test).includes('Guest 4'));
     assert.equal((await f.api(id, 'me')).lastMatch, null);
   }

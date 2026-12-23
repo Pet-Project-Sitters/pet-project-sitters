@@ -76,7 +76,7 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.match(html, /No project needed/);
   assert.match(html, /Mondays at 10:00 Lisbon time/);
   assert.match(html, /id="contact">Say hello/);
-  assert.doesNotMatch(html, /midweek|switch roles|writes first|for a week|match-instruction/i);
+  assert.doesNotMatch(html, /midweek|switch roles|writes first|mandatory|deadline|match-instruction/i);
   assert.doesNotMatch(html, /chat-ideas|id="story"|role="tab"|role="tabpanel"/);
   for (const [title, ...lines] of EXCHANGE) {
     assert.ok(html.includes('<h2>' + title + '</h2>'));
@@ -183,10 +183,10 @@ test('the Mini App serves enrollment and results for the signed participant only
   assert.equal((await profile(second)).enrolled, false);
   const otherWithoutLink = (await profile(second)).lastMatch;
   assert.equal(otherWithoutLink.url, null);
-  assert.match(otherWithoutLink.note, /What’s caught your interest/);
+  assert.match(otherWithoutLink.note, /When are you free for coffee this week/);
   const draft = new URL(latest.url);
   assert.equal(draft.origin + draft.pathname, 'https://t.me/coffee_77');
-  assert.match(draft.searchParams.get('text'), /What’s caught your interest/);
+  assert.match(draft.searchParams.get('text'), /When are you free for coffee this week/);
   assert.doesNotMatch(draft.searchParams.get('text'), /Lisbon|June|coffee_77/);
   assert.match(latest.note, /^In person · Lisbon, Portugal$/);
   db.saveMember({ id: 77, first_name: 'June' });

@@ -44,7 +44,9 @@ test('the paired introduction is one multipart GIF with a short caption and one 
   const actions = JSON.parse(form.get('reply_markup')).inline_keyboard.flat();
   assert.equal(actions.length, 1);
   assert.equal(actions[0].text, 'Say hello');
-  assert.equal(new URL(actions[0].url).pathname, '/jo_dev');
+  const draft = new URL(actions[0].url);
+  assert.equal(draft.pathname, '/jo_dev');
+  assert.match(draft.searchParams.get('text'), /When are you free for coffee or a call this week/);
   assert.equal(context.db.nextMessage(0), undefined);
 });
 
@@ -60,7 +62,11 @@ test('rejected media falls back to one complete introduction and old notices sta
   await deliverPending(context);
   assert.deepEqual(calls.map(c => c.method), ['sendAnimation', 'sendMessage', 'sendMessage']);
   const { payload } = calls[1];
-  assert.match(payload.text, /Meet — Chat over coffee[\s\S]+Swap — Take each other’s projects[\s\S]+Reconnect — If you both want to/);
+  assert.ok(payload.text.includes([
+    'Make plans — Set a time for coffee or a call.',
+    'Meet — Swap projects and pick a change to try.',
+    'Before you go — Book a wrap-up for a week later.',
+  ].join('\n')));
   assert.equal(payload.caption, undefined);
   assert.deepEqual(payload.reply_markup, JSON.parse(calls[0].payload.get('reply_markup')));
   assert.deepEqual(calls[2].payload, { chat_id: 22, text: 'Already queued' });

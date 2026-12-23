@@ -239,3 +239,11 @@ Decided by: Project owner
 Words (translated from Russian): "Can we send a GIF there? I’d like barely noticeable animation." "It still feels overloaded. A vertical diagram."
 
 Decision (executor wording): Use a single vertical diagram in the match notification. Minimize the caption and movement. Keep the three beats readable without playback.
+
+## 2026-12-23 — Agree on a wrap-up at the first meeting
+
+Decided by: Project owner
+
+Words (translated from Russian): "More direct, more informative. Set up coffee or a call. Get on the call, swap projects. Set a date to wrap up a week later."
+
+Decision (executor wording): Tell partners how to book their first chat, exchange projects during it and schedule a wrap-up for a week later. Keep the suggested timing in the introduction. The two people manage their own plans.

@@ -66,7 +66,7 @@ export function personalPilot(db, user) {
     if (drawn) {
       const profile = publicProfile(entry);
       result.match = {
-        name: entry.name, url: profile ? draftLink(profile) : null,
+        name: entry.name, url: profile ? draftLink(profile, entry.meeting) : null,
         note: meetingNote({ ...entry, city: entry.meeting_city }),
       };
     }

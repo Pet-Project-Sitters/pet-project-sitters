@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { draftLink, OPENER, publicProfile, meetingNote, roundDate, weeks } from './coffee.js';
+import { draftLink, opener, publicProfile, meetingNote, roundDate, weeks } from './coffee.js';
 import { placeById, searchPlaces } from './places.js';
 import { administer, dashboard, enrollTester, personalPilot, PilotError } from './pilot.js';
 import { getStray, updateStray, StrayError } from './stray.js';
@@ -59,7 +59,7 @@ export function createTelegramAuth(token) {
 function account(db, user, open) {
   const { enrolled, preferences, latest } = db.status(String(user.id), open);
   const url = latest?.partner_id ? publicProfile(latest) : null;
-  const hint = latest?.partner_id && !url ? 'Find your match in the group member list. Try saying “' + OPENER + '”' : null;
+  const hint = latest?.partner_id && !url ? 'Find your match in the group member list. Try saying “' + opener(latest.meeting) + '”' : null;
   return {
     name: user.first_name,
     showIntro: !enrolled && !latest && !db.hasSeenIntro(String(user.id)),
@@ -70,7 +70,7 @@ function account(db, user, open) {
     lastMatch: latest ? {
       date: roundDate(latest.round),
       name: latest.partner_id ? latest.name : null,
-      url: url ? draftLink(url) : null,
+      url: url ? draftLink(url, latest.meeting) : null,
       note: [meetingNote(latest), hint].filter(Boolean).join('\n') || null,
     } : null,
   };

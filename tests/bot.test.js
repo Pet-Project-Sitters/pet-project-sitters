@@ -527,7 +527,7 @@ test('the draw uses the current Telegram profile and honors a private bot block'
   const notice = f.sent.find(item => item.chat_id === 11);
   const [draft] = notice.reply_markup.inline_keyboard[0];
   assert.equal(new URL(draft.url).pathname, '/new_22');
-  assert.match(new URL(draft.url).searchParams.get('text'), /What’s caught your interest/);
+  assert.match(new URL(draft.url).searchParams.get('text'), /When are you free for a call this week/);
 });
 
 test('the v3 upgrade preserves enrollment and remembers the introduction across restarts', t => {
@@ -624,13 +624,13 @@ test('group invitation, welcome and match let either developer start the convers
   for (const notice of f.sent.slice(2)) {
     const partner = notice.chat_id === 11 ? 22 : 11;
     assert.match(notice.caption, /In person · Porto/);
-    assert.doesNotMatch(notice.caption, /Meet —|Swap|Reconnect|the host|the sitter|midweek|first|switch roles/i);
+    assert.doesNotMatch(notice.caption, /Make plans|Swap projects|Before you go|the host|the sitter|midweek|first|switch roles/i);
     const buttons = notice.reply_markup.inline_keyboard.flat();
     assert.equal(buttons.length, 1);
     assert.equal(buttons[0].text, 'Say hello');
     const link = new URL(buttons[0].url);
     assert.equal(link.origin + link.pathname, 'https://t.me/member_' + partner);
-    assert.match(link.searchParams.get('text'), /What’s caught your interest/);
+    assert.match(link.searchParams.get('text'), /When are you free for coffee this week/);
     assert.doesNotMatch(link.searchParams.get('text'), /Porto|member_|https:/);
   }
 });
@@ -770,7 +770,7 @@ test('both people receive the same optional greeting after restart, redraw and /
     assert.deepEqual(f.sent.at(-1), first);
   }
   assert.equal(greetings.size, 1);
-  assert.match([...greetings][0], /What’s caught your interest/);
+  assert.match([...greetings][0], /When are you free for a call this week/);
   assert.doesNotMatch(f.sent.find(n => n.chat_id === 11).text, /Meet |Say hello/);
 });
 
