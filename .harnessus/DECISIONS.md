@@ -255,3 +255,11 @@ Decided by: Project owner
 Words (translated from Russian): "The content and the title of each paragraph feel redundant. One phrase is enough." "Go ahead, do that in both the GIF and the Mini App."
 
 Decision (executor wording): Use the three approved sentences without headings. Keep the vertical order and put one larger sentence beside each scene.
+
+## 2026-12-23 — Simplify the cat illustrations
+
+Decided by: Project owner
+
+Words (translated from Russian): "Go ahead. And a final review of whether it’s ready to share with friends."
+
+Decision (executor wording): Remove decorative stars and the arrows between scenes. Use slightly smaller cats and more space while preserving the stars in their eyes, the project swap and subtle animation. Review the pilot before sharing.

@@ -44,16 +44,13 @@ try {
     <svg xmlns="http://www.w3.org/2000/svg" width="3600" height="7200" viewBox="0 0 1800 3600">
       <defs>
         ${parts}
-        <path id="arrow" fill="#6025d8" d="M-1 -13h3v3h-3zM-1 -7h3V4h3V1h3v4H5v3H2v3h-3V8h-3V5h-3V1h3v3h3z"/>
         <g id="strip">
           <rect width="360" height="360" fill="#e0fa70"/>
           ${copy}
           <g shape-rendering="crispEdges">
-            <use href="#coffee" x="185" y="28"/>
-            <use href="#arrow" x="265" y="120"/>
-            <use href="#exchange" transform="translate(180 145) scale(.94)"/>
-            <use href="#arrow" x="265" y="232"/>
-            <use href="#reunion" transform="translate(197 249) scale(1.13)"/>
+            <use href="#coffee" transform="translate(193 32) scale(.9)"/>
+            <use href="#exchange" transform="translate(189 147) scale(.84)"/>
+            <use href="#reunion" x="205" y="245"/>
           </g>
         </g>
       </defs>

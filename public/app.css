@@ -124,10 +124,9 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
 #intro {
   display: grid;
   padding-block: .4rem 1.5rem;
-  gap: clamp(1.5rem, 3.8vh, 2.2rem);
+  gap: clamp(2rem, 5.2vh, 3rem);
 }
 #intro > div {
-  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -141,22 +140,12 @@ h1 { font-size: 1.245rem; font-weight: 760; letter-spacing: -.045em; margin-righ
   text-wrap: balance;
 }
 #intro svg {
-  width: 100%;
+  width: 90%;
   height: auto;
   justify-self: center;
   shape-rendering: crispEdges;
 }
-#intro > div:last-child svg { width: 83%; }
-#intro > div + div::before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% + .35rem);
-  right: calc(25% - .65rem);
-  width: .9rem;
-  height: 1.15rem;
-  background: #6025d8;
-  clip-path: polygon(40% 0,60% 0,60% 55%,80% 55%,80% 40%,100% 40%,100% 65%,80% 65%,80% 80%,60% 80%,60% 95%,40% 95%,40% 80%,20% 80%,20% 65%,0 65%,0 40%,20% 40%,20% 55%,40% 55%);
-}
+#intro > div:last-child svg { width: 75%; }
 #enrollment, #match, #guide { margin-top: clamp(1.6rem, 7vw, 2rem); }
 #enrollment, #guide { flex: 1; display: flex; flex-direction: column; }
 #enrollment > :not(.actions), #guide > :not(.actions), #match, #welcome, #feedback, #guide-error { margin-inline: var(--gutter); }
@@ -302,8 +291,7 @@ input[type="checkbox"]:checked::before {
   .actions { padding-top: .45rem; }
   :is(#enroll, #continue) { min-height: 3.75rem; padding-block: .85rem calc(.85rem + env(safe-area-inset-bottom)); }
   .support { margin-bottom: .2rem; }
-  #intro { gap: 1.35rem; padding-block: .1rem .8rem; }
-  #intro > div + div::before { bottom: calc(100% + .15rem); height: 1rem; }
+  #intro { gap: 2rem; padding-block: .1rem .8rem; }
   #intro > div:last-child svg { max-height: 4.5rem; }
   .lead, .aside { font-size: .88rem; }
   .aside { margin-top: .45rem; }
