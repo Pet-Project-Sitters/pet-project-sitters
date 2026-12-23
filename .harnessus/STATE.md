@@ -1,12 +1,12 @@
 # State
 
-- **Revision** — `codex/pilot-readiness`, implementation through `aea5da0`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. The owner authorized release of the checked draft without a merge.
+- **Revision** — `codex/pilot-readiness`, implementation through `9486fd2`, based on `77ee6ab`. Public [draft PR #1](https://github.com/Pet-Project-Sitters/pet-project-sitters/pull/1) contains the Telegram MVP, review fixes and participant UI redesign. Release authorization covered the previous build only.
 - **Accepted scope** — one Telegram group, signed Mini App, Node 24, one SQLite volume and a weekly draw on Monday at 10:00 Europe/Lisbon. In-person-only attendees require consent and a shared city. Selection uses canonical GeoNames IDs and retains legacy free-text support. No GPS or radius.
 - **Initial review** — three static reviews by Claude Opus 5.6. Four implementation passes covered backlog handling and membership, notifications and matching, startup and round isolation, and refreshed contacts and block events. See the [acceptance evidence](work/pilot-readiness.md).
 - **Current deployment** — Pet Project Sitters is live on the existing personal Railway service at draft revision `5484330`. One replica, same public domain and /data volume. The illustrated introduction is live.
 - **Earlier verification** — 25 tests passed on Node 24 in a clean Git export and the [GitHub Linux job](https://github.com/Pet-Project-Sitters/pet-project-sitters/actions/runs/51049852320). The harness check and Git diff check passed. All new Telegram interactions were simulated.
 - **Limits** — no live draw or real notification was sent. A crash between Telegram accepting a message and local acknowledgement can repeat that notice. The poller depends on Telegram retaining the updates. Startup readiness does not continuously monitor Telegram.
-- **Next step** — choose distinct Telegram avatars before the small opt-in pilot. No automatic deployment or merge.
+- **Next step** — review the latest draft before the small opt-in pilot. No automatic deployment or merge.
 - **Open proposal** — optional GitHub handles, a project card and sequential project handoffs. Private repository invitations would remain with the owner. This workflow has not been implemented.
 
 ## Mini App design
@@ -113,3 +113,9 @@
 - 2026-12-23 on `codex/pilot-readiness`. Released `5484330` on personal Railway without a merge. [Release evidence](work/friends-launch.md) includes the two English Telegram profiles and a private /start check. No real signup, draw or invitation.
 - All 57 tests passed. Production assets and readiness matched the release. A live reply arrived one second after the command with the expected Web App button. Native screen contents and live match delivery remain unverified.
 - Open proposal — keep the two cats for the community and distinguish the bot with a purple single-cat robot or a dark terminal badge. The owner asked to see the concepts first. No additional avatar change yet.
+
+## Compact city search and help navigation
+
+- 2026-12-23 on `codex/pilot-readiness` at `9486fd2`. [City search](work/compact-city.md) uses one field and prioritizes exact displayed names. [How it works](work/project-intro.md) credits GeoNames and shows the exchange without the disclaimer or cofounder pitch. The forward action appears only during onboarding. Returning visitors use Telegram BackButton or a header fallback.
+- All 57 offline tests passed in a clean Node 24 export. Signed local simulations verified the two help paths, Escape, keyboard and touch selection, city retention, focus restoration and pilot flows. Native Telegram navigation remains unverified.
+- Next step is to review draft PR #1. No merge or deployment. Railway remains at `5484330`. Public profile and pinned copy are separate from the drafts in this branch and remain unchanged.
