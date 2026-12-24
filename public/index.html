@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e0fa70">
+  <title>Pet Project Sitters</title>
+  <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/pilot.css">
+  <link rel="stylesheet" href="/stray.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <div class="masthead">
+      <header>
+        <button id="guide-back" type="button" hidden><span aria-hidden="true">←</span> Back</button>
+        <svg class="logo" viewBox="0 0 45 38" aria-hidden="true">
+          <use href="/logo.svg#mark"/>
+        </svg>
+        <h1>Pet Project Sitters</h1>
+      </header>
+
+      <div class="poster" id="round" hidden>
+        <img src="/sitter.svg" alt="" width="198" height="168">
+        <div class="schedule">
+          <h2 class="eyebrow" id="round-title">Next draw</h2>
+          <time id="date"></time>
+          <p>Monday · 10:00<br>Lisbon time</p>
+        </div>
+      </div>
+    </div>
+
+    <nav id="community" aria-label="Community" hidden>
+      <button type="button" id="open-test" hidden>Test round</button>
+      <button type="button" id="open-admin" hidden>Admin</button>
+    </nav>
+    <section id="test-banner" hidden>
+      <div class="test-links">
+        <button id="back-weekly" type="button">← Weekly round</button>
+        <button id="refresh-test" type="button">Refresh result</button>
+      </div>
+      <h2 tabindex="-1" id="test-title">Test round</h2>
+      <p>Separate from Monday. The group owner sees your signup. Your test partner can see your name and public Telegram contact. Results appear here only.</p>
+      <p id="test-status" role="status"></p>
+    </section>
+    <section aria-labelledby="match-title" id="match" hidden>
+      <div class="section-title">
+        <h2 class="eyebrow" id="match-title">Latest match</h2>
+        <span id="match-date"></span>
+      </div>
+      <div class="match-details">
+        <p id="match-name" dir="auto"></p>
+        <a id="contact">Say hello <span aria-hidden="true">↗</span></a>
+      </div>
+      <p id="match-note" hidden></p>
+    </section>
+
+    <section id="stray" hidden></section>
+    <p id="welcome" role="status">Loading your round…</p>
+    <form id="enrollment" hidden>
+      <div class="section-title">
+        <h2 id="format-title" tabindex="-1">Meeting formats</h2>
+        <span id="format-help" aria-live="polite">Pick one or both</span>
+        <button id="edit" type="button" hidden>Edit</button>
+      </div>
+      <fieldset aria-labelledby="format-title" aria-describedby="format-help">
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13.5" height="14" rx="3"/><path d="m15.5 10 5.3-3.3c.6-.4 1.2-.1 1.2.6v9.4c0 .7-.6 1-1.2.6L15.5 14"/></svg>
+          <span>Online</span>
+          <input type="checkbox" name="formats" value="online">
+        </label>
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-3v3m4-2v2"/></svg>
+          <span>In person</span>
+          <input type="checkbox" name="formats" value="in_person">
+        </label>
+      </fieldset>
+      <p id="summary-city" hidden></p>
+      <p id="confirmation" hidden>We’ll send the result in Telegram.</p>
+      <div id="location" hidden>
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <input id="city" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="city-options" aria-label="Search for a city" placeholder="Search for a city"
+            maxlength="100" autocomplete="off" spellcheck="false" disabled>
+        </div>
+        <ul id="city-options" role="listbox" aria-label="City suggestions" hidden></ul>
+        <p id="city-status" role="status"></p>
+      </div>
+      <div class="actions">
+        <p id="feedback" role="status"></p>
+        <div class="support">
+          <span id="hint">Cancel before the draw.</span>
+          <button id="help" type="button" aria-controls="guide">How it works</button>
+        </div>
+        <button id="discard" type="button" hidden>Discard changes</button>
+        <button id="enroll" class="primary" type="submit">
+          <span>Join next round</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button id="cancel" type="button" hidden>Leave round</button>
+      </div>
+    </form>
+
+    <section id="admin" aria-labelledby="admin-title" hidden>
+      <div class="pilot-top">
+        <button id="exit-admin" type="button">← Back</button>
+        <h1 id="admin-title" tabindex="-1">Admin</h1>
+        <button id="refresh-admin" type="button">Refresh</button>
+      </div>
+      <p role="status" id="admin-status"></p>
+      <div id="admin-content"></div>
+    </section>
+    <button id="reload" type="button" class="primary" hidden>Try again</button>
+    <section id="guide" aria-labelledby="help-title" hidden>
+      <div class="guide-heading">
+        <h2 id="help-title" tabindex="-1">How it works</h2>
+        <p class="lead">Sign up each week. On Mondays at 10:00 Lisbon time, we pair people who can meet online or in the same city.</p>
+      </div>
+      <ol id="intro">
+        <li>
+          <p>Schedule a coffee or a call.</p>
+          <svg viewBox="0 0 160 60" aria-hidden="true"><use href="/sitter.svg#coffee"/></svg>
+        </li>
+        <li>
+          <p>Swap projects and experiment.</p>
+          <svg viewBox="0 0 180 64" aria-hidden="true"><use href="/sitter.svg#exchange"/></svg>
+        </li>
+        <li>
+          <p>Set a date to wrap&nbsp;up in a week.</p>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><use href="/sitter.svg#reunion"/></svg>
+        </li>
+      </ol>
+      <p class="visibility">The group owner can see your signup and match.</p>
+      <p class="credits">City data adapted from <a href="https://www.geonames.org/export/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+      <div class="actions">
+        <p id="guide-error" role="alert"></p>
+        <button id="continue" type="button" class="primary">
+          Get started
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

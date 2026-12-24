@@ -1,0 +1,13 @@
+{
+  "short_description": "Swap projects for a week. See yours through someone else’s eyes.",
+  "description": "Meet someone who's building something of their own. Grab coffee or hop on a call, show each other what you're working on and swap projects. Set a date to compare notes a week later.\n\nWe draw pairs on Mondays at 10:00 Lisbon time. Tap Start to open the Mini App and sign up.",
+  "group_description": "Random coffee with a twist. Meet someone, swap projects and compare notes a week later.\n\nStart here → @PetProjectSittersBot",
+  "group_welcome": {
+    "title": "Welcome to Pet Project Sitters 🐈",
+    "body": "Someone else's unfinished project might be exactly the thing you feel like working on.\n\nEvery Monday, we pair you with someone new. Meet over coffee or a call, swap projects and see what happens.",
+    "button": {
+      "text": "Join the next round ↗",
+      "url": "https://t.me/PetProjectSittersBot?start=coffee"
+    }
+  }
+}

@@ -1,16 +1,12 @@
 {
-  "name": "random-coffee",
+  "name": "pet-project-sitters",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.js",
-    "dev": "npm run build && node scripts/dev.js",
-    "test": "npm run build && node --test"
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "node --test"
   },
   "engines": {
-    "node": ">=24"
-  },
-  "devDependencies": {
-    "esbuild": "^0.28.2"
+    "node": "24.x"
   }
 }
