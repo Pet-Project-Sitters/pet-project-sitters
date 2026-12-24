@@ -1,6 +1,6 @@
-// Rebuild the bundled match GIF with local Chromium and FFmpeg. No runtime renderer.
+// Render the group welcome with --group or the personal match GIF by default.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,6 +10,9 @@ const file = name => fileURLToPath(new URL('../' + name, import.meta.url));
 const cat = readFileSync(file('public/sitter.svg'), 'utf8');
 const parts = cat.slice(cat.indexOf('>') + 1, cat.lastIndexOf('</svg>'));
 const font = readFileSync(file('public/inter.woff2'), 'base64');
+const group = process.argv.includes('--group');
+const width = group ? 1280 : 3600;
+const height = group ? 1280 : 7200;
 const temp = mkdtempSync(join(tmpdir(), 'sitters-art-'));
 const page = join(temp, 'exchange.html');
 const sheet = join(temp, 'frames.png');
@@ -37,35 +40,45 @@ try {
       body { margin: 0; }
       svg { display: block; }
       text { font: 680 19.5px Inter; letter-spacing: -.68px; fill: #21172f; }
+      ${group ? 'text { font-weight: 720; font-size: 20.5px; letter-spacing: -.04em; }' : ''}
       .steam { transform: translateY(var(--lift)); }
       .spark-light { fill: var(--light); }
       .flame { transform-origin: 90px 49px; transform: scaleY(var(--flame)); }
     </style>
-    <svg xmlns="http://www.w3.org/2000/svg" width="3600" height="7200" viewBox="0 0 1800 3600">
+    <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${group ? '360 360' : '1800 3600'}">
       <defs>
         ${parts}
         <g id="strip">
           <rect width="360" height="360" fill="#e0fa70"/>
           ${copy}
-          <g shape-rendering="crispEdges">
+          ${group ? `<g shape-rendering="crispEdges" transform="scale(${360 / width})">
+            <!-- Align the source pixels to a 3x or 4x grid on the 1280px still. -->
+            <use href="#coffee" transform="translate(704 120) scale(3)"/>
+            <use href="#exchange" transform="translate(674 520) scale(3)"/>
+            <use href="#reunion" transform="translate(720 858) scale(4)"/>
+          </g>` : `<g shape-rendering="crispEdges">
             <use href="#coffee" transform="translate(193 32) scale(.9)"/>
             <use href="#exchange" transform="translate(189 147) scale(.84)"/>
             <use href="#reunion" x="205" y="245"/>
-          </g>
+          </g>`}
         </g>
       </defs>
-      ${Array.from({ length: 50 }, (_, i) => frame(i)).join('')}
+      ${group ? '<use href="#strip"/>' : Array.from({ length: 50 }, (_, i) => frame(i)).join('')}
     </svg>`);
   execFileSync(process.env.CHROME_BIN || 'chromium', [
     '--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking',
-    '--user-data-dir=' + temp, '--window-size=3600,7200', '--force-device-scale-factor=1',
+    '--user-data-dir=' + temp, '--window-size=' + width + ',' + height, '--force-device-scale-factor=1',
     '--virtual-time-budget=1000', '--screenshot=' + sheet, pathToFileURL(page).href,
   ]);
-  execFileSync('ffmpeg', [
-    '-v', 'error', '-y', '-i', sheet, '-filter_complex',
-    'untile=5x10,settb=1/10,setpts=N,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
-    '-r', '10', '-loop', '0', file('src/data/exchange.gif'),
-  ]);
+  if (group) {
+    copyFileSync(sheet, file('assets/telegram/group-welcome.png'));
+  } else {
+    execFileSync('ffmpeg', [
+      '-v', 'error', '-y', '-i', sheet, '-filter_complex',
+      'untile=5x10,settb=1/10,setpts=N,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+      '-r', '10', '-loop', '0', file('src/data/exchange.gif'),
+    ]);
+  }
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

@@ -311,3 +311,11 @@ Decided by: Project owner
 Words (translated from Russian): "Do one final review of everything Opus 5.6 hasn't reviewed yet, then upload and publish."
 
 Decision (executor wording): Review changes since the last documented Opus 5.6 pass, verify the release candidate and publish to the existing personal service. Keep the draft PR open.
+
+## 2026-12-24 — Use a static infographic for the group pin
+
+Decided by: Project owner
+
+Words (translated from Russian): "I don't like the GIF in the Telegram group after all because it loses sharpness. Let's just make a sharper, cleaner infographic, a still image."
+
+Decision (executor wording): Replace the animation in the pinned group welcome with a static image. Keep the existing three-step flow and the animated match introduction for individuals.

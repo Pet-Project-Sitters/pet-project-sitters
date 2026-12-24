@@ -91,4 +91,4 @@ The Pet Project Sitters application code, name, two-cat logo, illustrations and 
 
 The separate [The Stray starter](https://github.com/Pet-Project-Sitters/the-stray) has its own [MIT License](https://github.com/Pet-Project-Sitters/the-stray/blob/main/LICENSE). That license applies to the starter repository only.
 
-To rebuild the Telegram illustration after editing the cats or the exchange copy, run `node scripts/render-exchange.mjs` with FFmpeg and Chromium installed. Set `CHROME_BIN` if Chromium uses a different executable name. Commit the generated `src/data/exchange.gif`. The deployed service only needs the asset.
+The [pinned group welcome](assets/telegram/group-welcome.png) uses a static 1280 × 1280 image. Rebuild it with `node scripts/render-exchange.mjs --group` using Chromium. The personal match animation is separate. Run `node scripts/render-exchange.mjs` with Chromium and FFmpeg to rebuild `src/data/exchange.gif`. Set `CHROME_BIN` if Chromium uses a different executable name. Only the GIF is bundled with the deployed service. Rendering either file leaves existing Telegram messages unchanged.

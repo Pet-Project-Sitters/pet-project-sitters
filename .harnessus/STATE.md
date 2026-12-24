@@ -131,3 +131,8 @@
 - 2026-12-23 on `codex/pilot-readiness` at `f0f557d`. [How it works](work/guide-order.md) now explains the weekly draw and compatible meetings above the three illustrated steps.
 - All 58 tests passed in a clean Node 24 export. Simulated Telegram navigation, draft retention and the guide layout passed in both themes across six mobile sizes. No native Telegram test, messages, merge or deployment.
 - Next step is to review draft PR #1. The previous production release remains at 35f1726.
+
+## Static group welcome
+
+- 2026-12-24 on `codex/pilot-readiness` based on `c296a97`. [The pinned welcome](work/group-still.md) now uses the static 1280 × 1280 image. Verified the bot, pin, image, caption and signup button in Telegram. The personal match animation is unchanged.
+- All 60 tests passed. A clean render reproduced both assets byte for byte. No new message, merge or deployment. Railway remains at c296a97. Next step is the voluntary pilot, including checking welcome visibility for new members.
