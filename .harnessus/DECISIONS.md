@@ -319,3 +319,11 @@ Decided by: Project owner
 Words (translated from Russian): "I don't like the GIF in the Telegram group after all because it loses sharpness. Let's just make a sharper, cleaner infographic, a still image."
 
 Decision (executor wording): Replace the animation in the pinned group welcome with a static image. Keep the existing three-step flow and the animated match introduction for individuals.
+
+## 2026-12-24 — Share the pinned infographic with matched participants
+
+Decided by: Project owner
+
+Words (translated from Russian): "Let's replace the GIF in private match notifications with this picture too." "Yes, deploy to Railway."
+
+Decision (executor wording): Supersede the animation for private introductions. Use the same image as the pinned welcome for new paired notifications. Publish on the existing personal Railway service without a merge or live test messages.

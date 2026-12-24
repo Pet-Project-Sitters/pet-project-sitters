@@ -40,7 +40,7 @@ function fixture(t) {
         assert.equal(params.chat_id, GROUP);
         return { status: params.user_id === 99 ? 'left' : 'member' };
       }
-      if (method === 'sendAnimation') {
+      if (method === 'sendPhoto') {
         assert.ok(params instanceof FormData);
         params = {
           chat_id: Number(params.get('chat_id')),
@@ -443,7 +443,7 @@ test('a rejected profile button falls back to text and retries after a restart',
   const original = f.telegram.call;
   let limited = true;
   f.telegram.call = async (method, params) => {
-    if (method === 'sendAnimation' && params.get('chat_id') === '11') {
+    if (method === 'sendPhoto' && params.get('chat_id') === '11') {
       throw new TelegramError(method, 400, 0, 'BUTTON_USER_PRIVACY_RESTRICTED');
     }
     if (params.chat_id === 11) {
@@ -799,6 +799,7 @@ test('both people receive the same optional greeting after restart, redraw and /
   const greetings = new Set();
   for (const id of [22, 33, 44, 55]) {
     const first = f.sent.find(n => n.chat_id === id);
+    assert.match(first.caption, /You matched with/);
     const link = new URL(first.reply_markup.inline_keyboard[0][0].url);
     greetings.add(link.searchParams.get('text'));
     await f.handle(message(100 + id, user(id), '/status'));

@@ -187,7 +187,7 @@ export async function pollTelegram({ telegram, handleUpdate, onCaughtUp, signal,
 
 // Keep a single copy of the artwork in memory. The outbox holds the short
 // caption and a self-contained text version for older clients and retries.
-const exchange = new Blob([readFileSync(new URL('./data/exchange.gif', import.meta.url))], { type: 'image/gif' });
+const exchange = new Blob([readFileSync(new URL('./data/exchange.png', import.meta.url))], { type: 'image/png' });
 
 async function sendNotice(telegram, { caption, stray, ...payload }, signal, time) {
   // A retry or a /status reply can refer to an earlier draw.
@@ -202,12 +202,12 @@ async function sendNotice(telegram, { caption, stray, ...payload }, signal, time
   if (caption && caption.length <= 1024) {
     const form = new FormData();
     form.set('chat_id', String(payload.chat_id));
-    form.set('animation', exchange, 'exchange.gif');
+    form.set('photo', exchange, 'exchange.png');
     form.set('caption', caption);
     form.set('caption_entities', JSON.stringify(payload.entities));
     form.set('reply_markup', JSON.stringify(payload.reply_markup));
     try {
-      await telegram.call('sendAnimation', form, { signal, timeout: 30000 });
+      await telegram.call('sendPhoto', form, { signal, timeout: 30000 });
       return;
     } catch (error) {
       // Only a definitive rejection can safely fall through to a text introduction.

@@ -18,7 +18,7 @@ function setup(t, telegram = createTelegram('123:fake')) {
   return { db, telegram, now: () => 0 };
 }
 
-test('the paired introduction is one multipart GIF with a short caption and one contact', async t => {
+test('the paired introduction is one multipart photo with a short caption and one contact', async t => {
   const requests = [];
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     requests.push(new Request(url, init));
@@ -29,14 +29,17 @@ test('the paired introduction is one multipart GIF with a short caption and one 
   assert.equal(requests.length, 1);
   const [request] = requests;
   assert.equal(request.method, 'POST');
-  assert.match(request.url, /\/sendAnimation$/);
+  assert.match(request.url, /\/sendPhoto$/);
   const form = await request.formData();
-  const file = form.get('animation');
-  assert.equal(file.type, 'image/gif');
-  assert.equal(file.name, 'exchange.gif');
+  const file = form.get('photo');
+  assert.equal(file.type, 'image/png');
+  assert.equal(file.name, 'exchange.png');
   const bytes = Buffer.from(await file.arrayBuffer());
-  assert.equal(bytes.subarray(0, 6).toString(), 'GIF89a');
-  assert.deepEqual(bytes, readFileSync(new URL('../src/data/exchange.gif', import.meta.url)));
+  assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(bytes.readUInt32BE(16), 1280);
+  assert.equal(bytes.readUInt32BE(20), 1280);
+  assert.equal(form.has('animation'), false);
+  assert.deepEqual(bytes, readFileSync(new URL('../src/data/exchange.png', import.meta.url)));
   assert.equal(form.get('chat_id'), '11');
   const heading = 'You matched with Jo 🐈 <3!';
   assert.equal(form.get('caption').replaceAll('\r\n', '\n'), heading + '\nOnline or in person · Lisbon · 7 December 2026');
@@ -50,17 +53,17 @@ test('the paired introduction is one multipart GIF with a short caption and one 
   assert.equal(context.db.nextMessage(0), undefined);
 });
 
-test('rejected media falls back to one complete introduction and old notices stay text', async t => {
+test('a rejected photo falls back to one complete introduction and old notices stay text', async t => {
   const calls = [];
   const context = setup(t, {
     async call(method, payload, { timeout }) {
       calls.push({ method, payload, timeout });
-      if (method === 'sendAnimation') throw new TelegramError(method, 413);
+      if (method === 'sendPhoto') throw new TelegramError(method, 413);
     },
   });
   context.db.enqueue(22, { text: 'Already queued' }, 0);
   await deliverPending(context);
-  assert.deepEqual(calls.map(c => c.method), ['sendAnimation', 'sendMessage', 'sendMessage']);
+  assert.deepEqual(calls.map(c => c.method), ['sendPhoto', 'sendMessage', 'sendMessage']);
   assert.deepEqual(calls.map(c => c.timeout), [30000, undefined, undefined]);
   const { payload } = calls[1];
   assert.doesNotMatch(payload.text, /No project needed|cofounder/i);
@@ -85,10 +88,10 @@ test('a timeout, outage or rate limit schedules a retry without an immediate tex
     });
     await deliverPending(context);
     const retry = code === 429 ? 3000 : 1000;
-    assert.deepEqual(calls, ['sendAnimation']);
+    assert.deepEqual(calls, ['sendPhoto']);
     assert.equal(context.db.nextMessage(retry - 1), undefined);
     await deliverPending({ ...context, now: () => retry });
-    assert.deepEqual(calls, ['sendAnimation', 'sendAnimation']);
+    assert.deepEqual(calls, ['sendPhoto', 'sendPhoto']);
     assert.equal(context.db.nextMessage(retry), undefined);
   }
 });

@@ -17,9 +17,9 @@ Each Monday at 10:00 in `Europe/Lisbon`, the bot draws among the people enrolled
 
 Either person can say hello. **Say hello** opens an editable [Telegram draft](https://core.telegram.org/api/links#public-username-links). You decide what to send. The draft asks when your partner is free for the agreed format. It includes no name, city or project information. Without a public username, try the profile button or look for the participant in the group.
 
-Each paired participant receives one introduction with a three-step GIF, their partner's name, the meeting format and a contact button. The same diagram appears in **How it works**. Schedule a coffee or a call. Swap projects and experiment. Set a date to wrap up in a week. You manage the dates yourselves. The bot never schedules meetings, tracks progress or grants repository access.
+Each paired participant receives one introduction with a three-step infographic, their partner's name, the meeting format and a contact button. The same diagram appears in **How it works**. Schedule a coffee or a call. Swap projects and experiment. Set a date to wrap up in a week. You manage the dates yourselves. The bot never schedules meetings, tracks progress or grants repository access.
 
-The bot uploads the bundled GIF directly to Telegram. If Telegram rejects the animation as invalid, the bot tries a text introduction with the same contact. Temporary failures stay in the delivery queue. Test draws stay inside the app.
+The bot uploads the bundled PNG directly to Telegram. If Telegram rejects the photo as invalid, the bot tries a text introduction with the same contact. Temporary failures stay in the delivery queue. Test draws stay inside the app.
 
 ## The Stray
 
@@ -91,4 +91,4 @@ The Pet Project Sitters application code, name, two-cat logo, illustrations and 
 
 The separate [The Stray starter](https://github.com/Pet-Project-Sitters/the-stray) has its own [MIT License](https://github.com/Pet-Project-Sitters/the-stray/blob/main/LICENSE). That license applies to the starter repository only.
 
-The [pinned group welcome](assets/telegram/group-welcome.png) uses a static 1280 × 1280 image. Rebuild it with `node scripts/render-exchange.mjs --group` using Chromium. The personal match animation is separate. Run `node scripts/render-exchange.mjs` with Chromium and FFmpeg to rebuild `src/data/exchange.gif`. Set `CHROME_BIN` if Chromium uses a different executable name. Only the GIF is bundled with the deployed service. Rendering either file leaves existing Telegram messages unchanged.
+The pinned group welcome and private match introductions use the same [1280 × 1280 infographic](src/data/exchange.png). Run `node scripts/render-exchange.mjs` with Chromium to rebuild it. Set `CHROME_BIN` if Chromium uses a different executable name. The bot uses the bundled PNG for new introductions and paired `/status` replies. Rebuilding the file leaves existing Telegram messages unchanged.
